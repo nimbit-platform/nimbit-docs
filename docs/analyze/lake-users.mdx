@@ -1,0 +1,87 @@
+---
+title: Create and manage lake users
+sidebar_label: Lake users
+description: Create a read-only Lake Connect credential, copy its secrets once, and rotate, disable, enable or delete it.
+type: how-to
+sidebar_position: 3
+app:
+  routes: ["/workspace/settings"]
+---
+
+Give each tool or person its own lake user, so you can see what each one reads and cut one off without touching the others. For what a lake user can read, see [How Lake Connect works](./how-lake-connect-works.mdx).
+
+## Before you start
+
+- You need permission to update the tenant (the **Admin** role has it). Without it, the **Lake Connect** card is not shown.
+- Lake Connect must be enabled on your installation. Otherwise the card says **Lake Connect is not enabled on this deployment.**
+- Your tenant's lake store must be active. The **Data stores** card on the same tab shows it; a store marked **Inactive** is switched off. While it is off, creating, rotating and enabling lake users is refused, and existing lake users are denied.
+
+## Create a lake user
+
+1. Open **Workspace › Workspace settings › Data** and scroll to the **Lake Connect** card.
+2. Select **Add Lake Connect user**.
+3. Enter a **Client name**, for example `duckdb-bi` or `fabric-shortcut`. Names are unique in the tenant, 1 to 64 characters.
+4. Optional: choose the shape.
+   - **Short-lived session tokens (recommended for DuckDB, PyIceberg, Spark)**: only a bearer token. Works on deployments with AWS STS.
+   - **Static read-only storage key (for Microsoft Fabric / OneLake shortcuts)**: a bearer token and a permanent S3 key pair. The only shape on RustFS deployments.
+
+   Leave both unselected to get the deployment's default. If you pick a shape the object store cannot issue, creating fails with an error.
+5. Select **Create credential**.
+
+:::warning Copy the credentials now
+**Lake Connect credentials created** shows the **Bearer token** and, for a static key, the **S3 access key ID** and **S3 secret access key**. They are shown once and cannot be read again. Store them in a secret manager, then select **I have copied these credentials**. The dialog does not close any other way.
+:::
+
+The dialog also has ready-to-paste snippets for **DuckDB**, **PyIceberg** and, if the SQL endpoint is on, **HTTP SQL**, with your token and endpoint filled in. More tools are in [Connect your analytics tool](./connect-tools.mdx).
+
+## Check that it worked
+
+The new lake user appears under **External credentials** with **Active**, its shape (**Short-lived** or **Static key**), the first characters of its token, its S3 access key ID for a static key, and when it was last rotated. The card also shows the **Iceberg REST endpoint** and, if enabled, the **Managed SQL endpoint** with copy buttons.
+
+A quick test with `curl` lists your tenant's namespace:
+
+```bash
+curl -fsS "<iceberg-rest-endpoint>/v1/namespaces" \
+  -H "Authorization: Bearer <bearer-token>"
+```
+
+The answer is `{"namespaces":[["<tenant-id>"]]}`.
+
+## Rotate, disable, enable or delete
+
+| Action | Effect |
+| --- | --- |
+| **Rotate** | Issues a new bearer token and, for a static key, a new S3 key pair. The old token stops at once, the old S3 key is revoked. Shows the new secrets once, under **Lake Connect credentials rotated**. A disabled lake user cannot be rotated: enable it first. |
+| **Disable** | The token stops at once. A static S3 key is disabled in the object store at once. Short-lived session keys already handed out work until they expire (at most 15 minutes). Asks for confirmation. |
+| **Enable** | Turns a disabled lake user back on, with the same token and key. |
+| **Delete** | Removes the lake user, its token and its S3 key and policy. Cannot be undone. Asks for confirmation. |
+
+Rotate, disable and delete cut off every integration that uses the credential. Update the tool's configuration right after rotating.
+
+## Usage
+
+**Last 30 days usage** lists, per lake user, **Catalog requests**, **Data read**, **Denied requests** and **Est. 30d cost**. What is counted is explained in [Limits, usage and errors](./limits-and-errors.mdx#usage-and-cost).
+
+## Manage lake users through the API
+
+The same actions are in the platform API under `/ocb/rest/v2`, with an API key or user token that may update the tenant. See [Authentication](../api/authentication.mdx).
+
+| Method and route | Does |
+| --- | --- |
+| `GET /tenant/current/lake-connect/info` | Whether Lake Connect is on, the catalog and SQL mount paths, the bucket and the credential lifetime in seconds. |
+| `GET /tenant/current/lake-connect/users` | Lists lake users, newest first, without secrets. |
+| `POST /tenant/current/lake-connect/users` | Creates one. Body: `{"name": "duckdb-bi", "credentialShape": "static"}` (`credentialShape` optional). Answers the user, `bearerToken` and, for a static key, `storageCredentials` with `accessKeyId`, `secretAccessKey`, `endpoint`, `region`, `pathStyle`, `bucket` and `prefixes`. |
+| `POST /tenant/current/lake-connect/users/{id}/rotate` | Rotates. Answers like create. |
+| `POST /tenant/current/lake-connect/users/{id}/disable`, `.../enable` | Disables or enables. |
+| `DELETE /tenant/current/lake-connect/users/{id}` | Deletes. |
+| `GET /tenant/current/lake-connect/usage?from=&to=` | Usage per lake user. `from` and `to` are RFC 3339 times, by default the last 30 days, at most 93 days apart. |
+
+## If it doesn't work
+
+- **Lake Connect card missing**: your role cannot update the tenant. Ask an admin.
+- **Creating answers that the name exists**: names are unique per tenant. Choose another or delete the old one.
+- **Creating answers that the tenant has the maximum**: a tenant holds at most 50 lake users by default (the operator can change it). Delete one first.
+- **"lake storage is switched off for this tenant"**: the tenant's lake store is inactive. Ask your operator.
+
+## Related
+- [How Lake Connect works](./how-lake-connect-works.mdx) · [Connect your analytics tool](./connect-tools.mdx) · [Tenant settings](../administer/tenant-settings.mdx#data)

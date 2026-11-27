@@ -1,0 +1,89 @@
+---
+title: Turn on Lake Connect
+description: Enable the nbq Iceberg REST catalog for Lake Connect with RustFS or AWS STS credentials, a lake users database, an encryption key and the prefix scope.
+type: how-to
+sidebar_position: 2
+---
+
+Turn on the `lake_rest_catalog` block in nbq so tenant admins can create lake users. Lake Connect is off by default, and no shipped deployment profile turns it on.
+
+## Before you start
+
+- **A DuckDB datasource with the Iceberg catalog.** nbq must already read the cold tier through a `duckdb` datasource backed by the tsflux Iceberg catalog. Lake Connect serves that catalog. Table metadata must live on `s3://` in the bucket you configure; tables on local disk are not served.
+- **The NATS lake store switch.** nbq must be connected to NATS for the tenants' store switches. Without it, startup fails unless you set `allow_without_switch: true` (then every tenant is treated as switched on).
+- **An object store that can issue scoped credentials:**
+  - **RustFS** (self-hosted, edge): an admin key that can create users and policies through the RustFS admin API (`/rustfs/admin/v3`) at `s3_endpoint`.
+  - **AWS S3**: an IAM role that can read the bucket, and permission for nbq's AWS identity to assume it.
+- **A database for lake users and usage**: SQLite on a persistent volume (edge, single replica) or Postgres (cloud, several replicas).
+- **A 32-byte encryption key**, hex or base64, for sealing static S3 secrets.
+
+## Steps
+
+1. Generate the encryption key and store it in your secret manager. Give it to nbq as `NBQ_LAKE_REST_ENCRYPTION_KEY`:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. Add the block to nbq's configuration. For RustFS:
+
+   ```yaml
+   lake_rest_catalog:
+     enabled: true
+     datasource_id: cold_duckdb
+     bucket: nimbit-lake
+     warehouse_prefix: warehouse
+     rung_prefixes:
+       - cold/lake
+     users_db_backend: postgres
+     users_db_dsn_file: /run/secrets/lake_users_dsn
+     provisioner: rustfs
+     s3_endpoint: https://s3.example.com
+     s3_region: eu-west-1
+     s3_path_style: true
+     admin_access_key: <rustfs-admin-access-key>
+     admin_secret_file: /run/secrets/rustfs_admin_secret
+   ```
+
+   For AWS, replace the provisioner lines:
+
+   ```yaml
+     provisioner: aws_sts
+     aws_role_arn: arn:aws:iam::<account>:role/nimbit-lake-read
+     s3_region: eu-west-1
+   ```
+
+   The region comes from `s3_region`, else from nbq's AWS configuration (`AWS_REGION`). Leave `s3_endpoint` empty for AWS.
+
+3. Set the prefix scope to match tsflux. `warehouse_prefix` is tsflux's Iceberg warehouse folder inside the bucket, `rung_prefixes` are the folders of its storage tiers. Each lake user's policy allows `<warehouse>/<tenant>.db/` and `<rung>/<tenant>/` for each rung. Prefixes may contain letters, digits and `. _ = - /`, and no two may overlap: a bucket-root warehouse (`warehouse_prefix: ""`) together with rung prefixes is refused.
+4. Optional: set `sql_enabled: true` for the SQL endpoint. It needs an nbq build with DuckDB Arrow support; otherwise nbq logs a warning and leaves it off.
+5. Restart nbq. A wrong setting stops startup with a `lake_rest_catalog: …` error (see [Troubleshooting](./troubleshooting.mdx#nbq-does-not-start)).
+6. Route `/nbq/lake` (and `/nbq/lake-sql`) through your ingress to nbq's `mount_path` (`/lake`) and `sql_mount_path` (`/lake-sql`). IoT Breeze shows `<origin>/nbq/lake` to tenant admins.
+
+### Credential shapes per provisioner
+
+| Provisioner | Shapes it can issue | Default when the admin picks none |
+| --- | --- | --- |
+| `rustfs` | `static` only: a RustFS user and policy per lake user | `static` |
+| `aws_sts` | `short_lived` only: an STS session per catalog answer, with an inline read-only policy, always 15 minutes | `short_lived` |
+
+`credential_ttl` is clamped to 15 minutes for STS sessions.
+
+### Users database without DDL rights
+
+Set `users_db_init_schema: false` when the database account may not run DDL. nbq then only checks that the `lake_users` tables exist. Create them beforehand with a migration run by an account that may. The usage tables (`lake_usage_hourly`, `lake_usage_key_attribution`) are still created with `CREATE TABLE IF NOT EXISTS` while `usage_enabled` is true. {/* TODO(product): confirm whether the usage store should honor users_db_init_schema. */}
+
+### Keep the encryption key
+
+nbq takes one key and has no setting for older keys. If you change `NBQ_LAKE_REST_ENCRYPTION_KEY`, stored static secrets can no longer be opened. Rotate every static lake user after a key change.
+
+## Check that it worked
+
+```bash
+curl -fsS https://<host>/nbq/lake/v1/config
+```
+
+answers the catalog configuration without a token. Then, as a tenant admin, open **Workspace › Workspace settings › Data**: the **Lake Connect** card shows the endpoints and **Add Lake Connect user**. Create one and list namespaces with its token (see [Create and manage lake users](../lake-users.mdx#check-that-it-worked)).
+
+## Related
+- [Configuration reference](./configuration.mdx) · [Set up metering and audit](./metering.mdx) · [Troubleshooting](./troubleshooting.mdx)

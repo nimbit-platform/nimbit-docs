@@ -1,0 +1,69 @@
+---
+title: Troubleshoot Lake Connect
+sidebar_label: Troubleshooting
+description: Fix nbq startup errors, tell 503 from 404, handle table name lookup outages, failed revocations and empty usage in Lake Connect.
+type: how-to
+sidebar_position: 7
+---
+
+Symptoms an operator sees with Lake Connect, and what to do. For codes a tenant sees, see [Limits, usage and errors](../limits-and-errors.mdx#status-codes).
+
+## nbq does not start
+
+With `enabled: true`, a configuration problem stops nbq with `failed to build Lake REST catalog` or a `lake_rest_catalog: …` validation error.
+
+| Message contains | Fix |
+| --- | --- |
+| `NATS retention switch is required` | Connect nbq to NATS, or set `allow_without_switch: true`. |
+| `no duckdb datasource configured`, `duckdb datasource "…" not found` | Add the cold-tier `duckdb` datasource or fix `datasource_id`. |
+| `requires an icebergcat CatalogReader` | The DuckDB datasource doesn't use the Iceberg catalog. Configure its catalog. |
+| `bucket is required`, `invalid bucket/prefix scope` | Set `bucket`. Check that prefixes use only allowed characters and don't overlap. |
+| `users_db_dsn (or users_db_dsn_file) is required`, `open users db` | Set the DSN; check the database is reachable. |
+| `encryption key env … is empty`, `must decode to 32 bytes` | Set `NBQ_LAKE_REST_ENCRYPTION_KEY` to 32 bytes as hex (64 characters) or base64. |
+| `s3_endpoint is required for provisioner rustfs`, `admin_access_key and admin_secret_key …` | Complete the RustFS settings. |
+| `aws_role_arn is required`, `aws sts role ARN required` | Set `aws_role_arn`. Set `s3_region` or `AWS_REGION`. |
+| `mount_path … must be an absolute path outside /api` | Use a path like `/lake`. |
+
+If nbq starts but the SQL endpoint is missing, look for a warning that the build has no DuckDB Arrow support.
+
+## A tool gets 503, not 404
+
+**503** means a backend was briefly unavailable, not that something is missing:
+
+- `authentication backend unavailable`: nbq can't reach the lake users database, or doesn't know the tenant's lake store switch yet (right after startup or during a NATS outage). Check the database and NATS.
+- `storage credentials temporarily unavailable`: RustFS admin API or AWS STS failed while issuing keys.
+- `failed to resolve table aliases`: see the next section.
+
+**404** means the namespace or table doesn't exist for this token's tenant. It is never returned for an outage.
+
+## Table name lookup outage
+
+Aliases come from the thing type registry and are cached for 30 seconds. If the registry fails, nbq keeps serving the last good list. Without one:
+
+- Listing tables answers 503.
+- Loading a table by alias answers 503.
+- Loading a table by UUID still works.
+
+Recommend UUIDs in tenants' saved jobs. If needed, set `aliases_enabled: false` to serve UUID names only.
+
+## Disabled lake users still read
+
+- **Short-lived** keys already handed out stay valid until they expire, at most 15 minutes. Nothing more to do.
+- **Static** keys are disabled or deleted in RustFS first. If RustFS fails, **Disable** or **Delete** fails as a whole and the lake user, its token included, stays active. Fix the RustFS admin API, then repeat the action.
+- After **Rotate**, the old static key is revoked in RustFS. If that fails, the key is queued in `lake_pending_revocations` and retried before each later create, rotate, disable or delete. nbq has no timer for it, so the old key can stay valid until the next admin action. {/* TODO(product): confirm whether a periodic retry is planned. */}
+
+## Usage shows no data read
+
+- No audit webhook token set: nbq logged a warning at startup and doesn't mount the webhook. See [Set up metering and audit](./metering.mdx).
+- The store gets 401 from the webhook: the `Authorization` header doesn't match the token.
+- 429 and `nbq_lake_audit_webhook_rate_limited_total` rising: raise `audit_webhook_rate_limit_rps`.
+- The audit records carry access keys of no lake user: they're ignored, as intended for tsflux's own key.
+
+## Tables are missing or stale
+
+- A table with metadata on local disk, or outside the configured bucket, isn't served.
+- Recent data is missing until tsflux promotes it to the bucket. Check `nimbit.data-through` on the table, and `tenant_promote_age` for the tenant (see [Configuration reference](./configuration.mdx#tsflux-settings)).
+- `nbq_lake_unreadable_files_total` rising means nbq's own reads hit files on tsflux's local disk.
+
+## Related
+- [Turn on Lake Connect](./enable.mdx) · [Configuration reference](./configuration.mdx)

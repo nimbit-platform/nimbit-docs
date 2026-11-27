@@ -58,6 +58,11 @@ This page lists changes merged since 0.12.5 (17 August 2026). They are not relea
 **Sign-in**
 - IoT Breeze sends you to the NimBit sign-in page, and invitations are accepted there.
 
+**Lake Connect**
+- Read your tenant's stored telemetry, rollups, events and pipeline errors as Apache Iceberg tables from DuckDB, PyIceberg, Polars, Spark, Trino and ClickHouse. Off until the operator turns it on. See [Analyze in your own tools](../analyze/index.mdx).
+- Workspace settings › Data: the **Lake Connect** card creates read-only lake users, shows their secrets once, rotates, disables and deletes them, and shows 30-day usage with an estimated cost.
+- An optional SQL endpoint answers one read-only `SELECT` as JSON.
+
 ## Improved
 
 - Every list page now uses the same list grid.
