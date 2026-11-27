@@ -3,7 +3,7 @@ title: "Als Nächstes"
 description: Änderungen, die nach 0.12.5 zusammengeführt wurden und noch nicht veröffentlicht sind. Inhalt und Version können sich ändern.
 type: reference
 sidebar_position: 1
-translated_from: 9db83b3
+translated_from: d6a87f6
 ---
 
 {/* TODO(product): confirm what ships in the next release and its version */}
@@ -58,6 +58,11 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 
 **Anmeldung**
 - IoT Breeze leitet Sie auf die NimBit-Anmeldeseite, und Einladungen werden dort angenommen.
+
+**Lake Connect**
+- Gespeicherte Telemetrie, Rollups, Events und Pipeline-Fehler Ihres Tenants als Apache-Iceberg-Tabellen mit DuckDB, PyIceberg, Polars, Spark, Trino und ClickHouse lesen. Aus, bis der Betreiber es einschaltet. Siehe [In eigenen Tools analysieren](../analyze/index.mdx).
+- Arbeitsbereich-Einstellungen › Daten: Die Karte **Lake Connect** legt schreibgeschützte Lake-Benutzer an, zeigt ihre Geheimnisse einmal, rotiert, deaktiviert und löscht sie und zeigt die Nutzung der letzten 30 Tage mit geschätzten Kosten.
+- Ein optionaler SQL-Endpunkt beantwortet ein schreibgeschütztes `SELECT` als JSON.
 
 ## Verbessert {#improved}
 

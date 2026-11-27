@@ -1,0 +1,70 @@
+---
+title: Fehlerbehebung für Lake Connect
+sidebar_label: Fehlerbehebung
+description: Startfehler von nbq beheben, 503 von 404 unterscheiden, Ausfälle der Namensauflösung, fehlgeschlagene Widerrufe und leere Nutzung in Lake Connect behandeln.
+type: how-to
+sidebar_position: 7
+translated_from: d6a87f6
+---
+
+Symptome, die ein Betreiber bei Lake Connect sieht, und was zu tun ist. Codes, die ein Tenant sieht, stehen in [Limits, Nutzung und Fehler](../limits-and-errors.mdx#status-codes).
+
+## nbq startet nicht {#nbq-does-not-start}
+
+Mit `enabled: true` stoppt ein Konfigurationsproblem nbq mit `failed to build Lake REST catalog` oder einem Validierungsfehler `lake_rest_catalog: …`.
+
+| Meldung enthält | Abhilfe |
+| --- | --- |
+| `NATS retention switch is required` | nbq mit NATS verbinden oder `allow_without_switch: true` setzen. |
+| `no duckdb datasource configured`, `duckdb datasource "…" not found` | Die `duckdb`-Datenquelle der kalten Stufe ergänzen oder `datasource_id` korrigieren. |
+| `requires an icebergcat CatalogReader` | Die DuckDB-Datenquelle nutzt nicht den Iceberg-Katalog. Ihren Katalog konfigurieren. |
+| `bucket is required`, `invalid bucket/prefix scope` | `bucket` setzen. Prüfen, dass Präfixe nur erlaubte Zeichen enthalten und sich nicht überlappen. |
+| `users_db_dsn (or users_db_dsn_file) is required`, `open users db` | Den DSN setzen; prüfen, ob die Datenbank erreichbar ist. |
+| `encryption key env … is empty`, `must decode to 32 bytes` | `NBQ_LAKE_REST_ENCRYPTION_KEY` auf 32 Byte als hex (64 Zeichen) oder base64 setzen. |
+| `s3_endpoint is required for provisioner rustfs`, `admin_access_key and admin_secret_key …` | Die RustFS-Einstellungen vervollständigen. |
+| `aws_role_arn is required`, `aws sts role ARN required` | `aws_role_arn` setzen. `s3_region` oder `AWS_REGION` setzen. |
+| `mount_path … must be an absolute path outside /api` | Einen Pfad wie `/lake` nehmen. |
+
+Startet nbq, aber der SQL-Endpunkt fehlt, suchen Sie nach einer Warnung, dass dem Build die DuckDB-Arrow-Unterstützung fehlt.
+
+## Ein Tool bekommt 503, nicht 404 {#a-tool-gets-503-not-404}
+
+**503** heißt, ein Backend war kurz nicht verfügbar, nicht, dass etwas fehlt:
+
+- `authentication backend unavailable`: nbq erreicht die Datenbank der Lake-Benutzer nicht oder kennt den Schalter des Lake-Speichers des Tenants noch nicht (direkt nach dem Start oder während eines NATS-Ausfalls). Prüfen Sie Datenbank und NATS.
+- `storage credentials temporarily unavailable`: Die RustFS-Admin-API oder AWS STS ist beim Ausgeben der Schlüssel fehlgeschlagen.
+- `failed to resolve table aliases`: siehe nächster Abschnitt.
+
+**404** heißt, dass es Namespace oder Tabelle für den Tenant dieses Tokens nicht gibt. Bei einem Ausfall kommt nie 404.
+
+## Ausfall der Namensauflösung {#table-name-lookup-outage}
+
+Aliasse kommen aus der Thing-Typ-Registry und werden 30 Sekunden zwischengespeichert. Fällt die Registry aus, liefert nbq weiter die letzte gute Liste. Ohne eine solche:
+
+- Das Auflisten der Tabellen antwortet mit 503.
+- Das Laden einer Tabelle per Alias antwortet mit 503.
+- Das Laden einer Tabelle per UUID funktioniert weiter.
+
+Empfehlen Sie UUIDs in den gespeicherten Jobs der Tenants. Bei Bedarf setzen Sie `aliases_enabled: false`, um nur UUID-Namen auszuliefern.
+
+## Deaktivierte Lake-Benutzer lesen weiter {#disabled-lake-users-still-read}
+
+- Schlüssel der Form **Kurzlebig**, die schon ausgegeben sind, gelten bis zu ihrem Ablauf, höchstens 15 Minuten. Mehr ist nicht zu tun.
+- Schlüssel der Form **Statischer Schlüssel** werden zuerst in RustFS deaktiviert oder gelöscht. Schlägt RustFS fehl, schlägt **Deaktivieren** oder **Löschen** als Ganzes fehl, und der Lake-Benutzer bleibt samt Token aktiv. Beheben Sie das Problem mit der RustFS-Admin-API und wiederholen Sie die Aktion.
+- Nach **Rotieren** wird der alte statische Schlüssel in RustFS widerrufen. Schlägt das fehl, kommt der Schlüssel in `lake_pending_revocations` und wird vor jedem späteren Anlegen, Rotieren, Deaktivieren oder Löschen erneut versucht. nbq hat dafür keinen Timer, der alte Schlüssel kann also bis zur nächsten Admin-Aktion gültig bleiben. {/* TODO(product): confirm whether a periodic retry is planned. */}
+
+## Nutzung zeigt keine gelesenen Daten {#usage-shows-no-data-read}
+
+- Kein Token für den Audit-Webhook gesetzt: nbq hat beim Start eine Warnung protokolliert und bindet den Webhook nicht ein. Siehe [Metering und Audit einrichten](./metering.mdx).
+- Der Speicher bekommt vom Webhook 401: Der Header `Authorization` passt nicht zum Token.
+- 429 und steigendes `nbq_lake_audit_webhook_rate_limited_total`: `audit_webhook_rate_limit_rps` erhöhen.
+- Die Audit-Einträge tragen Access Keys, die zu keinem Lake-Benutzer gehören: Sie werden ignoriert, wie für den eigenen Schlüssel von tsflux vorgesehen.
+
+## Tabellen fehlen oder sind veraltet {#tables-are-missing-or-stale}
+
+- Eine Tabelle mit Metadaten auf lokaler Platte oder außerhalb des konfigurierten Buckets wird nicht ausgeliefert.
+- Jüngste Daten fehlen, bis tsflux sie in den Bucket hochstuft. Prüfen Sie `nimbit.data-through` an der Tabelle und `tenant_promote_age` für den Tenant (siehe [Konfigurationsreferenz](./configuration.mdx#tsflux-settings)).
+- Ein steigendes `nbq_lake_unreadable_files_total` heißt, dass die eigenen Lesezugriffe von nbq auf Dateien auf der lokalen Platte von tsflux treffen.
+
+## Verwandte Seiten {#related}
+- [Lake Connect einschalten](./enable.mdx) · [Konfigurationsreferenz](./configuration.mdx)

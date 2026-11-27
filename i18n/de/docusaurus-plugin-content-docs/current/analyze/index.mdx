@@ -1,0 +1,36 @@
+---
+title: In eigenen Tools analysieren
+description: Gespeicherte Telemetrie, Rollups und Events Ihres Tenants mit DuckDB, Python, Spark, Trino oder HTTP-SQL über Lake Connect lesen.
+type: landing
+sidebar_position: 1
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Wie analysiere ich meine Historie in eigenen Tools? Lake Connect gibt einem Programm Lesezugriff auf den Langzeitspeicher Ihres Tenants: die Telemetrie, Rollups, Events und Pipeline-Fehler, die IoT Breeze als Apache-Iceberg-Tabellen ablegt. Ein Tenant-Admin legt in IoT Breeze Zugangsdaten an, und Ihr Tool liest die Tabellen direkt, ohne Export.
+
+```mermaid
+flowchart LR
+  A[Tenant admin] -->|creates lake user| B[Credential]
+  B --> C[DuckDB, Python, Spark, Trino]
+  B --> D[HTTP SQL]
+  C -->|Iceberg REST catalog| L[(Your tenant's tables)]
+  D --> L
+```
+
+Lake Connect ist aus, bis der Plattformbetreiber es einschaltet. Zeigt **Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten** den Hinweis **Lake Connect ist auf dieser Bereitstellung nicht aktiviert.**, fragen Sie Ihren Betreiber und verweisen Sie ihn auf [Lake Connect betreiben](./operate/index.mdx).
+
+## Verstehen {#understand}
+- [So funktioniert Lake Connect](./how-lake-connect-works.mdx): die Bausteine, was ein Zugang lesen darf, wie aktuell die Daten sind und wie Zugriff entzogen wird.
+
+## Umsetzen {#do}
+- [Lake-Benutzer anlegen und verwalten](./lake-users.mdx): Zugangsdaten anlegen, einmal kopieren, rotieren, deaktivieren oder löschen.
+- [Analyse-Tool verbinden](./connect-tools.mdx): Setups zum Kopieren für DuckDB, PyIceberg, Polars, Spark, Trino und ClickHouse.
+- [Mit SQL über HTTP abfragen](./sql-endpoint.mdx): ein `SELECT` senden und JSON-Zeilen zurückbekommen.
+
+## Nachschlagen {#look-up}
+- [Tabellen und Spalten](./tables-and-columns.mdx): Tabellennamen, lesbare Aliasse, Spaltennamen, Rollup-Spalten und die Eigenschaft „Daten bis“.
+- [Unterstützte Tools](./supported-tools.mdx): welche Engines und Versionen geprüft sind.
+- [Limits, Nutzung und Fehler](./limits-and-errors.mdx): Ratenlimits, Kontingente, Statuscodes sowie Nutzungs- und Kostenzahlen.
+- [Lake Connect betreiben](./operate/index.mdx): für Plattformbetreiber, die es einschalten und am Laufen halten.

@@ -1,0 +1,87 @@
+---
+title: Limits, Nutzung und Fehler
+description: Ratenlimits und Kontingente von Lake Connect, HTTP-Statuscodes von Katalog und SQL-Endpunkt und wie Nutzung und geschätzte Kosten gezählt werden.
+type: reference
+sidebar_position: 8
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Die Standardwerte unten gelten für eine neue Installation. Ihr Betreiber kann jeden davon ändern (siehe [Konfigurationsreferenz](./operate/configuration.mdx)).
+
+## Limits {#limits}
+
+| Limit | Standard | Gilt für |
+| --- | --- | --- |
+| Lake-Benutzer je Tenant | 50 | Anlegen eines Lake-Benutzers. |
+| Client-Name | 1 bis 64 Zeichen, im Tenant eindeutig | Anlegen eines Lake-Benutzers. |
+| Katalog-Anfragen | 20 pro Sekunde je Lake-Benutzer, Spitzen bis 40 | `/lake`. Darüber: 429, `Retry-After: 1`. |
+| Fehlgeschlagene Anmeldungen | 5 pro Sekunde je Client-IP-Adresse, Spitzen bis 20 | `/lake`. Darüber: 429, `Retry-After: 5`. |
+| Lebensdauer kurzlebiger Schlüssel | 15 Minuten | Schlüssel, die der Katalog bei AWS STS ausgibt. Tools holen sich beim Katalog neue. |
+| SQL-Anfragen | 5 pro Sekunde je Lake-Benutzer, Spitzen bis 10 | `/lake-sql`. |
+| SQL-Antwort | 50.000 Zeilen oder etwa 16 MiB, 30 s, 512 MB Speicher, 1 MiB Request-Body | `/lake-sql`. Siehe [Mit SQL über HTTP abfragen](./sql-endpoint.mdx#limits). |
+| Nutzungszeitraum | höchstens 93 Tage | Die Nutzungs-API. |
+
+## Statuscodes {#status-codes}
+
+### Iceberg-REST-Katalog (`/lake`) {#iceberg-rest-catalog-lake}
+
+Fehler haben das Iceberg-REST-Fehlerformat `{"error": {"message", "type", "code"}}`.
+
+| Code | Typ | Bedeutung | Was tun |
+| --- | --- | --- | --- |
+| 401 | `NotAuthorizedException` | Token fehlt, ist falsch, rotiert, deaktiviert oder gelöscht. | Ein gültiges Token nutzen. |
+| 403 | `ForbiddenException` | Der Lake-Speicher des Tenants ist inaktiv. | Den Betreiber fragen. |
+| 404 | `NoSuchNamespaceException`, `NoSuchTableException` | Namespace oder Tabelle gibt es nicht, oder sie gehören einem anderen Tenant. | Den Namen prüfen; die UUID nehmen. |
+| 405 | `UnsupportedOperationException` | Eine andere Methode als `GET` oder `HEAD`. Der Katalog ist schreibgeschützt. | Nicht über den Katalog schreiben. |
+| 429 | `TooManyRequestsException` | Zu viele Anfragen oder zu viele fehlgeschlagene Anmeldungen. | `Retry-After` abwarten. |
+| 500 | `ServerError` | Auflisten der Tabellen, Lesen der Metadaten oder Ausgeben der Schlüssel ist fehlgeschlagen. | Erneut versuchen; bleibt es, den Betreiber informieren. |
+| 503 | `ServiceUnavailableException`, `ServerError` | Die Anmeldeprüfung, der Schalter des Lake-Speichers, der Schlüsseldienst des Objektspeichers oder die Namensauflösung der Tabellen ist kurz nicht verfügbar. Die meisten dieser Antworten tragen `Retry-After: 5`. | Erneut versuchen. Eine per UUID geladene Tabelle funktioniert weiter, solange Namen nicht aufgelöst werden können. |
+
+`GET /lake/v1/config` antwortet ohne Token.
+
+### SQL-Endpunkt (`/lake-sql`) {#sql-endpoint-lake-sql}
+
+Fehler sehen so aus: `{"error": {"message", "code"}}`.
+
+| Code | Bedeutung |
+| --- | --- |
+| 400 | Die Abfrage wurde abgelehnt oder DuckDB hat einen Fehler gemeldet. Die Meldung nennt den Grund. |
+| 401 | Token fehlt oder ist ungültig, oder die Anmeldeprüfung ist fehlgeschlagen. |
+| 403 | Der Lake-Benutzer ist deaktiviert oder der Lake-Speicher des Tenants inaktiv. |
+| 404 | Der SQL-Endpunkt ist aus. |
+| 405 | Kein `POST`. |
+| 413 | Request-Body über dem Limit. |
+| 429 | Über der Anfragerate. `Retry-After: 1`. |
+| 503 | Alle Abfrageplätze belegt, oder die Sitzung konnte nicht vorbereitet werden. Erneut versuchen. |
+| 504 | Die Abfrage hat die Zeit überschritten. Den Zeitraum eingrenzen oder weniger Spalten wählen. |
+
+## Nutzung und Kosten {#usage-and-cost}
+
+**Nutzung der letzten 30 Tage** auf der Karte **Lake Connect** und die Nutzungs-API zählen je Lake-Benutzer:
+
+| Zahl | Zählt |
+| --- | --- |
+| **Katalog-Anfragen** | Jede erfolgreiche Anfrage an Katalog und SQL-Endpunkt mit dem Token dieses Lake-Benutzers. |
+| Ausgegebene Zugangsdaten | Jedes Mal, wenn der Katalog mit einer Tabelle Objektspeicher-Schlüssel ausgegeben hat. |
+| **Gelesene Daten** | Bytes, die mit den Schlüsseln dieses Lake-Benutzers aus dem Objektspeicher gelesen wurden. |
+| Objekt-Lesezugriffe, Header-Lesezugriffe | Anfragen `GetObject` und `HeadObject`. |
+| **Abgelehnte Anfragen** | Objektspeicher-Anfragen, die die Policy abgelehnt hat, etwa Lesezugriffe außerhalb der Präfixe des Tenants. |
+| **Gesch. 30T-Kosten** | Geschätzte Kosten des Objektspeichers: Anfragen plus ausgehender Datenverkehr. |
+
+Die Objektspeicher-Zahlen (gelesene Daten, Lesezugriffe, abgelehnte Anfragen, Kosten) werden nur gefüllt, wenn der Betreiber das Audit-Log des Speichers an IoT Breeze anbindet. Sonst bleiben sie bei 0. Nutzung wird standardmäßig 90 Tage aufbewahrt.
+
+Die Schätzung nutzt die Preise des Betreibers. Die Standardpreise sind die von OVHcloud Object Storage:
+
+| Posten | Standardpreis (USD) |
+| --- | --- |
+| 1.000 Objekt-Lesezugriffe | 0,0004 |
+| 1.000 Header-Lesezugriffe | 0,0004 |
+| 1.000 List-Anfragen | 0,005 |
+| 1 GiB gelesen | 0,011 |
+
+Die Schätzung ist ein Richtwert, keine Rechnung. Was Sie zahlen, bestimmen die Preise, Freikontingente und Netzwerkgebühren Ihres Anbieters.
+
+## Verwandte Seiten {#related}
+- [Lake-Benutzer anlegen und verwalten](./lake-users.mdx) · [Mit SQL über HTTP abfragen](./sql-endpoint.mdx) · [Metering und Audit](./operate/metering.mdx)
