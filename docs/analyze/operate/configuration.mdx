@@ -27,7 +27,7 @@ Settings for Lake Connect in nbq's `lake_rest_catalog` block and in tsflux. Each
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `rate_limit_rps`, `rate_limit_burst` | `20`, `40` | Catalog requests per lake user. Must be positive. |
-| `failed_auth_rps`, `failed_auth_burst` | `5`, `20` | Failed sign-ins per client IP before 429. |
+| `failed_auth_rps`, `failed_auth_burst` | `5`, `20` | Failed sign-ins per client IP before 429. Behind the ingress the client IP comes from `X-Forwarded-For` via trusted proxies. |
 | `negative_cache_ttl` | `30s` | How long an unknown token is remembered as unknown. |
 
 ## Users database
@@ -36,7 +36,7 @@ Settings for Lake Connect in nbq's `lake_rest_catalog` block and in tsflux. Each
 | --- | --- | --- |
 | `users_db_backend` | `sqlite` | `sqlite` or `postgres`. |
 | `users_db_dsn`, `users_db_dsn_file` | required (one of them) | Connection string, or a file holding it. SQLite DSNs get `busy_timeout(5000)` and WAL added. |
-| `users_db_max_open_conns` | `10` (SQLite `4`, in-memory `1`) | Connection pool size. |
+| `users_db_max_open_conns` | `0` (Postgres `10`, SQLite `4`, in-memory `1`) | Connection pool size. |
 | `users_db_conn_max_lifetime` | `30m` | Connection lifetime. |
 | `users_db_init_schema` | `true` | `false`: no DDL for the lake user tables, only an existence check. |
 | `encryption_key_env` | `NBQ_LAKE_REST_ENCRYPTION_KEY` | Environment variable with the 32-byte key (hex or base64). Required. |
@@ -58,7 +58,7 @@ Settings for Lake Connect in nbq's `lake_rest_catalog` block and in tsflux. Each
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `usage_enabled` | `true` | Count usage per lake user. |
-| `usage_retention` | `0` (90 days) | How long hourly usage is kept, pruned hourly. Below 0: never pruned. |
+| `usage_retention` | `2160h` (90 days) | How long hourly usage is kept, pruned hourly. Below 0: never pruned. |
 | `usage_max_range` | `2232h` (93 days) | Longest range the usage API answers. |
 | `audit_webhook_path` | `/lake-audit` | Path for the object store's audit webhook. |
 | `audit_webhook_token_env` | `NBQ_LAKE_AUDIT_WEBHOOK_TOKEN` | Environment variable with the webhook's bearer token. Empty: no webhook. |

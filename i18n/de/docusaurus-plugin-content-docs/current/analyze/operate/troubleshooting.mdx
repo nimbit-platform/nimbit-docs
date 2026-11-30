@@ -51,7 +51,7 @@ Empfehlen Sie UUIDs in den gespeicherten Jobs der Tenants. Bei Bedarf setzen Sie
 
 - Schlüssel der Form **Kurzlebig**, die schon ausgegeben sind, gelten bis zu ihrem Ablauf, höchstens 15 Minuten. Mehr ist nicht zu tun.
 - Schlüssel der Form **Statischer Schlüssel** werden zuerst in RustFS deaktiviert oder gelöscht. Schlägt RustFS fehl, schlägt **Deaktivieren** oder **Löschen** als Ganzes fehl, und der Lake-Benutzer bleibt samt Token aktiv. Beheben Sie das Problem mit der RustFS-Admin-API und wiederholen Sie die Aktion.
-- Nach **Rotieren** wird der alte statische Schlüssel in RustFS widerrufen. Schlägt das fehl, kommt der Schlüssel in `lake_pending_revocations` und wird vor jedem späteren Anlegen, Rotieren, Deaktivieren oder Löschen erneut versucht. nbq hat dafür keinen Timer, der alte Schlüssel kann also bis zur nächsten Admin-Aktion gültig bleiben. {/* TODO(product): confirm whether a periodic retry is planned. */}
+- Nach **Rotieren** wird der alte statische Schlüssel in RustFS widerrufen. Schlägt das fehl, kommt der Schlüssel in `lake_pending_revocations` und wird jede Minute sowie vor jedem späteren Anlegen, Rotieren, Deaktivieren oder Löschen erneut versucht. Die Metrik `nbq_lake_pending_revocations` zeigt, wie viele Schlüssel noch warten: Alarmieren Sie, wenn sie über 0 bleibt, denn ein wartender Schlüssel bleibt gültig, bis der Widerruf gelingt.
 
 ## Nutzung zeigt keine gelesenen Daten {#usage-shows-no-data-read}
 

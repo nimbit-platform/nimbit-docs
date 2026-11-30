@@ -28,7 +28,7 @@ Einstellungen für Lake Connect im Block `lake_rest_catalog` von nbq und in tsfl
 | Schlüssel | Standard | Bedeutung |
 | --- | --- | --- |
 | `rate_limit_rps`, `rate_limit_burst` | `20`, `40` | Katalog-Anfragen je Lake-Benutzer. Müssen positiv sein. |
-| `failed_auth_rps`, `failed_auth_burst` | `5`, `20` | Fehlgeschlagene Anmeldungen je Client-IP vor 429. |
+| `failed_auth_rps`, `failed_auth_burst` | `5`, `20` | Fehlgeschlagene Anmeldungen je Client-IP vor 429. Hinter dem Ingress stammt die Client-IP aus `X-Forwarded-For` über vertrauenswürdige Proxys. |
 | `negative_cache_ttl` | `30s` | Wie lange ein unbekanntes Token als unbekannt gemerkt wird. |
 
 ## Benutzerdatenbank {#users-database}
@@ -37,7 +37,7 @@ Einstellungen für Lake Connect im Block `lake_rest_catalog` von nbq und in tsfl
 | --- | --- | --- |
 | `users_db_backend` | `sqlite` | `sqlite` oder `postgres`. |
 | `users_db_dsn`, `users_db_dsn_file` | Pflicht (einer davon) | Verbindungs-String oder eine Datei, die ihn enthält. SQLite-DSNs bekommen `busy_timeout(5000)` und WAL ergänzt. |
-| `users_db_max_open_conns` | `10` (SQLite `4`, im Speicher `1`) | Größe des Verbindungspools. |
+| `users_db_max_open_conns` | `0` (Postgres `10`, SQLite `4`, im Speicher `1`) | Größe des Verbindungspools. |
 | `users_db_conn_max_lifetime` | `30m` | Lebensdauer einer Verbindung. |
 | `users_db_init_schema` | `true` | `false`: kein DDL für die Tabellen der Lake-Benutzer, nur eine Existenzprüfung. |
 | `encryption_key_env` | `NBQ_LAKE_REST_ENCRYPTION_KEY` | Umgebungsvariable mit dem Schlüssel von 32 Byte (hex oder base64). Pflicht. |
@@ -59,7 +59,7 @@ Einstellungen für Lake Connect im Block `lake_rest_catalog` von nbq und in tsfl
 | Schlüssel | Standard | Bedeutung |
 | --- | --- | --- |
 | `usage_enabled` | `true` | Nutzung je Lake-Benutzer zählen. |
-| `usage_retention` | `0` (90 Tage) | Wie lange die stündliche Nutzung aufbewahrt wird, stündlich bereinigt. Unter 0: nie bereinigt. |
+| `usage_retention` | `2160h` (90 Tage) | Wie lange die stündliche Nutzung aufbewahrt wird, stündlich bereinigt. Unter 0: nie bereinigt. |
 | `usage_max_range` | `2232h` (93 Tage) | Längster Zeitraum, den die Nutzungs-API beantwortet. |
 | `audit_webhook_path` | `/lake-audit` | Pfad für den Audit-Webhook des Objektspeichers. |
 | `audit_webhook_token_env` | `NBQ_LAKE_AUDIT_WEBHOOK_TOKEN` | Umgebungsvariable mit dem Bearer-Token des Webhooks. Leer: kein Webhook. |

@@ -50,7 +50,7 @@ Recommend UUIDs in tenants' saved jobs. If needed, set `aliases_enabled: false` 
 
 - **Short-lived** keys already handed out stay valid until they expire, at most 15 minutes. Nothing more to do.
 - **Static** keys are disabled or deleted in RustFS first. If RustFS fails, **Disable** or **Delete** fails as a whole and the lake user, its token included, stays active. Fix the RustFS admin API, then repeat the action.
-- After **Rotate**, the old static key is revoked in RustFS. If that fails, the key is queued in `lake_pending_revocations` and retried before each later create, rotate, disable or delete. nbq has no timer for it, so the old key can stay valid until the next admin action. {/* TODO(product): confirm whether a periodic retry is planned. */}
+- After **Rotate**, the old static key is revoked in RustFS. If that fails, the key is queued in `lake_pending_revocations` and retried every minute and before each later create, rotate, disable or delete. The gauge `nbq_lake_pending_revocations` shows how many keys are still queued: alert when it stays above 0, because a queued key stays valid until the retry succeeds.
 
 ## Usage shows no data read
 
