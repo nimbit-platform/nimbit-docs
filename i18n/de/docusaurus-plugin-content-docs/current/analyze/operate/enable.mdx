@@ -72,7 +72,7 @@ Schalten Sie den Block `lake_rest_catalog` in nbq ein, damit Tenant-Admins Lake-
 
 ### Benutzerdatenbank ohne DDL-Rechte {#users-database-without-ddl-rights}
 
-Setzen Sie `users_db_init_schema: false`, wenn das Datenbankkonto kein DDL ausführen darf. nbq prüft dann nur, ob die Tabellen von `lake_users` existieren. Legen Sie sie vorher mit einer Migration über ein Konto an, das es darf. Die Nutzungstabellen (`lake_usage_hourly`, `lake_usage_key_attribution`) werden weiterhin mit `CREATE TABLE IF NOT EXISTS` angelegt, solange `usage_enabled` an ist. {/* TODO(product): confirm whether the usage store should honor users_db_init_schema. */}
+Setzen Sie `users_db_init_schema: false`, wenn das Datenbankkonto kein DDL ausführen darf. nbq führt dann kein DDL aus und prüft nur, ob seine Tabellen existieren: die Tabellen der Lake-Benutzer (`lake_users`, `lake_pending_revocations`) und, solange `usage_enabled` an ist, die Nutzungstabellen (`lake_usage_hourly`, `lake_usage_key_attribution`) mit allen Spalten. Legen Sie sie vorher mit einer Migration über ein Konto an, das es darf. Fehlt eine Tabelle oder Spalte, startet nbq nicht.
 
 ### Den Verschlüsselungsschlüssel behalten {#keep-the-encryption-key}
 

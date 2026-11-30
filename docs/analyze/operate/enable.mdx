@@ -71,7 +71,7 @@ Turn on the `lake_rest_catalog` block in nbq so tenant admins can create lake us
 
 ### Users database without DDL rights
 
-Set `users_db_init_schema: false` when the database account may not run DDL. nbq then only checks that the `lake_users` tables exist. Create them beforehand with a migration run by an account that may. The usage tables (`lake_usage_hourly`, `lake_usage_key_attribution`) are still created with `CREATE TABLE IF NOT EXISTS` while `usage_enabled` is true. {/* TODO(product): confirm whether the usage store should honor users_db_init_schema. */}
+Set `users_db_init_schema: false` when the database account may not run DDL. nbq then runs no DDL and only checks that its tables exist: the lake user tables (`lake_users`, `lake_pending_revocations`) and, while `usage_enabled` is true, the usage tables (`lake_usage_hourly`, `lake_usage_key_attribution`) with every column. Create them beforehand with a migration run by an account that may. A missing table or column stops nbq at startup.
 
 ### Keep the encryption key
 

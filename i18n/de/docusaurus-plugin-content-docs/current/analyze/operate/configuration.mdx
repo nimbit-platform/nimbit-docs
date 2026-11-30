@@ -39,7 +39,7 @@ Einstellungen für Lake Connect im Block `lake_rest_catalog` von nbq und in tsfl
 | `users_db_dsn`, `users_db_dsn_file` | Pflicht (einer davon) | Verbindungs-String oder eine Datei, die ihn enthält. SQLite-DSNs bekommen `busy_timeout(5000)` und WAL ergänzt. |
 | `users_db_max_open_conns` | `0` (Postgres `10`, SQLite `4`, im Speicher `1`) | Größe des Verbindungspools. |
 | `users_db_conn_max_lifetime` | `30m` | Lebensdauer einer Verbindung. |
-| `users_db_init_schema` | `true` | `false`: kein DDL für die Tabellen der Lake-Benutzer, nur eine Existenzprüfung. |
+| `users_db_init_schema` | `true` | `false`: kein DDL für die Tabellen der Lake-Benutzer und der Nutzung, nur eine Existenzprüfung. |
 | `encryption_key_env` | `NBQ_LAKE_REST_ENCRYPTION_KEY` | Umgebungsvariable mit dem Schlüssel von 32 Byte (hex oder base64). Pflicht. |
 
 ## Provisioner für Zugangsdaten {#credential-provisioner}
