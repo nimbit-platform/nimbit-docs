@@ -1,0 +1,105 @@
+---
+title: Eine Checkliste ausfüllen
+sidebar_position: 4
+description: Füllen Sie eine Checkliste an einem Thing oder bei geplanter Arbeit am Computer oder Tablet aus und reichen Sie sie ein, oder lassen Sie das einen Dienstleister über einen Gastlink tun.
+type: how-to
+app:
+  routes: ["/monitor/thing-details/:id", "/g/:token"]
+translated_from: a6542f0
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Füllen Sie eine Checkliste an einem Thing aus, halten Sie fest, was Sie gefunden haben, und reichen Sie sie als unterschriebenen Nachweis ein. Was ein Durchlauf und ein Befund sind, lesen Sie in [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen die Berechtigung, Checklisten zu starten und einzureichen, und Sie müssen das Thing sehen können.
+- Die Checkliste muss veröffentlicht und dem Thing zugewiesen sein, oder an geplanter Arbeit hängen. Siehe [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx#assign-it-to-things).
+- Um aus einem Befund Folgearbeit zu planen, brauchen Sie die Berechtigung, Vorfälle zu erstellen; um sie zuzuweisen, auch die, Vorfälle zu bearbeiten.
+
+## Die Checkliste öffnen {#open-the-checklist}
+
+Beginnen Sie dort, wo die Arbeit Sie erreicht:
+
+- **Am Thing**: Öffnen Sie das Thing und seinen Tab **Checklisten**. Wählen Sie **Prüfung starten** und die Checkliste, oder **Ausfüllen** daneben. Ein Entwurf, der beim Anlegen oder bei der Übergabe des Things angeboten wurde, erscheint als **Zu erledigen**.
+- **Bei geplanter Arbeit**: Öffnen Sie den Vorfall und wählen Sie **Checkliste ausfüllen**. Das öffnet den geforderten Entwurf, oder startet einen neuen, wenn der Entwurf verworfen wurde.
+- **Auf Home**: **Heute noch offene tägliche Prüfungen** und **Für Sie zu tun** listen, was offen ist, jeweils mit einer Möglichkeit, es zu starten.
+- **Auf einem Dashboard**: Ein Widget **Checkliste** im Modus **Ausfüllen** führt eine Checkliste an einem Thing des Dashboards aus.
+
+Einen früher begonnenen Entwurf finden Sie unter **Entwürfe in Bearbeitung** im Tab **Checklisten** des Things. Wählen Sie **Ausfüllen**, um dort weiterzumachen, wo Sie aufgehört haben.
+
+## Die Checkliste ausfüllen {#fill-it-in}
+
+Die Checkliste öffnet sich als **Schritte**, ein Feld nach dem anderen, oder als **Liste** aller Felder. **Ansicht** im Kopfbereich wechselt zwischen beiden, und Ihr Browser merkt sich die Wahl. Ohne gespeicherte Wahl öffnet sie sich in Schritten auf einem Touchscreen, auf einem schmalen Bildschirm oder wenn die Checkliste mehr als 8 Felder hat. Auf einem Tablet oder Handy füllt sie den ganzen Bildschirm.
+
+1. Beantworten Sie jedes Feld:
+   - Wählen Sie bei Bestanden/Nicht bestanden **In Ordnung**, **Nicht in Ordnung** oder **N. z.**; bei einer Prüfung **Erledigt** oder **Nicht erledigt**. In Schritten geht es nach einer bestandenen Antwort von selbst weiter.
+   - Bei einer Zahl zeigt das Formular die Grenzen mit der Einheit, und einen Hinweis, wenn der Wert außerhalb des üblichen Bereichs liegt.
+   - Bei einem **Messwert**, der an einen Messwert gebunden ist, sehen Sie den Live-Wert und seine Zeit. **Live-Wert übernehmen** übernimmt ihn.
+   - Wählen Sie bei **Verwendete Teile** die Option **Teil hinzufügen** und geben Sie **Teilenummer**, **Beschreibung**, **Menge** und **Einheit** ein.
+   - Füllen Sie bei einer **Unterschrift** das Feld **Name der unterzeichnenden Person** aus, unterschreiben Sie, und wählen Sie **Unterschrift verwenden**.
+2. Ein Feld mit der Markierung **Befund** braucht, was die Vorlage verlangt, meist eine Notiz oder ein Foto. Bei anderen Antworten werden **Notiz hinzufügen**, **Foto hinzufügen** und **Datei hinzufügen** angeboten, wenn die Vorlage Notizen und Fotos an jedem Feld erlaubt. Dateien sind Fotos (JPEG, PNG, WebP, HEIC) oder PDFs, jeweils bis 20 MB. Auf einem Touchscreen öffnet **Foto hinzufügen** die Kamera.
+3. Vorschaubilder unter einem Feld sind Referenzbilder aus der Vorlage. Wählen Sie eines, um es größer zu sehen.
+4. In Schritten listet **Springen zu** jeden Schritt mit seinem Stand, und **Zurück** und **Weiter** wechseln zwischen ihnen. In der Liste beantworten die Tasten 1, 2 und 3 Bestanden/Nicht-bestanden- und Auswahlfelder, und Enter geht zum nächsten Feld.
+
+Der Entwurf wird laufend gespeichert: Die untere Leiste zeigt **Gespeichert · 10:42**. Wählen Sie **Schließen**, um aufzuhören. Sie können später weitermachen, in diesem Browser oder in einem anderen.
+
+<Screenshot
+  page="automate/checklists/fill-in"
+  id="01-steps"
+  route="/monitor/thing-details/:id"
+  state="Run of Pump inspection in Steps layout: Step 4 of 12, progress 3 of 12 answered · 1 finding, a pass/fail field answered Not OK with a note and one photo, two reference picture thumbnails, Back and Next in the bottom bar with Saved · 10:42"
+  alt="Eine Checkliste in der Ansicht Schritte mit einem Befund, einer Notiz, einem Foto und Referenzbildern"
+/>
+
+## Die Behebung eines Befunds planen {#plan-the-fix-for-a-finding}
+
+Unter **Folgearbeit** steht jeder Befund zur Planung bereit. **Einbeziehen** ist eingeschaltet, der Titel ist die Frage des Felds, und die Arbeit ist in 7 Tagen fällig, ohne Zuständigen. Ändern Sie Titel, Fälligkeit oder Zuständigen, oder schalten Sie **Einbeziehen** aus. Jeder einbezogene Befund wird beim Einreichen zu geplanter Arbeit am Thing.
+
+Die Vorlage kann für eine fehlgeschlagene Checkliste auch einen Vorfall eröffnen. Der Vorfall meldet den Fehler, die Folgearbeit plant die Behebung.
+
+## Frühere Wartungspunkte schließen {#close-earlier-service-points}
+
+Wenn Sie eine größere Wartungsstufe einreichen, während frühere Punkte einer kleineren Stufe noch offen sind, listet **Durch diesen Service abgedeckt** diese auf, zum Beispiel „Auch Small service fällig bei 9.500 h (überfällig seit …) als durch diesen Big service abgedeckt schließen“. Sie sind angehakt: Jeder angehakte Punkt wird als abgedeckt geschlossen, und seine geplante Arbeit wird erledigt. Entfernen Sie den Haken bei einem Punkt, wird er auch bei den späteren Punkten dieser Stufe entfernt; sie bleiben offen.
+
+## Prüfen und einreichen {#review-and-submit}
+
+1. Fügen Sie optional **Notizen zu diesem Durchlauf** hinzu, für alles, was zum ganzen Durchlauf gehört: Bedingungen vor Ort, Zugang, worauf beim nächsten Mal zu achten ist.
+2. In Schritten ist der letzte Schritt **Prüfen und absenden**: wie viele Felder beantwortet sind, die Befunde und fehlende Pflichtantworten, jeweils mit **Bearbeiten**, um zurückzugehen. In der Liste steht dasselbe über **Checkliste abschicken**.
+3. Wählen Sie **Checkliste abschicken**. Das ist gesperrt, solange eine Pflichtantwort fehlt.
+
+Der Durchlauf ist jetzt eine unterschriebene Einreichung. Braucht die Vorlage eine Freigabe, wartet sie als **Wartet auf Freigabe**, bis eine andere Person sie freigibt. Siehe [Einreichungen und Nachweise prüfen](./review-submissions.mdx#approve-or-send-back).
+
+## Einen Entwurf verwerfen {#discard-a-draft}
+
+Ein Entwurf, den Sie nicht mehr brauchen, zum Beispiel einer auf einer alten Version begonnenen, bleibt unter **Entwürfe in Bearbeitung**, bis Sie ihn verwerfen. Wählen Sie **Verwerfen** und bestätigen Sie. Der Entwurf bleibt als verworfen erhalten und kann nicht eingereicht werden. Geplante Arbeit, zu der er gehörte, bleibt offen: Starten Sie von dort einen neuen Durchlauf. Ihre eigenen Entwürfe können Sie verwerfen; mit der Berechtigung, Durchläufe zu verwalten, die aller anderen.
+
+## Einen Dienstleister ausfüllen lassen {#let-a-contractor-fill-it-in}
+
+Mit einem Gastlink kann jemand ohne Konto eine Checkliste an einem Thing ausfüllen, einmal, innerhalb von 7 Tagen.
+
+1. Wählen Sie im Tab **Checklisten** des Things **Gastlinks**. Sie brauchen die Berechtigung, Checklisten-Vorlagen zu bearbeiten.
+2. Wählen Sie die **Checkliste**. Schalten Sie optional **Vom Gast eine Qualifikationsnummer verlangen** ein.
+3. Wählen Sie **Link erstellen**. Wählen Sie jetzt **Link kopieren** oder **QR-Code herunterladen**: Der Link wird nur dieses eine Mal angezeigt.
+4. Senden Sie dem Dienstleister den Link oder drucken Sie den QR-Code aus.
+
+Der Gast sieht die Checkliste und den Namen des Things, sonst nichts. Er gibt seinen Namen und seine Firma ein, und die Qualifikationsnummer, falls verlangt; das alles kommt in den Nachweis. Gäste können Fotos hinzufügen, aber keine PDFs.
+
+**Links dieses Things** zeigt jeden Link als **Aktiv**, **Verwendet**, **Abgelaufen** oder **Widerrufen**. Wählen Sie **Widerrufen**, um einen aktiven Link zurückzuziehen, oder **Einreichung öffnen** bei einem verwendeten.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Die Checkliste erscheint unter **Verlauf** im Tab **Checklisten** des Things, mit ihrem Ergebnis und wer sie eingereicht hat. Geplante Arbeit erledigt sich selbst, sobald ihre letzte geforderte Checkliste eingereicht ist und keine davon fehlgeschlagen ist. Ist bei ihrem Wartungsplan **Beim Einreichen erledigen** aus, wechselt sie stattdessen auf „in Bearbeitung“, und eine Person erledigt sie.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Checkliste abschicken bleibt gesperrt**: Eine Pflichtantwort, Notiz oder ein Foto fehlt. Die Prüfung listet es auf. Ein PDF zählt nicht als Foto.
+- **„Diese Checkliste nimmt Notizen und Fotos nur dort an, wo eine Prüfung danach fragt“**: Entfernen Sie die Notizen und Fotos von Antworten, die keine verlangen, oder bitten Sie den Besitzer der Vorlage, sie zu erlauben.
+- **„Diese Checkliste kann nicht geöffnet werden“**: Sie wurde inzwischen eingereicht oder verworfen. Laden Sie die Seite neu.
+- **Der Gast sieht „Dieser Link ist abgelaufen“**: Erstellen Sie einen neuen Link. Jeder Link funktioniert einmal, 7 Tage lang.
+
+## Verwandte Seiten {#related}
+
+- [Einreichungen und Nachweise prüfen](./review-submissions.mdx) · [Arbeit planen und verfolgen](./planned-work.mdx)
+- [Einen Vorfall bearbeiten](../../watch/work-an-incident.mdx)

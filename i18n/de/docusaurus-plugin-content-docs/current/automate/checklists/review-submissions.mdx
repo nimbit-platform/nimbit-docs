@@ -1,0 +1,104 @@
+---
+title: Einreichungen und Nachweise prüfen
+sidebar_label: Einreichungen prüfen
+sidebar_position: 5
+description: Lesen Sie eine eingereichte Checkliste, vergleichen Sie sie mit der letzten, markieren Sie einen Befund, geben Sie sie frei, machen Sie sie ungültig oder korrigieren Sie sie, und sehen Sie Teile und Einhaltung über Orte hinweg.
+type: how-to
+app:
+  routes: ["/automation/checklists/runs/:id", "/automation/checklists/parts-used", "/automation/checklists/places"]
+translated_from: a6542f0
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Finden Sie eine eingereichte Checkliste, sehen Sie, was sie festgehalten und was sie ausgelöst hat, und handeln Sie, wenn etwas einen zweiten Blick braucht. Was eine Einreichung ist, lesen Sie in [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Um Einreichungen zu lesen, brauchen Sie die Leseberechtigung für Checklisten, und Sie sehen nur Things, die Sie sehen können.
+- Um eine Antwort zu markieren, brauchen Sie die Berechtigung, Checklisten zu starten, oder die Ausführungsberechtigung für Checklisten. Zum Freigeben, Zurückweisen oder Ungültigmachen brauchen Sie die Ausführungsberechtigung; zum Korrigieren beide.
+
+## Eine Einreichung finden {#find-a-submission}
+
+- **Für ein Thing**: Öffnen Sie den Tab **Checklisten** des Things. **Verlauf** listet seine Einreichungen mit dem Zählerstand beim Einreichen und unter **Gesendet an**, wohin jede ging. Suchen Sie nach Checkliste oder Person, und wählen Sie **CSV exportieren**, um die angezeigten Zeilen herunterzuladen. Wählen Sie **Ansehen**, um eine zu öffnen.
+- **Für eine Vorlage**: Öffnen Sie sie unter **Automatisierung › Checklisten** und wählen Sie **Einreichungen**. Filtern Sie nach **Version**, **Status** und **Ergebnis**.
+
+## Den Nachweis lesen {#read-the-record}
+
+Die Seite trägt den Namen der Checkliste und des Things. Die Zeile darunter sagt, wann sie eingereicht wurde, von wem, wie lange es gedauert hat und woher: aus dem Web, von einem Handy, über einen Gastlink. **Unterschrieben, nicht änderbar** kennzeichnet den Nachweis als endgültig. Alle Zeiten sind in der Zeitzone des Tenants.
+
+{/* TODO(product): add "Europe/Berlin if none is set" once the default-zone part of nimbit #3122 is merged. */}
+
+- **Befunde** listet jede fehlgeschlagene Antwort mit ihrem Schritt, und den Vorfall oder die Folgearbeit, zu der sie geführt hat.
+- **Antworten** zeigt jede Frage mit Antwort, Grenzwert, Notizen und Fotos. Wählen Sie **Mit Befund oder Warnung**, um nur die Probleme zu sehen. Ein PDF an einer Antwort öffnet sich mit **PDF öffnen**.
+- **Notizen zu diesem Durchlauf** zeigt die eigenen Notizen und Dateien des Durchlaufs.
+- Die Karte der unterschreibenden Person zeigt ihre Rolle und ihr Team zum Zeitpunkt der Unterschrift.
+- **Was sie ausgelöst hat** listet die gesendeten Events, die eröffneten oder geplanten Vorfälle, die geplante Arbeit, zu der sie gehört, das am Thing abgelegte PDF und jede Aktion unter **Aktionen beim Absenden** mit ihrem Status.
+
+Wählen Sie **PDF herunterladen**, um den Nachweis als PDF zu erhalten.
+
+<Screenshot
+  page="automate/checklists/review-submissions"
+  id="01-record"
+  route="/automation/checklists/runs/:id"
+  state="Submission Pump inspection · Pump 4: meta line with date, name, 12 min, from a phone; Findings box with one finding and Incident opened INC-4; Answers table; What it set off card with Event checklist.submitted, the PDF filed and a delivered webhook"
+  alt="Ein Einreichungsnachweis mit Befunden, Antworten und dem, was die Einreichung ausgelöst hat"
+/>
+
+## Mit der letzten Einreichung vergleichen {#compare-with-the-last-submission}
+
+Wählen Sie **Mit 3. Dez. vergleichen**, benannt nach dem Datum der vorigen Einreichung derselben Checkliste am selben Thing. Jede Antwort steht neben der früheren unter **Vorher**, markiert als **Geändert**, **Neu** oder **Neuer Befund**.
+
+## Eine Antwort als Befund markieren {#flag-an-answer-as-a-finding}
+
+Wenn eine Prüfung ein Problem findet, das die ausfüllende Person übersehen hat:
+
+1. Wählen Sie in einer bestandenen Zeile **Als Befund markieren**.
+2. Fügen Sie optional eine **Notiz** hinzu und bestätigen Sie.
+
+Die Zeile zeigt **Markiert**, mit Angabe, wer sie wann markiert hat, und die Markierung erscheint unter **Befunde** und **Was sie ausgelöst hat**. Sie sendet das Event **Checklisten-Befund nachträglich markiert**. Die unterschriebene Einreichung und ihr PDF bleiben unverändert. Wer eine Markierung gesetzt hat, oder jemand mit Ausführungsberechtigung, kann **Markierung entfernen** wählen.
+
+Sie können kein ausgeblendetes Feld markieren, kein leer gelassenes optionales Feld und keine Antwort, die bereits fehlgeschlagen ist.
+
+## Freigeben oder zurückweisen {#approve-or-send-back}
+
+Eine Vorlage, die eine Freigabe braucht, hält jede Einreichung auf **Wartet auf Freigabe**. Folgeaktionen, das PDF und geplante Arbeit warten, bis sie freigegeben ist. Eine andere Person als die einreichende entscheidet:
+
+- Wählen Sie **Freigeben**, geben Sie zum Abzeichnen Ihren Namen ein und bestätigen Sie. Der Durchlauf gilt als eingereicht, und alles, was er auslöst, läuft jetzt.
+- Wählen Sie **Zurückweisen** und geben Sie eine **Begründung** an. Der Durchlauf geht als Entwurf an die einreichende Person zurück, mit Ihrer Begründung und ihren Antworten.
+
+## Eine Einreichung ungültig machen oder korrigieren {#void-or-correct-a-submission}
+
+Eine Einreichung lässt sich nicht bearbeiten. Wenn sie falsch ist:
+
+- **Ungültig machen**: Wählen Sie **Ungültig machen**, geben Sie einen **Grund** ein und bestätigen Sie. Die Einreichung bleibt erhalten, als **Ungültig** markiert, und zählt nicht mehr für die Einhaltung, das letzte Ergebnis oder eine tägliche Prüfung. Die gesendeten Events und der eröffnete Vorfall bleiben.
+- **Korrigieren**: Wählen Sie **Korrigieren**. Ein neuer Entwurf öffnet sich mit den Antworten und Fotos des alten Durchlaufs, aber ohne Unterschriften. Korrigieren Sie ihn und reichen Sie ihn ein. Die alte Einreichung wird dann als **Korrigiert** markiert, mit einem Link zu ihrer Korrektur.
+
+Eine Korrektur schließt eine Wartungsstufe nicht ein zweites Mal ab, und eine fehlgeschlagene Korrektur verknüpft sich mit dem Vorfall, den ihr Original eröffnet hat, statt einen weiteren zu eröffnen.
+
+## Die verwendeten Teile ansehen {#see-the-parts-used}
+
+Öffnen Sie **Automatisierung › Checklisten** und wählen Sie **Verwendete Teile**. Die Seite listet die Teile, die in eingereichten Checklisten eingetragen wurden.
+
+1. Filtern Sie nach **Thing-Typ**, **Thing**, **Von** und **Bis**.
+2. Lesen Sie **Summen je Teil** und darunter die **Einträge**.
+3. Wählen Sie **CSV herunterladen** für alle Einträge. Die CSV-Datei enthält die neuesten 10.000 Teile; grenzen Sie den Filter ein, um den Rest zu erhalten.
+
+## Orte vergleichen {#compare-places}
+
+Öffnen Sie **Automatisierung › Checklisten** und wählen Sie **Orte**. Jeder Ort Ihrer Hierarchie zeigt die Things darunter, die Sie sehen können, die Wartungen **Pünktlich, letzte 90 Tage**, die **Offene geplante Arbeit** und wie viel davon **Überfällig** ist. Öffnen Sie einen Ort, um die Orte darunter zu sehen. Über die Brotkrumen-Navigation gehen Sie wieder nach oben. Tägliche Prüfungen werden nicht mitgezählt.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Eine markierte, ungültig gemachte oder korrigierte Einreichung zeigt ihr Kennzeichen im **Verlauf** des Things und im Tab **Einreichungen** der Vorlage. Eine freigegebene wechselt von **Wartet auf Freigabe** zu **Abgeschickt**.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Kein Als Befund markieren in einer Zeile**: Die Antwort ist bereits fehlgeschlagen, das Feld war ausgeblendet oder leer, oder der Durchlauf ist nicht eingereicht.
+- **Keine Schaltfläche Freigeben**: Sie haben den Durchlauf selbst eingereicht, oder Ihnen fehlt die Ausführungsberechtigung für Checklisten.
+- **PDF herunterladen schlägt fehl**: Das PDF wird noch erstellt. Versuchen Sie es gleich noch einmal.
+
+## Verwandte Seiten {#related}
+
+- [Eine Checkliste ausfüllen](./fill-in.mdx) · [Handeln, wenn eine Checkliste eingereicht wird](./on-submit.mdx)
+- [Checklisten-Felder, Status und Ergebnisse](./reference.mdx)
