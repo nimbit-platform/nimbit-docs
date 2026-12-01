@@ -85,7 +85,7 @@ On things whose type has a counter plan, rules can read the plan's state as tags
 | `servicePlan.nextLevel` | The name of the next level due, such as `1000 h service` |
 | `servicePlan.nextDuePoint` | The counter value the next service is due at |
 | `servicePlan.remaining` | Counter units left until the next service; negative once it has passed |
-| `servicePlan.forecastDate` | The forecast due day, `YYYY-MM-DD` |
+| `servicePlan.forecastDate` | The forecast due day, `YYYY-MM-DD` in the tenant's time zone (Europe/Berlin if none is set) |
 | `servicePlan.rate` | Counter units per day |
 
 Compare with `event.TagValue("servicePlan.state") == "overdue"`. A value the plan has none for, such as a forecast without enough data, is left out, so guard with `event.HasTag("servicePlan.forecastDate")`.

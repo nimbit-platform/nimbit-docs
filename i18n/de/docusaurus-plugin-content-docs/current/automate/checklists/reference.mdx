@@ -86,7 +86,7 @@ Bei Things, deren Typ einen Zählerplan hat, können Regeln den Status des Plans
 | `servicePlan.nextLevel` | Der Name der nächsten fälligen Stufe, etwa `1000 h service` |
 | `servicePlan.nextDuePoint` | Der Zählerwert, bei dem die nächste Wartung fällig ist |
 | `servicePlan.remaining` | Zählereinheiten bis zur nächsten Wartung; negativ, sobald sie überschritten ist |
-| `servicePlan.forecastDate` | Der prognostizierte Fälligkeitstag, `YYYY-MM-DD` |
+| `servicePlan.forecastDate` | Der prognostizierte Fälligkeitstag, `YYYY-MM-DD` in der Zeitzone des Tenants (Europe/Berlin, wenn keine eingestellt ist) |
 | `servicePlan.rate` | Zählereinheiten pro Tag |
 
 Vergleichen Sie mit `event.TagValue("servicePlan.state") == "overdue"`. Ein Wert, den der Plan nicht hat, etwa eine Prognose ohne genug Daten, fehlt. Prüfen Sie ihn daher mit `event.HasTag("servicePlan.forecastDate")`.
