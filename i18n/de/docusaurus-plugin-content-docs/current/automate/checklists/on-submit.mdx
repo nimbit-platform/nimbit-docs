@@ -88,7 +88,7 @@ Eine Aktion **Webhook** sendet die Einreichung an eine URL.
    }
    ```
 
-   Geben Sie `null` zurück, um für eine Einreichung nichts zu senden. Der Formatierer läuft höchstens 1 Sekunde, ohne Netzwerkzugriff. `ctx.date` formatiert in der Zeitzone des Tenants, und `ctx.links.pdf` verweist auf das abgelegte PDF.
+   Geben Sie `null` zurück, um für eine Einreichung nichts zu senden. Der Formatierer läuft höchstens 1 Sekunde, ohne Netzwerkzugriff. `ctx.date` formatiert in der Zeitzone des Tenants (Europe/Berlin, wenn keine eingestellt ist), und `ctx.links.pdf` verweist auf die Einreichung in IoT Breeze, wo ihr PDF liegt.
 4. Wählen Sie **Vorschau**, um den Formatierer mit der letzten Einreichung auszuführen, oder mit einem Beispiel, solange es noch keine gibt.
 5. Wählen Sie **Aktion speichern** und dann **Test senden**, um einmal mit den gespeicherten Headern zu senden. Die Antwort erscheint darunter.
 

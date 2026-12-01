@@ -85,7 +85,7 @@ Unter einem Plan listet **Things** jedes Thing des Typs im Plan. Things erschein
 
 Auf dem Tab **Checklisten** eines Things zeigt ein Streifen **Wartung · \<Plan\>** die nächste Wartung, zum Beispiel „500 h service in 120 h“. Eine tägliche Prüfung zeigt die letzten 14 Tage mit **Heutige Prüfung starten**.
 
-Eine Prognose braucht Zählerstände von ein paar Tagen. Bis dahin zeigt das Thing **Noch nicht genug Daten**.
+Eine Prognose braucht Zählerstände von 7 Tagen. Kommt ein Thing in einen Plan, liest der nächste Abgleich seine bisherigen Zählerstände, bis zu 30 Tage zurück, sodass ein Thing mit Verlauf sofort eine Prognose bekommt. Ein Thing mit kürzerem Verlauf zeigt **Noch nicht genug Daten**, bis es 7 Tage hat.
 
 ## Einen Plan aus einem Handbuch erstellen {#create-a-plan-from-a-manual}
 
@@ -116,7 +116,7 @@ Nach dem nächsten täglichen Abgleich zeigt die Liste **Things** des Plans jede
 - **Plan hinzufügen bietet Zähler nicht an**: Der Typ hat schon einen Zählerplan.
 - **„Dieser Thing-Typ hat keine numerische Telemetrie zum Zählen.“**: Fügen Sie dem Thing-Typ zuerst einen numerischen Zähler-Messwert hinzu.
 - **„Jede Stufe braucht eine veröffentlichte Checklisten-Vorlage.“**: Veröffentlichen Sie die Vorlage oder wählen Sie eine andere.
-- **Ein Thing zeigt Noch nicht genug Daten**: Sein Zähler hat zu wenige Messwerte oder keine. Warten Sie ein paar Tage, oder prüfen Sie, ob der Messwert gesendet wird.
+- **Ein Thing zeigt Noch nicht genug Daten**: Sein Zähler hat Messwerte von weniger als 7 Tagen oder keine. Warten Sie so lange, oder prüfen Sie, ob der Messwert gesendet wird.
 - **Es erscheint keine geplante Arbeit**: Prüfen Sie, ob **Plan aktiv** eingeschaltet ist und ob der Fälligkeitspunkt innerhalb der Vorlaufzeit liegt.
 
 ## Einen Plan löschen {#delete-a-plan}

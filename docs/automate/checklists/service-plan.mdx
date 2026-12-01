@@ -84,7 +84,7 @@ Below a plan, **Things** lists every thing of the type in the plan. Things appea
 
 On a thing's **Checklists** tab, a strip **Service · \<plan\>** shows the next service, for example "500 h service in 120 h", and a daily check shows the last 14 days with **Start today's check**.
 
-A forecast needs a few days of counter readings. Until then, the thing shows **Not enough data yet**.
+A forecast needs 7 days of counter readings. When a thing joins a plan, the next sweep reads its past readings, up to 30 days back, so a thing with history gets a forecast at once. A thing with less history shows **Not enough data yet** until it has 7 days.
 
 ## Create a plan from a manual
 
@@ -115,7 +115,7 @@ After the next daily sweep, the plan's **Things** list shows each thing with its
 - **Add plan doesn't offer Counter**: the type already has a counter plan.
 - **"This thing type has no numeric measure to count."**: add a numeric counter measure to the thing type first.
 - **"Every level needs a published checklist template."**: publish the template, or choose another one.
-- **A thing shows Not enough data yet**: its counter has too few readings, or none. Wait a few days, or check that the measure is sent.
+- **A thing shows Not enough data yet**: its counter has less than 7 days of readings, or none. Wait until it has, or check that the measure is sent.
 - **No planned work appears**: check that **Plan on** is switched on, and that the due point is within the lead time.
 
 ## Delete a plan

@@ -29,7 +29,7 @@ Open **Automation › Checklists**, select the template and open **On submit**. 
 1. Under **PDF**, keep **File a PDF on the thing** on. Each submission is then saved as a PDF in the thing's documents. Off, no PDF is filed, but it can still be downloaded from the submission.
 2. Choose how **Photos** appear: **With time stamp**, **Small, without caption** or **Leave out**.
 3. Optionally enter a **Heading** to replace the small heading above the checklist name.
-4. Choose whether to **Print each question's instruction** and **Print the limits column**.
+4. Choose whether to **Print each question’s instruction** and **Print the limits column**.
 5. Select **Save PDF settings**.
 
 The PDF is a signed record: its layout is fixed. Its look is set once for the whole tenant, see [Brand the PDF](#brand-the-pdf).
@@ -87,7 +87,7 @@ A **Webhook** action sends the submission to a URL.
    }
    ```
 
-   Return `null` to send nothing for a submission. The formatter runs for at most 1 second, without network access. `ctx.date` formats in the tenant's time zone, and `ctx.links.pdf` links the filed PDF.
+   Return `null` to send nothing for a submission. The formatter runs for at most 1 second, without network access. `ctx.date` formats in the tenant's time zone (Europe/Berlin if none is set), and `ctx.links.pdf` links to the submission in IoT Breeze, where its PDF is.
 4. Select **Preview** to run the formatter against the last submission, or a sample when there is none yet.
 5. Select **Save action**, then **Test send** to send it once with the saved headers. The response appears below.
 
