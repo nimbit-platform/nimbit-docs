@@ -1,0 +1,39 @@
+---
+title: Checklisten und Wartungspläne
+sidebar_position: 0
+description: Prüfen, warten und kontrollieren Sie Ihre Things mit Checklisten, und planen Sie die Arbeit nach Betriebsstunden oder Kalender.
+type: landing
+app:
+  routes: ["/automation/checklists"]
+translated_from: a6542f0
+---
+
+Dieser Bereich beantwortet zwei Fragen: Wie halten Personen eine Prüfung oder eine Wartung an einem Thing fest, und woher weiß IoT Breeze, wann die nächste fällig ist? Eine Checkliste ist das Formular, das Personen ausfüllen. Ein Wartungsplan am Thing-Typ plant die Arbeit für jedes Thing dieses Typs.
+
+Sie öffnen Checklisten im Menü unter **Automatisierung › Checklisten**. Wartungspläne finden Sie im Tab **Wartung** eines Thing-Typs. Sie sehen nur, was Ihre Rolle erlaubt.
+
+```mermaid
+flowchart LR
+  P[Wartungsplan oder Regel] --> W[Geplante Arbeit]
+  W --> R[Durchlauf einer Checkliste]
+  T[Checklisten-Vorlage] --> R
+  R --> S[Einreichung: PDF, Events, Aktionen]
+  S --> F[Befunde: Vorfall, Folgearbeit]
+```
+
+## Verstehen {#understand}
+
+- [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx): Vorlagen, Durchläufe, Befunde und wie Arbeit geplant wird.
+
+## Umsetzen {#do}
+
+- [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx): neu, aus der Bibliothek oder aus einem Handbuch; veröffentlichen und zuweisen.
+- [Handeln, wenn eine Checkliste eingereicht wird](./on-submit.mdx): das PDF ablegen, einen Vorfall eröffnen, ein anderes System aufrufen, das PDF per E-Mail senden.
+- [Eine Checkliste ausfüllen](./fill-in.mdx): an einem Thing, bei geplanter Arbeit oder über einen Gastlink.
+- [Einreichungen und Aufzeichnungen prüfen](./review-submissions.mdx): eine Einreichung lesen, vergleichen, markieren, freigeben, ungültig machen oder korrigieren.
+- [Einen Wartungsplan einrichten](./service-plan.mdx): Wartung nach Zähler oder Kalender planen, oder eine tägliche Prüfung, für jedes Thing eines Typs.
+- [Arbeit planen und verfolgen](./planned-work.mdx): Arbeit von Hand planen, verfolgen, was fällig ist, und eine Runde gehen.
+
+## Nachschlagen {#look-up}
+
+- [Checklisten-Felder, Status und Ergebnisse](./reference.mdx): Feldtypen, Status von Vorlagen und Durchläufen, Zustände von Plänen, Events und Grenzen.

@@ -5,7 +5,7 @@ description: Einen Vorfall übernehmen, von offen bis geschlossen führen und ei
 type: how-to
 app:
   routes: ["/monitor/incidents", "/monitor/incidents/:id"]
-translated_from: b6ed908
+translated_from: a6542f0
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -66,6 +66,12 @@ Zum Wiederöffnen wählen Sie **Wieder öffnen** bei einem gelösten oder geschl
 
 Ein manueller Vorfall funktioniert wie jeder andere: zuweisen, kommentieren, lösen.
 
+## Geplante Arbeit bearbeiten {#work-planned-work}
+
+Geplante Arbeit ist ein Vorfall mit Fälligkeit und auszufüllenden Checklisten. Sie kommt aus einem Wartungsplan, einer Regel, einer Checkliste oder von einer Person. Wählen Sie unter **Vorfälle** als **Vorfallstyp** **Geplante Arbeiten**, um nur geplante Arbeit zu sehen.
+
+Ihr Bereich **Checklisten** listet die angehängten Checklisten als **Erforderlich** oder **Optional**. Wählen Sie **Checkliste ausfüllen**, um eine auszufüllen. Solange eine erforderliche Checkliste nicht eingereicht ist, wartet **Lösen** darauf, es sei denn, Sie lösen mit dem Grund **Übersprungen** und geben in der Notiz an, warum. Siehe [Arbeit planen und verfolgen](../automate/checklists/planned-work.mdx).
+
 ## Prüfen, ob es geklappt hat {#check-that-it-worked}
 
 Der Status des Vorfalls lautet **Gelöst** oder **Geschlossen**, und **Aktivität** zeigt jeden Schritt mit der Person, die ihn ausgeführt hat. Unter **Überwachung › Vorfälle** sinkt die Zahl bei **Aktiv** um eins.
@@ -73,6 +79,7 @@ Der Status des Vorfalls lautet **Gelöst** oder **Geschlossen**, und **Aktivitä
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
 - **Keine Schaltfläche Lösen**: Sie brauchen Ändern und Ausführen, und der Vorfall muss noch offen, quittiert oder in Bearbeitung sein.
+- **Lösen wird bei geplanter Arbeit abgelehnt**: Eine erforderliche Checkliste ist nicht eingereicht. Reichen Sie sie ein, oder lösen Sie mit dem Grund **Übersprungen**.
 - **Die Liste der Lösungsgründe ist leer**: Ein Administrator muss zuerst Gründe anlegen.
 - **Wieder öffnen fehlt**: Das Zeitfenster zum Wiederöffnen der Richtlinie ist abgelaufen. Melden Sie einen neuen Vorfall.
 - **Sie können ein Event nicht entfernen**: Das Event, das den Vorfall geöffnet hat, lässt sich nicht entfernen. Events, die Sie versehentlich hinzugefügt haben, können Sie entfernen.

@@ -6,7 +6,7 @@ type: reference
 app:
   routes: ["/dashboards/:id"]
   tour: build-dashboards
-translated_from: 9db83b3
+translated_from: a6542f0
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -27,7 +27,7 @@ Drei Dinge gelten für jedes Widget:
 | Läuft es, ist es offen, an? | [Zustand](#state) | Messwert, Boolean, Eigenschaft, Liste der Eigenschaften, Aggregierter Zustand |
 | Wie hat es sich verändert? | [Diagramme](#charts) | Diagramm, Zeitachse, Heatmap, Donut, Pivot-Tabelle, Benutzerdefiniert |
 | Was tut es, und was kann ich tun? | [Thing-Details](#thing-details) | Status, Aktion, Canvas |
-| Was ist passiert, und was hat ausgelöst? | [Events und Regeln](#events-and-rules) | Events, Vorfälle, Event-Statistiken |
+| Was ist passiert, und was hat ausgelöst? | [Events und Regeln](#events-and-rules) | Events, Vorfälle, Checkliste, Event-Statistiken |
 | Wie geht es dem Tenant? | [Überblick](#overview) | Zählerleiste, Zähler, Health-Score |
 | Kommen Daten an? | [Nachrichten](#messages) | Nachrichten-Statistiken |
 | Welche Things sind offline? | [Verbindung](#connectivity) | Verbindungsstatistiken, Thing-Karte, Thing-Liste & Karte |
@@ -526,6 +526,22 @@ Chips filtern nach Schweregrad und zeigen Anzahlen. **Event-Explorer öffnen** �
 | **Karte** | Hintergrund- und Rahmenfarben. |
 
 Nur Mitglieder, die Vorfälle lesen dürfen, sehen es.
+
+### Checkliste {#checklist}
+
+**Zeigt:** Eine Checkliste an den Things des Dashboards: ausfüllen, das letzte Ergebnis je Thing sehen oder die fällige geplante Arbeit auflisten.
+
+**Nutzen, wenn:** Personen eine Prüfung an einem Bildschirm neben der Maschine ausfüllen, oder Sie auf einen Blick sehen wollen, welche Things ihre letzte Prüfung bestanden haben.
+
+**Verfügbar auf:** Jedes Dashboard. Auf einem Dashboard zu einem Thing listet die Auswahl es unter **Thing-Details**.
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **Checklistenvorlage** | Eine veröffentlichte Checkliste. |
+| **Zeigt** | **Ausfüllen** führt die Checkliste an einem Thing des Dashboards aus; **Status** zeigt ihr letztes Ergebnis je Thing; **Fällige Arbeit** listet die fällige geplante Arbeit. |
+| **Anordnung** | Für **Ausfüllen**: **Automatisch** zeigt bis zu 8 Felder als eine Liste und eine längere Checkliste Feld für Feld; **Liste** oder **Schritte** immer. |
+
+**Ausfüllen** und **Status** brauchen ein Dashboard mit Things. Siehe [Eine Checkliste ausfüllen](../automate/checklists/fill-in.mdx).
 
 ### Event-Statistiken {#event-statistics}
 
