@@ -1,0 +1,128 @@
+---
+title: Set up a service plan
+sidebar_label: Service plans
+sidebar_position: 6
+description: Plan service by counter, by calendar or as a daily check for every thing of a type, and plan work from a rule when a condition is met.
+type: how-to
+app:
+  routes: ["/devices/thing-types/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Set up a service plan on a thing type, so IoT Breeze plans the work for every thing of the type before it is due. For how levels, due points and the forecast work, read [Checklists, service plans and planned work](./how-checklists-work.mdx#service-plans).
+
+## Before you start
+
+- You need update permission on thing types. With read permission only, you can read the plan but not change it.
+- Each level needs a published checklist template, and you need read permission on checklist templates to choose it. See [Build a checklist template](./build-a-template.mdx).
+- For a counter plan, the thing type needs a numeric measure that counts up, for example operating hours.
+
+## Add a plan
+
+1. Open the thing type and its **Service** tab. It lists the type's plans: at most one counter plan, and as many calendar and daily plans as needed.
+2. Select **Add plan** and choose the kind:
+   - **Counter**: service every N counter units, for example every 500 h.
+   - **Calendar**: inspections every N days, weeks, months or years.
+   - **Daily check**: one checklist a day on chosen weekdays.
+3. Fill in the settings for the kind, as below, and select **Save plan**.
+
+A plan applies to every thing of the type, with no settings per thing.
+
+## Set up a counter plan
+
+1. Enter a **Name** and choose the **Counter measure**.
+2. Under **Levels**, set each service level: a **Level** name, **Every** so many counter units, and optionally **Or every (optional)** so many months, whichever comes first. Choose its **Checklist template** and the **Template version**: **Newest version**, or a fixed **Version n**. Select **Add level** for another level.
+3. Set the **Lead time** in days: how long before the forecast due day the planned work is created. Empty, it is 14 days, or 10 % of the interval if that is shorter.
+4. Set when work counts as overdue: **Grace (days)** and **Grace (\<unit\>)**, for example 25 h past the due point.
+5. Optionally choose a **Default assignee** for the planned work.
+6. Keep **Resolve on submit** on to resolve planned work once its checklist is submitted. Off, a submitted checklist moves the work to in progress, and a person resolves it.
+7. Switch **Plan on** on when the plan is ready.
+
+The longer interval is the bigger service. Where two levels fall due at the same point, only the bigger one is planned. **Preview** draws the due points and redraws as you type. Hover over or focus a marker for its details.
+
+**Schedule** shows **Daily sweep**: once a day the plan reads each thing's counter, updates the forecast and creates planned work that is due. **Open in Schedules** shows the sweep under **Automation › Schedules**. Counter and calendar plans sweep at 02:30 in the tenant's time zone.
+
+<Screenshot
+  page="automate/checklists/service-plan"
+  id="01-counter-plan"
+  route="/devices/thing-types/:id"
+  state="Service tab of the thing type Forklift, editing the counter plan: Counter measure operating_hours, two levels 500 h service and 1000 h service with their templates, lead time and grace filled in, Plan on switched on, the Preview timeline with due points"
+  alt="A counter plan with two levels and the preview of its due points"
+/>
+
+## Set up a calendar plan
+
+1. Enter a **Name**.
+2. Choose how **Due dates** count:
+   - **Fixed dates**: from the **Start date**. A late inspection doesn't move later dates.
+   - **From the last completion**: the next due date is the last completion plus the interval.
+3. Choose the **Start date**.
+4. Under **Levels**, set each level with **Every** and the unit (**days**, **weeks**, **months** or **years**), its **Checklist template** and **Template version**.
+5. Set the **Lead time**, **Grace (days)**, **Default assignee** and **Resolve on submit** as for a counter plan, and switch **Plan on** on.
+
+The preview shows the due dates of the next 12 months.
+
+## Set up a daily check
+
+A daily check owes one checklist a day on the chosen weekdays. It creates no planned work: a submitted run of the template closes the day.
+
+1. Enter a **Name** and choose the **Checklist template** and **Template version**.
+2. Choose the **Weekdays**.
+3. Optionally choose a **Used measure (optional)**. On a day it doesn't move, because the machine stood, an open check is closed as **Not needed** instead of **Missed**.
+4. Switch **Plan on** on and select **Save plan**.
+
+For several checks a day, add several daily plans.
+
+## Follow the things in a plan
+
+Below a plan, **Things** lists every thing of the type in the plan. Things appear after the next daily sweep.
+
+- For a counter plan: **To next service**, the **Rate** in units per day, the **Forecast** due day and the **State**: **On track**, **Due soon**, **Overdue** or **Not enough data yet**.
+- For a calendar plan: the next **Level**, when it is **Next due**, and the **State**.
+- For a daily check: **Today** (**Open**, **Done**, **Missed**, **Not needed** or **No check today**) and **Done (30 days)**.
+
+On a thing's **Checklists** tab, a strip **Service · \<plan\>** shows the next service, for example "500 h service in 120 h", and a daily check shows the last 14 days with **Start today's check**.
+
+A forecast needs a few days of counter readings. Until then, the thing shows **Not enough data yet**.
+
+## Create a plan from a manual
+
+When a manual of the thing type has a maintenance rule, open it under **Knowledge › Explore** and select **Create plan from this rule**. The plan editor opens with the rule's interval filled in and the badge **From a manual**. Choose a checklist template for each level and save. The plan stays off until you switch **Plan on** on.
+
+If the thing type already has a counter plan, add the rule's interval to it as a level instead.
+
+## Plan work from a rule
+
+A service plan treats every thing of a type the same. For work that depends on a condition, for example vibration above a limit, use a rule:
+
+1. Open the rule and, in its **Actions** node, add a **Plan work** action. Enter a **Title** for the work.
+2. Optionally choose up to 5 **Checklist templates**. Each becomes a required checklist on the planned work.
+3. Set **Due**: **Hours after the rule fires** with **Hours after firing**, or **On a date and time** with **Due date and time**.
+4. Optionally set **Show in advance (hours)**: how long before it is due the work appears. Empty, it appears at once.
+5. Optionally choose an **Assignee (optional)**.
+
+A rule never opens a second planned work for the same thing while one is open. See [Choose an action type](../action-types.mdx).
+
+Rules can also read the state of a thing's counter plan. In a condition, compare for example `event.TagValue("servicePlan.state") == "overdue"`. For the values, see [Service plan state in rules](./reference.mdx#service-plan-state-in-rules).
+
+## Check that it worked
+
+After the next daily sweep, the plan's **Things** list shows each thing with its state. When a due point comes within the lead time, planned work appears under **Automation › Checklists › Planned work**.
+
+## If it doesn't work
+
+- **Add plan doesn't offer Counter**: the type already has a counter plan.
+- **"This thing type has no numeric measure to count."**: add a numeric counter measure to the thing type first.
+- **"Every level needs a published checklist template."**: publish the template, or choose another one.
+- **A thing shows Not enough data yet**: its counter has too few readings, or none. Wait a few days, or check that the measure is sent.
+- **No planned work appears**: check that **Plan on** is switched on, and that the due point is within the lead time.
+
+## Delete a plan
+
+Select **Delete plan** and confirm. The plan and its schedule are removed for every thing of the type. Planned work already created stays.
+
+## Related
+
+- [Plan and track work](./planned-work.mdx) · [Fill in a checklist](./fill-in.mdx)
+- [Checklist fields, statuses and results](./reference.mdx)

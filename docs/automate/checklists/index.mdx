@@ -1,0 +1,38 @@
+---
+title: Checklists and service plans
+sidebar_position: 0
+description: Inspect, service and check your things with checklists, and plan the work by operating hours or calendar.
+type: landing
+app:
+  routes: ["/automation/checklists"]
+---
+
+This section answers two questions: how do people record an inspection or a service on a thing, and how does IoT Breeze know when the next one is due? A checklist is the form people fill in. A service plan on the thing type plans the work for every thing of that type.
+
+You open checklists from **Automation › Checklists** in the menu. Service plans are on the **Service** tab of a thing type. You only see what your role allows.
+
+```mermaid
+flowchart LR
+  P[Service plan or rule] --> W[Planned work]
+  W --> R[Checklist run]
+  T[Checklist template] --> R
+  R --> S[Submission: PDF, events, actions]
+  S --> F[Findings: incident, follow-up]
+```
+
+## Understand
+
+- [Checklists, service plans and planned work](./how-checklists-work.mdx): templates, runs, findings, and how work gets planned.
+
+## Do
+
+- [Build a checklist template](./build-a-template.mdx): from scratch, from the library or from a manual; publish and assign it.
+- [Act when a checklist is submitted](./on-submit.mdx): file the PDF, open an incident, call another system, email the PDF.
+- [Fill in a checklist](./fill-in.mdx): on a thing, on planned work, or through a guest link.
+- [Review submissions and records](./review-submissions.mdx): read a submission, compare, flag, approve, void or correct it.
+- [Set up a service plan](./service-plan.mdx): plan service by counter or calendar, or a daily check, for every thing of a type.
+- [Plan and track work](./planned-work.mdx): plan work by hand, follow what is due, and walk a round.
+
+## Look up
+
+- [Checklist fields, statuses and results](./reference.mdx): field types, template and run statuses, plan states, events and limits.

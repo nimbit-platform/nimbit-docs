@@ -1,0 +1,104 @@
+---
+title: Fill in a checklist
+sidebar_position: 4
+description: Fill in and submit a checklist on a thing or on planned work, on a computer or a tablet, or let a contractor do it through a guest link.
+type: how-to
+app:
+  routes: ["/monitor/thing-details/:id", "/g/:token"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Fill in a checklist on a thing, record what you found, and submit it as a signed record. For what a run and a finding are, read [Checklists, service plans and planned work](./how-checklists-work.mdx).
+
+## Before you start
+
+- You need permission to start and submit checklists, and to see the thing.
+- The checklist must be published and assigned to the thing, or attached to planned work. See [Build a checklist template](./build-a-template.mdx#assign-it-to-things).
+- To plan follow-up work from a finding, you need permission to create incidents; to assign it, also to update them.
+
+## Open the checklist
+
+Start from wherever the work reaches you:
+
+- **On the thing**: open the thing and its **Checklists** tab. Select **Start a check** and the checklist, or **Fill in** next to it. A draft offered when the thing was created or handed over shows as **To do**.
+- **On planned work**: open the incident and select **Fill in checklist**. It opens the required draft, or starts a new one if the draft was discarded.
+- **On Home**: **Daily checks not done today** and **Needs you** list what is open, with a way to start it.
+- **On a dashboard**: a **Checklist** widget in **Fill in** mode runs a checklist on a thing of the dashboard.
+
+A draft you started earlier is under **Drafts in progress** on the thing's **Checklists** tab. Select **Fill in** to continue where you left off.
+
+## Fill it in
+
+The checklist opens as **Steps**, one field at a time, or as a **List** of all fields. **Layout** in the header switches between them, and your browser remembers the choice. Without a choice, it opens in Steps on a touch screen, on a narrow screen, or when the checklist has more than 8 fields. On a tablet or phone it covers the whole screen.
+
+1. Answer each field:
+   - For pass/fail, choose **OK**, **Not OK** or **N.A.**; for a check, **Done** or **Not done**. In Steps, a passing answer moves on by itself.
+   - For a number, the form shows the limits with the unit, and a hint when the value is outside the usual range.
+   - For a **Reading** bound to a measure, the live value and its time are shown. **Use live value** copies it in.
+   - For **Parts used**, select **Add part** and enter the **Part number**, **Description**, **Quantity** and **Unit**.
+   - For a **Signature**, enter the **Name of the signer**, sign, and select **Use signature**.
+2. A field marked **Finding** needs what the template asks for, usually a note or a photo. On other answers, **Add note**, **Add photo** and **Add file** are offered if the template allows notes and photos on every field. Files are photos (JPEG, PNG, WebP, HEIC) or PDFs, up to 20 MB each. On a touch screen, **Add photo** opens the camera.
+3. Thumbnails under a field are reference pictures from the template. Select one to see it larger.
+4. In Steps, **Jump to** lists every step with its state, and **Back** and **Next** move between them. In List, the keys 1, 2 and 3 answer pass/fail and choice fields, and Enter moves to the next field.
+
+The draft saves as you go: the bottom bar shows **Saved · 10:42**. Select **Close** to stop. You can continue later, from this browser or another one.
+
+<Screenshot
+  page="automate/checklists/fill-in"
+  id="01-steps"
+  route="/monitor/thing-details/:id"
+  state="Run of Pump inspection in Steps layout: Step 4 of 12, progress 3 of 12 answered · 1 finding, a pass/fail field answered Not OK with a note and one photo, two reference picture thumbnails, Back and Next in the bottom bar with Saved · 10:42"
+  alt="A checklist in Steps layout with a finding, a note, a photo and reference pictures"
+/>
+
+## Plan the fix for a finding
+
+Under **Follow-up work**, each finding is listed for planning. **Include** is on, the title is the field's question and the work is due in 7 days, unassigned. Change the title, due date or assignee, or switch **Include** off. Each included finding becomes planned work on the thing when you submit.
+
+The template can also open an incident for a failed checklist. The incident reports the fault, the follow-up plans the fix.
+
+## Close earlier service points
+
+When you submit a bigger service level while earlier points of a smaller level are still open, **Covered by this service** lists them, for example "Also close Small service due at 9,500 h (overdue since …) as covered by this Big service". They are checked: each checked point closes as covered, and its planned work is resolved. Unchecking a point also unchecks the later points of that level, which stay open.
+
+## Review and submit
+
+1. Optionally add **Notes on this run** for anything that belongs to the whole run: conditions on site, access, what to look at next time.
+2. In Steps, the last step is **Review and submit**: how many fields are answered, the findings, and missing required answers, each with **Edit** to go back. In List, the same is above **Submit checklist**.
+3. Select **Submit checklist**. It is blocked while a required answer is missing.
+
+The run is now a signed submission. If the template needs approval, it waits as **Awaiting approval** until someone else signs it off. See [Review submissions and records](./review-submissions.mdx#approve-or-send-back).
+
+## Discard a draft
+
+A draft you no longer need, for example one started on an old version, stays in **Drafts in progress** until you discard it. Select **Discard** and confirm. The draft stays on record as discarded and can't be submitted. Planned work it belonged to stays open: start a new run from it. You can discard your own drafts; with permission to manage runs, anyone's.
+
+## Let a contractor fill it in
+
+A guest link lets someone without an account fill in one checklist on one thing, once, within 7 days.
+
+1. On the thing's **Checklists** tab, select **Guest links**. You need update permission on checklist templates.
+2. Choose the **Checklist**. Optionally turn on **Ask the guest for a qualification number**.
+3. Select **Create link**. Select **Copy link** or **Download QR code** now: the link is shown only this once.
+4. Send the link or print the QR code for the contractor.
+
+The guest sees the checklist and the thing's name, nothing else. They enter their name and company, and the qualification number if asked, which go on the record. Guests can add photos but no PDFs.
+
+**Links of this thing** shows each link as **Active**, **Used**, **Expired** or **Revoked**. Select **Revoke** to withdraw an active link, or **Open the submission** for a used one.
+
+## Check that it worked
+
+The checklist appears under **History** on the thing's **Checklists** tab, with its result and who submitted it. Planned work resolves itself once its last required checklist is in and none of them failed. If its service plan has **Resolve on submit** off, it moves to in progress instead, and a person resolves it.
+
+## If it doesn't work
+
+- **Submit checklist stays blocked**: a required answer, note or photo is missing. The review lists it. A PDF doesn't count as a photo.
+- **"This checklist takes notes and photos only where a check asks for them"**: remove the notes and photos from answers that don't ask for one, or ask the template owner to allow them.
+- **"This checklist run cannot be opened"**: it was submitted or discarded meanwhile. Reload the page.
+- **The guest sees "This link has expired"**: create a new link. Each link works once, for 7 days.
+
+## Related
+
+- [Review submissions and records](./review-submissions.mdx) · [Plan and track work](./planned-work.mdx)
+- [Work an incident](../../watch/work-an-incident.mdx)

@@ -65,6 +65,12 @@ To reopen, select **Reopen** on a resolved or closed incident. It is available u
 
 A manual incident works like any other: assign, comment, resolve.
 
+## Work planned work
+
+Planned work is an incident with a due date and checklists to fill in. It comes from a service plan, a rule, a checklist or a person. Under **Incidents**, choose **Planned work** as the **Incident type** to see only planned work.
+
+Its **Checklists** panel lists the attached checklists as **Required** or **Optional**. Select **Fill in checklist** to fill one in. While a required checklist is not submitted, **Resolve** waits for it, unless you resolve with the reason **Skipped** and say in the note why. See [Plan and track work](../automate/checklists/planned-work.mdx).
+
 ## Check that it worked
 
 The incident's status reads **Resolved** or **Closed**, and **Activity** shows each step with who did it. Under **Monitoring › Incidents**, the **Active** count drops by one.
@@ -72,6 +78,7 @@ The incident's status reads **Resolved** or **Closed**, and **Activity** shows e
 ## If it doesn't work
 
 - **No Resolve button**: you need update and execute permission, and the incident must still be open, acknowledged or in progress.
+- **Resolve is refused on planned work**: a required checklist is not submitted. Submit it, or resolve with the reason **Skipped**.
 - **The resolution reason list is empty**: an administrator must add reasons first.
 - **Reopen is gone**: the reopen window of the policy has passed. Report a new incident.
 - **You can't remove an event**: the event that opened the incident can't be removed. You can remove events you added by mistake.

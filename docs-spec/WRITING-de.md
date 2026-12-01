@@ -62,6 +62,16 @@ In running text (not bold), use correct German, with these terms. They follow th
 | guided tour | die geführte Tour | |
 | sign in | anmelden | |
 | tenant admin | Tenant-Admin | |
+| checklist / checklist template | die Checkliste / die Checklisten-Vorlage | The widget label says "Checklistenvorlage"; quote it as shown. |
+| run / submission | der Durchlauf / die Einreichung | |
+| finding | der Befund | |
+| planned work | die geplante Arbeit | |
+| follow-up work | die Folgearbeit | |
+| service plan | der Wartungsplan | The tab is "Wartung"; incidents say "Serviceplan" (app follow-up). Quote labels as shown. |
+| level (of a service plan) | die Stufe | |
+| daily check | die tägliche Prüfung | |
+| round | die Runde | |
+| guest link | der Gastlink | |
 | quickstart | der Quickstart | |
 
 Never translate: IoT Breeze, NimBit, Nimble, Periscope, tsflux, nbq, OCB, Contexus, MQTT, Sparkplug, Modbus, OPC UA, Node-RED, eWON Flexy, InfluxDB line protocol, product and protocol names in general.

@@ -1,0 +1,92 @@
+---
+title: Plan and track work
+sidebar_label: Planned work and rounds
+sidebar_position: 7
+description: Plan a job on a thing, see open planned work by due date, assign it, get told when it is due, and walk one checklist over many things in a round.
+type: how-to
+app:
+  routes: ["/automation/checklists/planned", "/automation/checklists/rounds", "/automation/checklists/rounds/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Plan a job on a thing by hand, keep track of all open planned work, and walk the same checklist over several things in one round. For where planned work comes from, read [Checklists, service plans and planned work](./how-checklists-work.mdx#planned-work).
+
+## Before you start
+
+- To plan work and see planned work, you need permission to create and read incidents. To assign it, you also need update permission on incidents.
+- To start a round and fill in its checklists, you need permission to start checklists.
+
+## Plan work by hand
+
+1. Open the thing and select **⋯** in its header, then **Plan work**. Or, on **Incidents**, select **Plan work** and choose the **Thing**.
+2. Enter a **Title** and choose when it is **Due**.
+3. Optionally choose an **Assignee** and a **Checklist**. The checklist is attached for the person doing the work.
+4. Select **Plan work**.
+
+The work appears as planned work on the thing. Under **Incidents**, choose **Planned work** as the **Incident type** to see only planned work.
+
+## See and assign planned work
+
+Open **Automation › Checklists** and select **Planned work**. It lists open planned work by due date in three groups: **Overdue**, **Due this week** and **Later**. Each row shows the **Work**, the **Thing**, when it is **Due** and the **Assignee**.
+
+To assign several at once:
+
+1. Check the rows, or **Select all** in a group.
+2. Select **Assign selected (n)**.
+3. Choose the person and confirm. Everyone checked goes to the same person. Leave it empty to unassign.
+
+<Screenshot
+  page="automate/checklists/planned-work"
+  id="01-planned"
+  route="/automation/checklists/planned"
+  state="Planned work page with two overdue rows, three rows due this week and some later, two rows checked and Assign selected (2) shown"
+  alt="The Planned work page with work grouped by due date and two rows selected for assigning"
+/>
+
+On Home, **Needs you** shows what is **Overdue**, **Due today** and **Assigned to me**, with **All planned work** to open the full list.
+
+## Do the work
+
+Open the planned work. Its **Checklists** panel lists the attached checklists as **Required** or **Optional**. Select **Fill in checklist** to fill one in. See [Fill in a checklist](./fill-in.mdx).
+
+Once the last required checklist is submitted and none failed, the work resolves itself. If its service plan has **Resolve on submit** off, it moves to in progress and you resolve it.
+
+While a required checklist is not submitted, the work can't be resolved. If the work won't be done, resolve it with the reason **Skipped** and say in the note why. The plan moves on, and the skip counts against compliance.
+
+## Get told when work is due
+
+Planned work is overdue once its due date, plus the plan's grace, has passed. IoT Breeze then sends the event `checklist.overdue` once, raises the severity to warning if it was lower, and notifies the assignee, the watchers and the thing's readers.
+
+To get push notifications for planned work, open your user settings and, under notifications, switch on **Planned work**. You then get new work assigned to you, a morning summary of what is due today, and work that is overdue.
+
+## Walk a round
+
+A round walks one checklist over several things, one after the other, for example every pump in a hall.
+
+1. Open **Automation › Checklists**, select **Rounds**, then **New round**.
+2. Optionally enter a **Name**. Empty, the round takes the checklist's name.
+3. Choose the **Checklist**.
+4. Under **Things to walk**, choose:
+   - **Everything at a place**: every thing you can see at the **Place** or below it, by name.
+   - **Chosen things**: the **Things, in walking order**.
+5. Select **Start round**.
+
+The round lists each thing with its state: **Not started**, a draft in progress, or done. Select **Fill in** on the next thing, or **Continue** on a draft. After you submit, **Next: \<thing\>** takes you on. A thing someone else is filling in shows **In progress by \<name\>**.
+
+The round is **Done** when every thing is done. To stop early, select **Cancel round**. Runs already submitted stay, and so do drafts.
+
+## Check that it worked
+
+Planned work you planned shows under **Planned work**, in the group of its due date. A round's list shows **n of m** things done.
+
+## If it doesn't work
+
+- **Plan work is missing on the thing**: you lack permission to create incidents.
+- **"You can see no thing at this place"**: the place has no thing you can see. Choose another place, or **Chosen things**.
+- **"Someone else is filling this in"**: another person has a draft of this checklist on the thing. Wait for it, or go on with the next thing.
+
+## Related
+
+- [Set up a service plan](./service-plan.mdx) · [Fill in a checklist](./fill-in.mdx)
+- [Work an incident](../../watch/work-an-incident.mdx)
