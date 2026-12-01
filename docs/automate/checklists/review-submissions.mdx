@@ -1,0 +1,101 @@
+---
+title: Review submissions and records
+sidebar_label: Review submissions
+sidebar_position: 5
+description: Read a submitted checklist, compare it with the last one, flag a finding, approve, void or correct it, and see parts and compliance across places.
+type: how-to
+app:
+  routes: ["/automation/checklists/runs/:id", "/automation/checklists/parts-used", "/automation/checklists/places"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Find a submitted checklist, see what it recorded and what it set off, and act on it when something needs a second look. For what a submission is, read [Checklists, service plans and planned work](./how-checklists-work.mdx).
+
+## Before you start
+
+- To read submissions you need read permission on checklists, and you see only things you can see.
+- To flag an answer you need permission to start checklists or execute permission on checklists. To approve, reject or void you need execute permission; to correct, both.
+
+## Find a submission
+
+- **For one thing**: open the thing's **Checklists** tab. **History** lists its submissions with the counter at submit and where each one was **Sent to**. Search by checklist or person, and select **Export CSV** to download the rows shown. Select **View** to open one.
+- **For one template**: open it under **Automation › Checklists** and select **Submissions**. Filter by **Version**, **Status** and **Result**.
+
+## Read the record
+
+The page is titled with the checklist and the thing. The line below says when it was submitted, by whom, how long it took and where from: the web, a phone, a guest link. **Signed, cannot change** marks the record as final. All times are in the tenant's time zone (Europe/Berlin if none is set).
+
+- **Findings** lists each failed answer with its step, and the incident or follow-up it led to.
+- **Answers** shows every question with its answer, limit, notes and photos. Select **Failed or warned** to see only the problems. A PDF on an answer opens with **Open PDF**.
+- **Notes on this run** shows the run's own notes and files.
+- The signer's card shows their role and team at the time they signed.
+- **What it set off** lists the events sent, the incidents opened or planned, the planned work it belongs to, the PDF filed on the thing, and each action under **Actions on submit** with its status.
+
+Select **Download PDF** for the record as a PDF.
+
+<Screenshot
+  page="automate/checklists/review-submissions"
+  id="01-record"
+  route="/automation/checklists/runs/:id"
+  state="Submission Pump inspection · Pump 4: meta line with date, name, 12 min, from a phone; Findings box with one finding and Incident opened INC-4; Answers table; What it set off card with Event checklist.submitted, the PDF filed and a delivered webhook"
+  alt="A submission record with findings, answers and what the submission set off"
+/>
+
+## Compare with the last submission
+
+Select **Compare with 3 Dec**, named after the date of the previous submission of the same checklist on the same thing. Each answer shows next to the earlier one under **Before**, marked **Changed**, **New** or **New finding**.
+
+## Flag an answer as a finding
+
+When a review finds a problem the person filling in missed:
+
+1. On a row that passed, select **Flag as finding**.
+2. Optionally add a **Note**, and confirm.
+
+The row shows **Flagged**, with who flagged it and when, and the flag appears under **Findings** and **What it set off**. It sends the event **Checklist finding flagged**. The signed submission and its PDF stay as they are. Whoever set a flag, or someone with execute permission, can select **Remove flag**.
+
+You can't flag a hidden field, an optional field left empty, or an answer that already failed.
+
+## Approve or send back
+
+A template that needs approval keeps each submission **Awaiting approval**. Follow-ups, the PDF and planned work wait until it is approved. Someone other than the submitter decides:
+
+- Select **Approve**, type your name to sign it off, and confirm. The run counts as submitted, and everything it sets off runs now.
+- Select **Reject** and give a **Reason**. The run goes back to the submitter as a draft, with your reason and their answers.
+
+## Void or correct a submission
+
+A submission can't be edited. When it is wrong:
+
+- **Void**: select **Void**, enter a **Reason** and confirm. The submission stays on record, marked **Voided**, and no longer counts for compliance, the last result or a daily check. The events it sent and the incident it opened stay.
+- **Correct**: select **Correct**. A new draft opens with the answers and photos of the old run, but no signatures. Fix it and submit. The old submission is then marked **Corrected**, with a link to its correction.
+
+A correction doesn't complete a service level a second time, and a failing correction links to the incident its original opened instead of opening another.
+
+## See the parts used
+
+Open **Automation › Checklists** and select **Parts used**. It lists the parts entered on submitted checklists.
+
+1. Filter by **Thing type**, **Thing**, **From** and **To**.
+2. Read **Totals per part**, and the **Entries** below.
+3. Select **Download CSV** for every entry. The CSV holds the newest 10,000 parts; narrow the filter to get the rest.
+
+## Compare places
+
+Open **Automation › Checklists** and select **Places**. Each place of your hierarchy shows the things under it you can see, the services done **On time, last 90 days**, the **Open planned work** and how much of it is **Overdue**. Open a place to see the places below it. The breadcrumb goes back up. Daily checks are not counted.
+
+## Check that it worked
+
+A flagged, voided or corrected submission shows its badge in the thing's **History** and on the template's **Submissions** tab. An approved one moves from **Awaiting approval** to **Submitted**.
+
+## If it doesn't work
+
+- **No Flag as finding on a row**: the answer failed already, the field was hidden or left empty, or the run isn't submitted.
+- **No Approve button**: you submitted the run yourself, or you lack execute permission on checklists.
+- **Download PDF fails**: the PDF is still being made. Try again in a moment.
+
+## Related
+
+- [Fill in a checklist](./fill-in.mdx) · [Act when a checklist is submitted](./on-submit.mdx)
+- [Checklist fields, statuses and results](./reference.mdx)

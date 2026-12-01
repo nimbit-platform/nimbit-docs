@@ -134,6 +134,20 @@ apps/periscope/README.md and apps/periscope/docs/ (served in the agent at /ui/do
 | report-settings.mdx | reference | Report settings | automation/reports |
 | node-red.mdx | reference | Node-RED (legacy) | automation/node-red |
 
+### automate/checklists/ — "Checklists and service plans"
+
+| File | Type | Title | Sources |
+| --- | --- | --- | --- |
+| index.mdx | landing | Checklists and service plans | nimbit docs/design/2026-11-25-checklists-design.md |
+| how-checklists-work.mdx | concept | Checklists, service plans and planned work | design doc, docs/design/checklists/ |
+| build-a-template.mdx | how-to | Build a checklist template | automation/checklists, nimbit #3103, #3104 |
+| on-submit.mdx | how-to | Act when a checklist is submitted | template On submit tab, workspace/settings/checklist-pdf |
+| fill-in.mdx | how-to | Fill in a checklist | thing Checklists tab, nimbit #3097, #3102 |
+| review-submissions.mdx | how-to | Review submissions and records | checklists/runs/:id, parts-used, places; nimbit #3096, #3102 |
+| service-plan.mdx | how-to | Set up a service plan | thing type Service tab, rule Plan work action, nimbit #3099, #3122 |
+| planned-work.mdx | how-to | Plan and track work | checklists/planned, rounds |
+| reference.mdx | reference | Checklist fields, statuses and results | event.json, thing-type.json, rule.json |
+
 ## knowledge/ — "Knowledge and AI": How do my things relate, and what can I ask?
 
 | File | Type | Title | Sources |

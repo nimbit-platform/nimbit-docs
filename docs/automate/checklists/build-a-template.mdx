@@ -1,0 +1,110 @@
+---
+title: Build a checklist template
+sidebar_label: Build a template
+sidebar_position: 2
+description: Create a checklist template from scratch, from the library or from a manual, then publish it and assign it to things.
+type: how-to
+app:
+  routes: ["/automation/checklists", "/automation/checklists/:id"]
+  primary: ["/automation/checklists/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Build the form people fill in on a thing, publish it as a version, and decide which things get it. For how templates, versions and runs relate, read [Checklists, service plans and planned work](./how-checklists-work.mdx).
+
+## Before you start
+
+- To create a template and publish it, you need permission to create checklist templates. To edit a draft and its assignments you need update permission, and to archive one, execute permission.
+- To start from a manual, Nimble must be set up, you need permission to use it, and the thing type needs a processed manual. See [Ask a question about your data](../../knowledge/ask.mdx).
+
+## Start a template
+
+Open **Automation › Checklists**. Then start in one of three ways:
+
+- **From scratch**: select **New checklist**, enter a **Name**, choose a **Category** and select **Create and open**.
+- **From the library**: select **Use a template**, then **Use template** on a ready-made checklist. You get an editable draft.
+- **From a manual**: select **New checklist**, then **Start from a manual**.
+  1. Choose the **Thing type**, then the **Manual**, and select **Propose checklist**. Nimble reads the manual, which can take up to two minutes.
+  2. Under **Review the proposal**, check the sections and fields and the page each one comes from. **Left out or changed** lists what was dropped, for example a field the manual doesn't support. A long manual is read only in its inspection and maintenance parts; the review warns you.
+  3. Select **Create draft and open**. Nothing is published. The list shows the template with **(from manual)**.
+
+## Add fields
+
+The builder opens on the fields tab, named after the number of fields.
+
+1. Pick a field type in **Add a field · drag or click**, or drag it into the list. For the types, see [Field types](./reference.mdx#field-types).
+2. Group fields with **Add section**. A section can have an **Introduction**. Turn on **Repeat this section** to fill its fields once per item, for example once per tyre, with **At least**, **At most** and **Name of one item**.
+3. Select a field to edit it on the right:
+   - **Question** and **Instruction**. The **Key** is made from the question until you save, then it stays the same in every version.
+   - **Required**, **Allow N.A.**, **Photo required on fail** and **Note required on fail**.
+   - For numbers and readings, the **Limits**: **Usual from**/**Usual to**, **Warn below**/**Warn above** and **Fail below**/**Fail above**. The bar under them shows the limits on a scale, so a typo shows at once. Turn on **Flag as finding when warned** to make a warn limit fail the field.
+   - For choices, the **Options**, and **Fails** on each option that counts as a finding.
+   - For a **Meter reading** or **Reading**, a **Measure** of the thing type: the run then shows the thing's live value.
+   - **Show if** shows the field only when an earlier answer matches, for example when a pass/fail field **failed**.
+   - **Reference pictures and documents**: add a link, a page of a document, or a file stored on the thing type with **Choose a stored file**. They appear on the field while people fill it in. A field holds up to 10.
+   - **Translations** of the texts, for people using the app in another language.
+4. Reorder with the drag handle, or **Move up** and **Move down**. **Duplicate** copies a field with a new key. **Find a field** searches the list.
+
+A template holds at most 200 fields.
+
+<Screenshot
+  page="automate/checklists/build-a-template"
+  id="01-builder"
+  route="/automation/checklists/:id"
+  state="Template Pump inspection, fields tab: palette on the left, two sections with fields in the middle, a Number field selected on the right with usual, warn and fail limits and the bar under them; header shows Draft v3 and Publish v3…"
+  alt="The template builder with the field palette, the field list and the settings of a number field"
+/>
+
+## Set the template's options
+
+Select no field to see the template's settings on the right:
+
+- **Allow notes and photos on every field**: people can add a note, photos and PDFs to any answer. Off, only where a field asks for them.
+- **Scoring and approval**: a **Pass score (%)** fails a run that scores below it. Give fields a **Weight in the score**; empty counts as 1. **Needs approval** makes a submitted run wait until someone else signs it off.
+
+Switch to **Logic map** above the list to see, read-only, what each answer leads to: findings, warnings, follow-ups and actions.
+
+## Try it and publish
+
+1. Open **Preview** and fill the checklist in as a person would. It shows the findings and warnings, and **Ready to submit** when nothing required is missing. **Reset answers** starts again.
+2. Select **Save draft** to keep your work.
+3. Select **Publish v2…** (the number is the next version) and confirm.
+
+New runs start on the new version. Runs already started keep their version. The **Versions** tab lists each version with what changed; **Show its submissions** opens the runs of one version.
+
+## Assign it to things
+
+1. Open **Assigned to**.
+2. Add where the checklist applies:
+   - **Thing types**: every thing of the type.
+   - **Places**: every thing at the place or below it.
+   - **Single things**: one thing, on top of its type.
+   - **Switched off for**: things that don't get it although their type does.
+
+   A thing's own assignment wins over a place, and a place over a type.
+3. Mark an assignment **Required** if the checklist must be done.
+4. Optionally set **Offer as to do** to **When a thing is created** or **When a thing is handed over**. A draft then waits on the thing's **Checklists** tab as **To do**.
+
+You can also assign checklists from the other side: on the thing type's **Service** tab and on a thing's **Checklists** tab, under **Assigned checklists**.
+
+The **Plans** tab shows which service plans start this template, and a summary of its assignments.
+
+## Check that it worked
+
+The template's **Status** in the list reads **Published**, with its **Version** and where it is **Assigned to**. On an assigned thing, open the **Checklists** tab: the template is listed under **Checklists for this thing**.
+
+## If it doesn't work
+
+- **Publish is not offered**: there are no changes since the published version, or you lack create permission.
+- **Start from a manual is missing**: Nimble isn't available to you, or the thing type has no processed manual you can read.
+- **A thing doesn't list the checklist**: it is switched off for that thing, or the template is archived.
+
+## Archive a template
+
+Select **Archive** in the header. No new runs can start, and it leaves every thing's list. Existing runs stay. An unpublished draft can't be deleted; archive it instead.
+
+## Related
+
+- [Act when a checklist is submitted](./on-submit.mdx) · [Fill in a checklist](./fill-in.mdx)
+- [Checklist fields, statuses and results](./reference.mdx)

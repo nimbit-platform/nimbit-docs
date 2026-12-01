@@ -1,0 +1,130 @@
+---
+title: Act when a checklist is submitted
+sidebar_label: Act on a submission
+sidebar_position: 3
+description: File a PDF, open an incident, notify people, call another system or email the PDF each time a checklist is submitted.
+type: how-to
+app:
+  routes: ["/automation/checklists/:id", "/workspace/settings/checklist-pdf"]
+  primary: ["/workspace/settings/checklist-pdf"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Decide what happens after a checklist is submitted: the PDF on the thing, and actions such as an incident, a notification, a webhook or an email. For where this fits, read [Checklists, service plans and planned work](./how-checklists-work.mdx#what-a-submission-sets-off).
+
+## Before you start
+
+- You need update permission on checklist templates.
+- For **Email the PDF**, the tenant's mail settings must work. For a **Webhook**, the receiving system must be reachable over https from the internet.
+
+Open **Automation › Checklists**, select the template and open **On submit**. These settings belong to the template, not to a version: a change applies to the next submission without publishing.
+
+## The event
+
+**Event** is always on. Every submission sends `checklist.submitted`, and a failed one also `checklist.failed`. Rules and incident policies can react to them. See [Events, incidents and notifications](../../watch/events-incidents-notifications.mdx).
+
+## File a PDF on the thing
+
+1. Under **PDF**, keep **File a PDF on the thing** on. Each submission is then saved as a PDF in the thing's documents. Off, no PDF is filed, but it can still be downloaded from the submission.
+2. Choose how **Photos** appear: **With time stamp**, **Small, without caption** or **Leave out**.
+3. Optionally enter a **Heading** to replace the small heading above the checklist name.
+4. Choose whether to **Print each question’s instruction** and **Print the limits column**.
+5. Select **Save PDF settings**.
+
+The PDF is a signed record: its layout is fixed. Its look is set once for the whole tenant, see [Brand the PDF](#brand-the-pdf).
+
+## Add an action
+
+Actions run in order when a submission matches their trigger. A new template already has one: **Open an incident** on a **Failed submission**.
+
+1. Under **Actions**, select **Add action** for a trigger:
+   - **Every submission**, passed or failed;
+   - **Failed submission**, when at least one field failed;
+   - **A field failed**, when the **Field** you choose failed.
+2. Choose the **Type** and fill in its settings:
+
+   | Type | Settings |
+   | --- | --- |
+   | **Open an incident** | **Severity**, **Title** (empty: "Checklist failed: \<checklist\>"), **Assignee**. One incident per submission and action. |
+   | **Set a measure** | **Measure** key on the thing and **Value**, usually 0 to reset a counter. |
+   | **Notify** | **Recipients**: **These users**, **Everyone who can see the thing** or **The assignee of the incident it opened**; a **Message**. |
+   | **Send an event** | An **Event type**, in addition to the two events above. |
+   | **Plan work** | **Title**, the **Checklist for the work**, **Due in days**, **Assignee**. |
+   | **Webhook** | See [Call another system](#call-another-system). |
+   | **Email the PDF** | See [Email the PDF](#email-the-pdf). |
+
+3. Keep **Enabled** on and select **Save action**.
+
+Reorder actions with the arrows, and switch one off with **Enabled** instead of deleting it. If an action fails, the others still run; the failure shows on the submission.
+
+<Screenshot
+  page="automate/checklists/on-submit"
+  id="01-on-submit"
+  route="/automation/checklists/:id"
+  state="On submit tab of Pump inspection: Event Always on, PDF section with File a PDF on the thing on and Photos With time stamp, Actions grouped by trigger with Open an incident under Failed submission and a Webhook under Every submission"
+  alt="The On submit tab with the event, the PDF settings and actions grouped by trigger"
+/>
+
+## Call another system
+
+A **Webhook** action sends the submission to a URL.
+
+1. Enter the **URL** (https only; addresses in private networks are refused) and the **Method**, POST or PUT.
+2. Add **Headers**, for example an authorization header. They are stored encrypted and never shown again. They are sent only to the address they were saved for: enter them again if you change the address.
+3. Optionally write a **Formatter** to shape the body. Without one, the run is sent as JSON. **Insert an example** gives you this to adapt:
+
+   ```js
+   export default function format(run, ctx) {
+     const failed = run.answers.filter((answer) => answer.failed);
+     return {
+       thing: run.thing.name,
+       result: run.result,
+       submittedAt: ctx.date(run.submittedAt, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+       findings: failed.map((answer) => ({ key: answer.key, note: answer.note })),
+       report: ctx.links.pdf,
+     };
+   }
+   ```
+
+   Return `null` to send nothing for a submission. The formatter runs for at most 1 second, without network access. `ctx.date` formats in the tenant's time zone (Europe/Berlin if none is set), and `ctx.links.pdf` links to the submission in IoT Breeze, where its PDF is.
+4. Select **Preview** to run the formatter against the last submission, or a sample when there is none yet.
+5. Select **Save action**, then **Test send** to send it once with the saved headers. The response appears below.
+
+Each delivery is tried up to 5 times, with growing pauses in between. Every try carries the same `Idempotency-Key` header, so the receiver can drop duplicates. **Last deliveries** lists the latest sends with their status, tries and response.
+
+## Email the PDF
+
+An **Email the PDF** action mails the filed PDF once it is on the thing.
+
+1. Enter **Email addresses**, one per line or separated by commas, and/or choose **Everyone with these roles**. Role holders get it if they have an email address when the PDF is sent.
+2. Select **Save action**.
+
+While **File a PDF on the thing** is off, nothing is sent. A correction of a submission sends nothing.
+
+## Brand the PDF
+
+Tenant admins set the look of every checklist PDF once:
+
+1. Open **Workspace › Workspace settings** and, under **Checklist PDF branding**, select **Open branding settings**.
+2. Set the **Logo**: the logo of the sign-in page, an uploaded logo for checklists (PNG, JPEG or SVG, up to 512 KB), or none.
+3. Set the **Accent colour**. It needs enough contrast for white text; the form tells you if it is too light.
+4. Enter the **Company name**, an **Address block** and a **Footer text**, and choose the **Paper size**.
+5. Check the **Preview** and select **Save branding**.
+
+PDFs already filed keep their look. PDFs made from now on use the new settings.
+
+## Check that it worked
+
+Submit a checklist on a thing, then open the submission. Its **Actions on submit** list shows each action with **Delivered**, **Skipped** or **Failed**, and the PDF appears in the thing's documents.
+
+## If it doesn't work
+
+- **A webhook shows Failed**: open the submission and read **Response or error**. A formatter error is shown there too.
+- **No email arrives**: check that **File a PDF on the thing** is on and the tenant's mail settings work. See [An alert email never arrives](../../troubleshooting/email-not-arriving.mdx).
+- **The test send reports nothing was sent**: the formatter returned `null` for that submission.
+
+## Related
+
+- [Build a checklist template](./build-a-template.mdx) · [Review submissions and records](./review-submissions.mdx)
+- [Plan and track work](./planned-work.mdx)

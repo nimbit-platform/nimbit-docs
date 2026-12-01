@@ -1,0 +1,111 @@
+---
+title: Eine Checklisten-Vorlage erstellen
+sidebar_label: Vorlage erstellen
+sidebar_position: 2
+description: Erstellen Sie eine Checklisten-Vorlage neu, aus der Bibliothek oder aus einem Handbuch, und veröffentlichen Sie sie und weisen Sie sie Things zu.
+type: how-to
+app:
+  routes: ["/automation/checklists", "/automation/checklists/:id"]
+  primary: ["/automation/checklists/:id"]
+translated_from: a6542f0
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Erstellen Sie das Formular, das Personen an einem Thing ausfüllen, veröffentlichen Sie es als Version und legen Sie fest, welche Things es bekommen. Wie Vorlagen, Versionen und Durchläufe zusammenhängen, lesen Sie unter [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Um eine Vorlage anzulegen und zu veröffentlichen, brauchen Sie die Berechtigung, Checklisten-Vorlagen anzulegen. Um einen Entwurf und seine Zuweisungen zu bearbeiten, brauchen Sie die Berechtigung zum Aktualisieren, und um eine Vorlage zu archivieren, die Berechtigung zum Ausführen.
+- Um aus einem Handbuch zu starten, muss Nimble eingerichtet sein, Sie brauchen die Berechtigung, es zu nutzen, und der Thing-Typ braucht ein verarbeitetes Handbuch. Siehe [Eine Frage zu Ihren Daten stellen](../../knowledge/ask.mdx).
+
+## Eine Vorlage starten {#start-a-template}
+
+Öffnen Sie **Automatisierung › Checklisten**. Starten Sie dann auf eine von drei Arten:
+
+- **Neu**: Wählen Sie **Neue Checkliste**, geben Sie einen **Name** ein, wählen Sie eine **Kategorie** und wählen Sie **Erstellen und öffnen**.
+- **Aus der Bibliothek**: Wählen Sie **Vorlage verwenden**, dann **Vorlage übernehmen** bei einer fertigen Checkliste. Sie erhalten einen bearbeitbaren Entwurf.
+- **Aus einem Handbuch**: Wählen Sie **Neue Checkliste**, dann **Aus einem Handbuch starten**.
+  1. Wählen Sie den **Thing-Typ**, dann das **Handbuch**, und wählen Sie **Checkliste vorschlagen**. Nimble liest das Handbuch. Das kann bis zu zwei Minuten dauern.
+  2. Prüfen Sie unter **Vorschlag prüfen** die Abschnitte und Felder und die Seite, aus der jedes stammt. **Weggelassen oder geändert** listet, was entfernt wurde, zum Beispiel ein Feld, das das Handbuch nicht belegt. Von einem langen Handbuch werden nur die Teile zu Inspektion und Wartung gelesen; die Prüfung weist Sie darauf hin.
+  3. Wählen Sie **Entwurf anlegen und öffnen**. Nichts wird veröffentlicht. Die Liste zeigt die Vorlage mit **(aus Handbuch)**.
+
+## Felder hinzufügen {#add-fields}
+
+Der Editor öffnet sich im Tab der Felder, der nach der Anzahl der Felder benannt ist.
+
+1. Wählen Sie einen Feldtyp unter **Feld hinzufügen · ziehen oder klicken**, oder ziehen Sie ihn in die Liste. Die Typen finden Sie unter [Feldtypen](./reference.mdx#field-types).
+2. Gruppieren Sie Felder mit **Abschnitt hinzufügen**. Ein Abschnitt kann eine **Einleitung** haben. Schalten Sie **Diesen Abschnitt wiederholen** ein, um seine Felder einmal pro Element auszufüllen, zum Beispiel einmal pro Reifen, mit **Mindestens**, **Höchstens** und **Name eines Elements**.
+3. Wählen Sie ein Feld, um es rechts zu bearbeiten:
+   - **Frage** und **Anweisung**. Der **Schlüssel** wird bis zum Speichern aus der Frage gebildet und bleibt danach in jeder Version gleich.
+   - **Erforderlich**, **„Nicht zutreffend“ erlauben**, **Foto bei Befund erforderlich** und **Notiz bei Befund erforderlich**.
+   - Für Zahlen und Messwerte die **Grenzwerte**: **Üblich ab**/**Üblich bis**, **Warnung unter**/**Warnung über** und **Befund unter**/**Befund über**. Der Balken darunter zeigt die Grenzwerte auf einer Skala, so fällt ein Tippfehler sofort auf. Schalten Sie **Warnung als Befund werten** ein, damit eine Warngrenze das Feld nicht bestehen lässt.
+   - Für Auswahlfelder die **Optionen**, und **Befund** bei jeder Option, die als Befund zählt.
+   - Für einen **Zählerstand** oder **Messwert** eine **Messgröße** des Thing-Typs: Der Durchlauf zeigt dann den aktuellen Wert des Things.
+   - **Anzeigen, wenn** zeigt das Feld nur, wenn eine frühere Antwort passt, zum Beispiel wenn ein Feld für bestanden/nicht bestanden **hat einen Befund**.
+   - **Referenzbilder und -dokumente**: Fügen Sie einen Link, eine Seite eines Dokuments oder mit **Gespeicherte Datei wählen** eine am Thing-Typ gespeicherte Datei hinzu. Sie erscheinen am Feld, während Personen es ausfüllen. Ein Feld fasst bis zu 10.
+   - **Übersetzungen** der Texte, für Personen, die die App in einer anderen Sprache nutzen.
+4. Ändern Sie die Reihenfolge mit dem Ziehgriff, oder mit **Nach oben** und **Nach unten**. **Duplizieren** kopiert ein Feld mit einem neuen Schlüssel. **Feld suchen** durchsucht die Liste.
+
+Eine Vorlage fasst höchstens 200 Felder.
+
+<Screenshot
+  page="automate/checklists/build-a-template"
+  id="01-builder"
+  route="/automation/checklists/:id"
+  state="Template Pump inspection, fields tab: palette on the left, two sections with fields in the middle, a Number field selected on the right with usual, warn and fail limits and the bar under them; header shows Draft v3 and Publish v3…"
+  alt="Der Vorlagen-Editor mit der Feldpalette, der Feldliste und den Einstellungen eines Zahlenfelds"
+/>
+
+## Die Optionen der Vorlage festlegen {#set-the-templates-options}
+
+Wählen Sie kein Feld, um rechts die Einstellungen der Vorlage zu sehen:
+
+- **Notizen und Fotos an jedem Feld erlauben**: Personen können zu jeder Antwort eine Notiz, Fotos und PDFs hinzufügen. Ausgeschaltet nur dort, wo ein Feld danach fragt.
+- **Bewertung und Freigabe**: Eine **Bestehensgrenze (%)** lässt einen Durchlauf mit einer niedrigeren Punktzahl nicht bestehen. Geben Sie Feldern ein **Gewicht in der Bewertung**; leer zählt als 1. **Freigabe erforderlich** lässt einen eingereichten Durchlauf warten, bis eine andere Person ihn freigibt.
+
+Wechseln Sie über der Liste zu **Logik-Übersicht**, um schreibgeschützt zu sehen, wozu jede Antwort führt: Befunde, Warnungen, Folgearbeit und Aktionen.
+
+## Ausprobieren und veröffentlichen {#try-it-and-publish}
+
+1. Öffnen Sie **Vorschau** und füllen Sie die Checkliste aus, wie es eine Person tun würde. Die Vorschau zeigt die Befunde und Warnungen, und **Bereit zum Abschicken**, wenn nichts Erforderliches fehlt. **Antworten zurücksetzen** beginnt von vorn.
+2. Wählen Sie **Entwurf speichern**, um Ihre Arbeit zu sichern.
+3. Wählen Sie **v2 veröffentlichen…** (die Nummer ist die nächste Version) und bestätigen Sie.
+
+Neue Durchläufe starten mit der neuen Version. Bereits begonnene Durchläufe behalten ihre Version. Der Tab **Versionen** listet jede Version mit ihren Änderungen; **Durchläufe anzeigen** öffnet die Durchläufe einer Version.
+
+## Things zuweisen {#assign-it-to-things}
+
+1. Öffnen Sie **Zugewiesen an**.
+2. Fügen Sie hinzu, wo die Checkliste gilt:
+   - **Thing-Typen**: jedes Thing des Typs.
+   - **Orte**: jedes Thing an dem Ort oder darunter.
+   - **Einzelne Things**: ein Thing, zusätzlich zu seinem Typ.
+   - **Ausgeschaltet für**: Things, die sie nicht bekommen, obwohl ihr Typ sie bekommt.
+
+   Die Zuweisung an ein Thing selbst hat Vorrang vor einem Ort, und ein Ort vor einem Typ.
+3. Markieren Sie eine Zuweisung als **Erforderlich**, wenn die Checkliste erledigt werden muss.
+4. Setzen Sie optional **Als Aufgabe anbieten** auf **Wenn ein Thing angelegt wird** oder **Wenn ein Thing übergeben wird**. Ein Entwurf wartet dann im Tab **Checklisten** des Things als **Zu erledigen**.
+
+Sie können Checklisten auch von der anderen Seite zuweisen: im Tab **Wartung** des Thing-Typs und im Tab **Checklisten** eines Things, unter **Zugewiesene Checklisten**.
+
+Der Tab **Pläne** zeigt, welche Wartungspläne diese Vorlage starten, und eine Übersicht ihrer Zuweisungen.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der **Status** der Vorlage in der Liste lautet **Veröffentlicht**, mit ihrer **Version** und unter **Zugewiesen an**, wo sie zugewiesen ist. Öffnen Sie an einem zugewiesenen Thing den Tab **Checklisten**: Die Vorlage steht unter **Checklisten für dieses Thing**.
+
+## Wenn es nicht klappt {#if-it-doesnt-work}
+
+- **Veröffentlichen wird nicht angeboten**: Es gibt keine Änderungen seit der veröffentlichten Version, oder Ihnen fehlt die Berechtigung zum Anlegen.
+- **Aus einem Handbuch starten fehlt**: Nimble steht Ihnen nicht zur Verfügung, oder der Thing-Typ hat kein verarbeitetes Handbuch, das Sie lesen dürfen.
+- **Ein Thing listet die Checkliste nicht**: Sie ist für dieses Thing ausgeschaltet, oder die Vorlage ist archiviert.
+
+## Eine Vorlage archivieren {#archive-a-template}
+
+Wählen Sie **Archivieren** in der Kopfzeile. Es können keine neuen Durchläufe starten, und die Vorlage verschwindet aus der Liste jedes Things. Bestehende Durchläufe bleiben. Ein unveröffentlichter Entwurf lässt sich nicht löschen; archivieren Sie ihn stattdessen.
+
+## Verwandte Seiten {#related}
+
+- [Handeln, wenn eine Checkliste eingereicht wird](./on-submit.mdx) · [Eine Checkliste ausfüllen](./fill-in.mdx)
+- [Checklisten-Felder, Status und Ergebnisse](./reference.mdx)

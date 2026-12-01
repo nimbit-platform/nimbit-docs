@@ -26,7 +26,7 @@ Three things apply to every widget:
 | Is it running, open, on? | [State](#state) | Stat, Boolean, Property, Property List, Aggregated State |
 | How did it change? | [Charts](#charts) | Chart, Timeline, Heatmap, Doughnut, Pivot table, Custom |
 | What is it doing, and what can I do? | [Thing details](#thing-details) | Status, Action, Canvas |
-| What happened, and what fired? | [Events and rules](#events-and-rules) | Events, Incidents, event statistics |
+| What happened, and what fired? | [Events and rules](#events-and-rules) | Events, Incidents, Checklist, event statistics |
 | How is the tenant doing? | [Overview](#overview) | Counter strip, Counter, Health score |
 | Is data coming in? | [Messages](#messages) | Messages statistics |
 | Which things are offline? | [Connectivity](#connectivity) | Connectivity statistics, Thing map, Thing List & Map |
@@ -525,6 +525,22 @@ Chips filter by severity and show counts. **Open event explorer** opens the even
 | **Card** | Background and border colors. |
 
 Only members who may read incidents see it.
+
+### Checklist
+
+**Shows:** One checklist on the things of the dashboard: fill it in, see each thing's last result, or list the planned work due.
+
+**Use it when:** People fill in a check at a screen next to the machine, or you want to see at a glance which things passed their last check.
+
+**Offered on:** Any dashboard. The picker lists it under **Thing details** on a dashboard about a thing.
+
+| Setting | What it does |
+| --- | --- |
+| **Checklist template** | A published checklist. |
+| **Shows** | **Fill in** runs the checklist on a thing of the dashboard; **Status** shows its last result on each thing; **Due list** lists the planned work due. |
+| **Layout** | For **Fill in**: **Auto** shows up to 8 fields as one list and a longer checklist one field at a time; **List** or **Steps** always. |
+
+**Fill in** and **Status** need a dashboard with things. See [Fill in a checklist](../automate/checklists/fill-in.mdx).
 
 ### Event statistics
 

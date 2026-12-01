@@ -74,5 +74,9 @@
   "sidebar.docsSidebar.doc.Downloads": {
     "message": "Downloads",
     "description": "The label for the doc item 'Downloads' in sidebar 'docsSidebar', linking to the doc downloads"
+  },
+  "sidebar.docsSidebar.category.Checklists and service plans": {
+    "message": "Checklisten und Wartungspläne",
+    "description": "The label for category 'Checklists and service plans' in sidebar 'docsSidebar'"
   }
 }
