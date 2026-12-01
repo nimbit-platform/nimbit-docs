@@ -1,0 +1,129 @@
+---
+title: Einen Wartungsplan einrichten
+sidebar_label: Wartungspläne
+sidebar_position: 6
+description: Planen Sie Wartung nach Zähler, nach Kalender oder als tägliche Prüfung für jedes Thing eines Typs, und planen Sie Arbeit aus einer Regel, wenn eine Bedingung erfüllt ist.
+type: how-to
+app:
+  routes: ["/devices/thing-types/:id"]
+translated_from: a6542f0
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Richten Sie einen Wartungsplan an einem Thing-Typ ein. Dann plant IoT Breeze die Arbeit für jedes Thing des Typs, bevor sie fällig ist. Wie Stufen, Fälligkeitspunkte und die Prognose funktionieren, lesen Sie unter [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx#service-plans).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen die Berechtigung, Thing-Typen zu bearbeiten. Mit reiner Leseberechtigung sehen Sie den Plan, können ihn aber nicht ändern.
+- Jede Stufe braucht eine veröffentlichte Checklisten-Vorlage. Um sie zu wählen, brauchen Sie Leseberechtigung für Checklisten-Vorlagen. Siehe [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx).
+- Für einen Zählerplan braucht der Thing-Typ einen numerischen Messwert, der hochzählt, zum Beispiel Betriebsstunden.
+
+## Plan hinzufügen {#add-a-plan}
+
+1. Öffnen Sie den Thing-Typ und seinen Tab **Wartung**. Er listet die Pläne des Typs: höchstens einen Zählerplan und beliebig viele Kalender- und Tagespläne.
+2. Wählen Sie **Plan hinzufügen** und wählen Sie die Art:
+   - **Zähler**: Wartung alle N Zählereinheiten, zum Beispiel alle 500 h.
+   - **Kalender**: Prüfungen alle N Tage, Wochen, Monate oder Jahre.
+   - **Tägliche Prüfung**: eine Checkliste pro Tag an gewählten Wochentagen.
+3. Füllen Sie die Einstellungen für die Art aus, wie unten beschrieben, und wählen Sie **Plan speichern**.
+
+Ein Plan gilt für jedes Thing des Typs, ohne Einstellungen je Thing.
+
+## Einen Zählerplan einrichten {#set-up-a-counter-plan}
+
+1. Geben Sie einen **Name** ein und wählen Sie die **Zähler-Telemetrie**.
+2. Legen Sie unter **Stufen** jede Wartungsstufe fest: einen Namen unter **Stufe**, **Alle** so viele Zählereinheiten und optional **Oder alle (optional)** so viele Monate, je nachdem, was zuerst eintritt. Wählen Sie die **Checklisten-Vorlage** und die **Vorlagenversion**: **Neueste Version** oder eine feste **Version n**. Wählen Sie **Stufe hinzufügen** für eine weitere Stufe.
+3. Legen Sie die **Vorlaufzeit** in Tagen fest: wie lange vor dem prognostizierten Fälligkeitstag die geplante Arbeit entsteht. Leer sind es 14 Tage, oder 10 % des Intervalls, wenn das kürzer ist.
+4. Legen Sie fest, ab wann Arbeit als überfällig gilt: **Kulanz (Tage)** und **Kulanz (\<Einheit\>)**, zum Beispiel 25 h nach dem Fälligkeitspunkt.
+5. Wählen Sie optional unter **Standardmäßig zuständig** eine Person für die geplante Arbeit.
+6. Lassen Sie **Beim Einreichen erledigen** eingeschaltet, damit geplante Arbeit erledigt wird, sobald ihre Checkliste eingereicht ist. Ausgeschaltet setzt eine eingereichte Checkliste die Arbeit auf „in Bearbeitung“, und eine Person erledigt sie.
+7. Schalten Sie **Plan aktiv** ein, wenn der Plan fertig ist.
+
+Das längere Intervall ist die größere Wartung. Fallen zwei Stufen auf denselben Punkt, wird nur die größere geplant. **Vorschau** zeichnet die Fälligkeitspunkte und zeichnet sie beim Tippen neu. Zeigen Sie auf einen Marker oder fokussieren Sie ihn, um seine Details zu sehen.
+
+**Zeitplan** zeigt **Täglicher Abgleich**: Einmal am Tag liest der Plan den Zähler jedes Things, aktualisiert die Prognose und legt fällige geplante Arbeit an. **In Zeitplänen öffnen** zeigt den Abgleich unter **Automatisierung › Zeitpläne**. Zähler- und Kalenderpläne gleichen um 02:30 Uhr in der Zeitzone des Tenants ab.
+
+<Screenshot
+  page="automate/checklists/service-plan"
+  id="01-counter-plan"
+  route="/devices/thing-types/:id"
+  state="Service tab of the thing type Forklift, editing the counter plan: Counter measure operating_hours, two levels 500 h service and 1000 h service with their templates, lead time and grace filled in, Plan on switched on, the Preview timeline with due points"
+  alt="Ein Zählerplan mit zwei Stufen und der Vorschau seiner Fälligkeitspunkte"
+/>
+
+## Einen Kalenderplan einrichten {#set-up-a-calendar-plan}
+
+1. Geben Sie einen **Name** ein.
+2. Wählen Sie, wie **Fälligkeiten** zählen:
+   - **Feste Termine**: ab dem **Startdatum**. Eine verspätete Prüfung verschiebt spätere Termine nicht.
+   - **Ab der letzten Erledigung**: Der nächste Fälligkeitstermin ist die letzte Erledigung plus das Intervall.
+3. Wählen Sie das **Startdatum**.
+4. Legen Sie unter **Stufen** jede Stufe fest, mit **Alle** und der Einheit (**Tage**, **Wochen**, **Monate** oder **Jahre**), ihrer **Checklisten-Vorlage** und **Vorlagenversion**.
+5. Legen Sie **Vorlaufzeit**, **Kulanz (Tage)**, **Standardmäßig zuständig** und **Beim Einreichen erledigen** wie bei einem Zählerplan fest, und schalten Sie **Plan aktiv** ein.
+
+Die Vorschau zeigt die Fälligkeiten der nächsten 12 Monate.
+
+## Eine tägliche Prüfung einrichten {#set-up-a-daily-check}
+
+Eine tägliche Prüfung verlangt an den gewählten Wochentagen eine Checkliste pro Tag. Sie legt keine geplante Arbeit an: Ein eingereichter Durchlauf der Vorlage schließt den Tag ab.
+
+1. Geben Sie einen **Name** ein und wählen Sie die **Checklisten-Vorlage** und die **Vorlagenversion**.
+2. Wählen Sie die **Wochentage**.
+3. Wählen Sie optional eine **Nutzungs-Telemetrie (optional)**. An einem Tag, an dem sie sich nicht bewegt, weil die Maschine stand, wird eine offene Prüfung als **Nicht nötig** statt **Versäumt** geschlossen.
+4. Schalten Sie **Plan aktiv** ein und wählen Sie **Plan speichern**.
+
+Für mehrere Prüfungen am Tag fügen Sie mehrere Tagespläne hinzu.
+
+## Die Things in einem Plan verfolgen {#follow-the-things-in-a-plan}
+
+Unter einem Plan listet **Things** jedes Thing des Typs im Plan. Things erscheinen nach dem nächsten täglichen Abgleich.
+
+- Bei einem Zählerplan: **Bis zur nächsten Wartung**, die **Rate** in Einheiten pro Tag, der prognostizierte Fälligkeitstag unter **Prognose** und der **Status**: **Im Plan**, **Bald fällig**, **Überfällig** oder **Noch nicht genug Daten**.
+- Bei einem Kalenderplan: die nächste **Stufe**, wann sie fällig ist (**Nächste Fälligkeit**), und der **Status**.
+- Bei einer täglichen Prüfung: **Heute** (**Offen**, **Erledigt**, **Versäumt**, **Nicht nötig** oder **Heute keine Prüfung**) und **Erledigt (30 Tage)**.
+
+Auf dem Tab **Checklisten** eines Things zeigt ein Streifen **Wartung · \<Plan\>** die nächste Wartung, zum Beispiel „500 h service in 120 h“. Eine tägliche Prüfung zeigt die letzten 14 Tage mit **Heutige Prüfung starten**.
+
+Eine Prognose braucht Zählerstände von ein paar Tagen. Bis dahin zeigt das Thing **Noch nicht genug Daten**.
+
+## Einen Plan aus einem Handbuch erstellen {#create-a-plan-from-a-manual}
+
+Hat ein Handbuch des Thing-Typs eine Wartungsregel, öffnen Sie es unter **Knowledge › Erkunden** und wählen Sie **Plan aus dieser Regel erstellen**. Der Plan-Editor öffnet sich mit dem Intervall der Regel und dem Badge **Aus einem Handbuch**. Wählen Sie für jede Stufe eine Checklisten-Vorlage und speichern Sie. Der Plan bleibt aus, bis Sie **Plan aktiv** einschalten.
+
+Hat der Thing-Typ schon einen Zählerplan, fügen Sie das Intervall der Regel stattdessen dort als Stufe hinzu.
+
+## Arbeit aus einer Regel planen {#plan-work-from-a-rule}
+
+Ein Wartungsplan behandelt jedes Thing eines Typs gleich. Für Arbeit, die von einer Bedingung abhängt, zum Beispiel Vibration über einem Grenzwert, verwenden Sie eine Regel:
+
+1. Öffnen Sie die Regel und fügen Sie im Knoten **Aktionen** eine Aktion **Arbeit planen** hinzu. Geben Sie einen **Titel** für die Arbeit ein.
+2. Wählen Sie optional bis zu 5 **Checklisten-Vorlagen**. Jede wird eine erforderliche Checkliste der geplanten Arbeit.
+3. Legen Sie **Fälligkeit** fest: **Stunden nach Auslösung der Regel** mit **Stunden nach Auslösung**, oder **Zu einem festen Zeitpunkt** mit **Fälligkeitsdatum und -uhrzeit**.
+4. Legen Sie optional **Vorlauf (Stunden)** fest: wie lange vor der Fälligkeit die Arbeit erscheint. Leer erscheint sie sofort.
+5. Wählen Sie optional eine Person unter **Zugewiesen an (optional)**.
+
+Eine Regel öffnet für dasselbe Thing nie eine zweite geplante Arbeit, solange eine offen ist. Siehe [Einen Aktionstyp wählen](../action-types.mdx).
+
+Regeln können auch den Status des Zählerplans eines Things lesen. Vergleichen Sie in einer Bedingung zum Beispiel `event.TagValue("servicePlan.state") == "overdue"`. Die Werte finden Sie unter [Wartungsplan-Status in Regeln](./reference.mdx#service-plan-state-in-rules).
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Nach dem nächsten täglichen Abgleich zeigt die Liste **Things** des Plans jedes Thing mit seinem Status. Kommt ein Fälligkeitspunkt in die Vorlaufzeit, erscheint geplante Arbeit unter **Automatisierung › Checklisten › Geplante Arbeit**.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Plan hinzufügen bietet Zähler nicht an**: Der Typ hat schon einen Zählerplan.
+- **„Dieser Thing-Typ hat keine numerische Telemetrie zum Zählen.“**: Fügen Sie dem Thing-Typ zuerst einen numerischen Zähler-Messwert hinzu.
+- **„Jede Stufe braucht eine veröffentlichte Checklisten-Vorlage.“**: Veröffentlichen Sie die Vorlage oder wählen Sie eine andere.
+- **Ein Thing zeigt Noch nicht genug Daten**: Sein Zähler hat zu wenige Messwerte oder keine. Warten Sie ein paar Tage, oder prüfen Sie, ob der Messwert gesendet wird.
+- **Es erscheint keine geplante Arbeit**: Prüfen Sie, ob **Plan aktiv** eingeschaltet ist und ob der Fälligkeitspunkt innerhalb der Vorlaufzeit liegt.
+
+## Einen Plan löschen {#delete-a-plan}
+
+Wählen Sie **Plan löschen** und bestätigen Sie. Der Plan und sein Zeitplan werden für jedes Thing des Typs entfernt. Bereits angelegte geplante Arbeit bleibt.
+
+## Verwandte Seiten {#related}
+
+- [Arbeit planen und verfolgen](./planned-work.mdx) · [Eine Checkliste ausfüllen](./fill-in.mdx)
+- [Checklisten-Felder, Status und Ergebnisse](./reference.mdx)
