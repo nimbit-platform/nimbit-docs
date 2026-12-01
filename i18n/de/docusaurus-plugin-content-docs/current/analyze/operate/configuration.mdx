@@ -1,0 +1,105 @@
+---
+title: Konfigurationsreferenz für Lake Connect
+sidebar_label: Konfigurationsreferenz
+description: Jede Einstellung von lake_rest_catalog in nbq mit Standardwert und die tsflux-Einstellungen für Hochstufung, Lese-Cache und Tabellenlayout, auf die Lake Connect baut.
+type: reference
+sidebar_position: 3
+translated_from: d6a87f6
+---
+
+Einstellungen für Lake Connect im Block `lake_rest_catalog` von nbq und in tsflux. Jeder Schlüssel von nbq lässt sich auch als Umgebungsvariable setzen: in Großbuchstaben, Punkte durch `_` ersetzt, zum Beispiel `LAKE_REST_CATALOG_ENABLED=true`.
+
+## Katalog und Scope {#catalog-and-scope}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `enabled` | `false` | Schaltet Lake Connect ein. |
+| `mount_path` | `/lake` | Pfad des Iceberg-REST-Katalogs. Absolut, nicht `/` und nicht unter `/api/`. |
+| `datasource_id` | erste `duckdb`-Datenquelle | Die DuckDB-Datenquelle, deren Iceberg-Katalog bereitgestellt wird. |
+| `allow_without_switch` | `false` | Ohne den NATS-Schalter für den Lake-Speicher starten. |
+| `aliases_enabled` | `true` | Lesbare Aliasse neben UUID-Tabellennamen listen. |
+| `bucket` | Pflicht | Bucket, in dem die Tabellen liegen. |
+| `warehouse_prefix` | `""` | Warehouse-Ordner von tsflux. Scope `<warehouse>/<tenant>.db/`. |
+| `rung_prefixes` | `[]` | Stufen-Ordner von tsflux. Scope je `<rung>/<tenant>/`. |
+| `max_users_per_tenant` | `50` | Lake-Benutzer je Tenant. `0` oder weniger: keine Grenze. |
+
+## Ratenlimits {#rate-limits}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `rate_limit_rps`, `rate_limit_burst` | `20`, `40` | Katalog-Anfragen je Lake-Benutzer. Müssen positiv sein. |
+| `failed_auth_rps`, `failed_auth_burst` | `5`, `20` | Fehlgeschlagene Anmeldungen je Client-IP vor 429. Hinter dem Ingress stammt die Client-IP aus `X-Forwarded-For` über vertrauenswürdige Proxys. |
+| `negative_cache_ttl` | `30s` | Wie lange ein unbekanntes Token als unbekannt gemerkt wird. |
+
+## Benutzerdatenbank {#users-database}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `users_db_backend` | `sqlite` | `sqlite` oder `postgres`. |
+| `users_db_dsn`, `users_db_dsn_file` | Pflicht (einer davon) | Verbindungs-String oder eine Datei, die ihn enthält. SQLite-DSNs bekommen `busy_timeout(5000)` und WAL ergänzt. |
+| `users_db_max_open_conns` | `0` (Postgres `10`, SQLite `4`, im Speicher `1`) | Größe des Verbindungspools. |
+| `users_db_conn_max_lifetime` | `30m` | Lebensdauer einer Verbindung. |
+| `users_db_init_schema` | `true` | `false`: kein DDL für die Tabellen der Lake-Benutzer und der Nutzung, nur eine Existenzprüfung. |
+| `encryption_key_env` | `NBQ_LAKE_REST_ENCRYPTION_KEY` | Umgebungsvariable mit dem Schlüssel von 32 Byte (hex oder base64). Pflicht. |
+
+## Provisioner für Zugangsdaten {#credential-provisioner}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `provisioner` | `rustfs` | `rustfs` (statische Schlüssel) oder `aws_sts` (kurzlebige Sitzungen). |
+| `credential_ttl` | `15m` | Lebensdauer kurzlebiger Schlüssel. STS-Sitzungen dauern immer 15 Minuten. |
+| `s3_endpoint` | `""` | URL des Objektspeichers, die Clients bekommen. Pflicht für `rustfs`, auch für dessen Admin-API genutzt. Für AWS leer. |
+| `s3_region` | `""` | Region, die Clients bekommen. Für `aws_sts` ersatzweise `AWS_REGION`. |
+| `s3_path_style` | `false` | Clients Pfadstil-Adressierung vorgeben. |
+| `admin_access_key`, `admin_secret_key`, `admin_secret_file` | keiner | RustFS-Admin-Schlüssel. Pflicht für `rustfs`. |
+| `aws_role_arn` | keiner | Rolle, die nbq annimmt. Pflicht für `aws_sts`. |
+
+## Nutzung und Audit {#usage-and-audit}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `usage_enabled` | `true` | Nutzung je Lake-Benutzer zählen. |
+| `usage_retention` | `2160h` (90 Tage) | Wie lange die stündliche Nutzung aufbewahrt wird, stündlich bereinigt. Unter 0: nie bereinigt. |
+| `usage_max_range` | `2232h` (93 Tage) | Längster Zeitraum, den die Nutzungs-API beantwortet. |
+| `audit_webhook_path` | `/lake-audit` | Pfad für den Audit-Webhook des Objektspeichers. |
+| `audit_webhook_token_env` | `NBQ_LAKE_AUDIT_WEBHOOK_TOKEN` | Umgebungsvariable mit dem Bearer-Token des Webhooks. Leer: kein Webhook. |
+| `audit_webhook_rate_limit_rps`, `audit_webhook_rate_limit_burst` | `0`, `0` (200, 400) | Ratenlimit des Webhooks. Unter 0: aus. |
+| `denied_spike_threshold`, `denied_spike_window` | `20`, `5m` | Abgelehnte Lesezugriffe je Lake-Benutzer, die eine Warnung auslösen. |
+| `pricing.get_per_1k` | `0.0004` | USD je 1.000 `GetObject`. |
+| `pricing.head_per_1k` | `0.0004` | USD je 1.000 `HeadObject`. |
+| `pricing.list_per_1k` | `0.005` | USD je 1.000 List-Anfragen. |
+| `pricing.egress_per_gb` | `0.011` | USD je gelesenem GiB. |
+
+## SQL-Endpunkt {#sql-endpoint}
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `sql_enabled` | `false` | Den SQL-Endpunkt bereitstellen. Braucht einen nbq-Build mit DuckDB Arrow. |
+| `sql_mount_path` | `/lake-sql` | Pfad des SQL-Endpunkts. |
+| `sql_max_rows` | `50000` | Zeilen je Antwort. |
+| `sql_max_response_bytes` | `16777216` (16 MiB) | JSON-Größe je Antwort. |
+| `sql_timeout` | `30s` | Zeit je Abfrage. |
+| `sql_memory_limit` | `512MB` | DuckDB-Speicher je Abfrage. |
+| `sql_max_concurrent` | `0` (abgeleitet) | Gleichzeitige Abfragen. `0`: mit gesetztem `GOMEMLIMIT` die Hälfte davon, geteilt durch den Speicher, den eine Abfrage brauchen darf; ohne die Anzahl der CPUs, höchstens 4. |
+| `sql_rate_limit_rps`, `sql_rate_limit_burst` | `5`, `10` | SQL-Anfragen je Lake-Benutzer. |
+
+## OCB {#ocb}
+
+OCB reicht die Admin-Aktionen an nbq weiter. Es lässt Provisioning-Aufrufen mindestens 30 Sekunden Zeit, da das Anlegen eines RustFS-Benutzers mit Policy dauern kann. Client-Namen sind in OCB 1 bis 64 Zeichen lang; die eigene API von nbq nimmt bis zu 100.
+
+## tsflux-Einstellungen {#tsflux-settings}
+
+Diese stehen in der Konfiguration von tsflux; die vollständige Referenz der Lake-Senke steht in der Konfigurationsanleitung von tsflux.
+
+| Einstellung | Standard | Bedeutung |
+| --- | --- | --- |
+| Lake-Senke `storage.tenant_promote_age` | keiner | Zuordnung von Tenant-ID zu Alter, zum Beispiel `{ "<tenant>": 1h }`. Unter 24 Stunden: stündlich hochgestuft; ab 24 Stunden: täglich. Andere Tenants werden monatlich hochgestuft. Jede Hochstufung schiebt `nimbit.data-through` weiter. |
+| `compaction.read_cache_dir` | aus | Lokaler Ordner, aus dem die Verdichtung hochgestufte Dateien statt aus dem Bucket liest. Wird beim Start geleert. |
+| `compaction.read_cache_max_bytes` | `4GB` | Größe dieses Caches. |
+| Lake-Senke `catalog.table_layout` | `warehouse` | `warehouse` (`<warehouse>/<tenant>.db/<table>/`) oder `colocated` (`<rung>/<tenant>/asset_type=<table>/`, Metadaten neben den Daten). Gilt für neue Tabellen; bestehende verschieben Sie mit [relocate](./relocate.mdx). |
+| Lake-Senke `catalog.table_location_tier` | letzte Objektspeicher-Stufe | Name der `s3://`-Stufe in `storage.tiers`, in deren Stamm colocated-Tabellen liegen. Muss im Bucket des Warehouse liegen. Bei `warehouse` nicht erlaubt. |
+
+ClickHouse `icebergS3()` und OneLake-Verknüpfungen brauchen `colocated`.
+
+## Verwandte Seiten {#related}
+- [Lake Connect einschalten](./enable.mdx) · [Metering und Audit einrichten](./metering.mdx) · [Limits, Nutzung und Fehler](../limits-and-errors.mdx)

@@ -1,0 +1,35 @@
+---
+title: Analyze in your own tools
+description: Read your tenant's stored telemetry, rollups and events with DuckDB, Python, Spark, Trino or plain HTTP SQL through Lake Connect.
+type: landing
+sidebar_position: 1
+app:
+  routes: ["/workspace/settings"]
+---
+
+How do I analyze my history in my own tools? Lake Connect gives a program read-only access to your tenant's long-term storage: the telemetry, rollups, events and pipeline errors IoT Breeze keeps as Apache Iceberg tables. A tenant admin creates a credential in IoT Breeze, and your tool reads the tables directly, without exporting anything.
+
+```mermaid
+flowchart LR
+  A[Tenant admin] -->|creates lake user| B[Credential]
+  B --> C[DuckDB, Python, Spark, Trino]
+  B --> D[HTTP SQL]
+  C -->|Iceberg REST catalog| L[(Your tenant's tables)]
+  D --> L
+```
+
+Lake Connect is off until the platform operator turns it on. If **Workspace › Workspace settings › Data** shows **Lake Connect is not enabled on this deployment.**, ask your operator, and point them to [Run Lake Connect](./operate/index.mdx).
+
+## Understand
+- [How Lake Connect works](./how-lake-connect-works.mdx): the parts, what a credential can read, how fresh the data is, and how access is revoked.
+
+## Do
+- [Create and manage lake users](./lake-users.mdx): create a credential, copy it once, rotate, disable or delete it.
+- [Connect your analytics tool](./connect-tools.mdx): copy-paste setups for DuckDB, PyIceberg, Polars, Spark, Trino and ClickHouse.
+- [Query with SQL over HTTP](./sql-endpoint.mdx): send one `SELECT` and get JSON rows back.
+
+## Look up
+- [Tables and columns](./tables-and-columns.mdx): table names, readable aliases, column naming, rollup columns and the "data through" property.
+- [Supported tools](./supported-tools.mdx): which engines and versions are verified.
+- [Limits, usage and errors](./limits-and-errors.mdx): rate limits, quotas, status codes and the usage and cost figures.
+- [Run Lake Connect](./operate/index.mdx): for platform operators who turn it on and keep it running.

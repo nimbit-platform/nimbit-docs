@@ -1,0 +1,88 @@
+---
+title: Lake-Benutzer anlegen und verwalten
+sidebar_label: Lake-Benutzer
+description: Schreibgeschützte Lake-Connect-Zugangsdaten anlegen, die Geheimnisse einmal kopieren und sie rotieren, deaktivieren, aktivieren oder löschen.
+type: how-to
+sidebar_position: 3
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Geben Sie jedem Tool und jeder Person einen eigenen Lake-Benutzer. So sehen Sie, was jeder liest, und können einen abschalten, ohne die anderen zu berühren. Was ein Lake-Benutzer lesen darf, steht in [So funktioniert Lake Connect](./how-lake-connect-works.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen die Berechtigung, den Tenant zu aktualisieren (die Rolle **Administrator** hat sie). Ohne sie wird die Karte **Lake Connect** nicht angezeigt.
+- Lake Connect muss in Ihrer Installation eingeschaltet sein. Sonst zeigt die Karte **Lake Connect ist auf dieser Bereitstellung nicht aktiviert.**
+- Der Lake-Speicher Ihres Tenants muss aktiv sein. Die Karte **Datenspeicher** im selben Tab zeigt ihn; ein Speicher mit **Inaktiv** ist ausgeschaltet. Solange er aus ist, werden Anlegen, Rotieren und Aktivieren abgelehnt, und bestehende Lake-Benutzer werden abgewiesen.
+
+## Einen Lake-Benutzer anlegen {#create-a-lake-user}
+
+1. Öffnen Sie **Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten** und scrollen Sie zur Karte **Lake Connect**.
+2. Wählen Sie **Lake-Connect-Benutzer anlegen**.
+3. Geben Sie einen **Client-Name** ein, zum Beispiel `duckdb-bi` oder `fabric-shortcut`. Namen sind im Tenant eindeutig, 1 bis 64 Zeichen.
+4. Optional: Wählen Sie die Form.
+   - **Kurzlebige Sitzungstokens (empfohlen für DuckDB, PyIceberg, Spark)**: nur ein Bearer-Token. Funktioniert in Installationen mit AWS STS.
+   - **Statischer schreibgeschützter Storage-Schlüssel (für Microsoft Fabric / OneLake)**: ein Bearer-Token und ein dauerhaftes S3-Schlüsselpaar. Die einzige Form in RustFS-Installationen.
+
+   Wählen Sie keine, bekommen Sie die Vorgabe der Installation. Wählen Sie eine Form, die der Objektspeicher nicht ausgeben kann, schlägt das Anlegen mit einem Fehler fehl.
+5. Wählen Sie **Zugang erstellen**.
+
+:::warning Zugangsdaten jetzt kopieren
+**Lake-Connect-Zugangsdaten erstellt** zeigt das **Bearer-Token** und bei einem statischen Schlüssel die **S3 Access Key ID** und den **S3 Secret Access Key**. Sie werden einmal angezeigt und lassen sich nicht erneut abrufen. Legen Sie sie in einem Secret-Manager ab und wählen Sie dann **Ich habe die Zugangsdaten kopiert**. Anders schließt der Dialog nicht.
+:::
+
+Der Dialog enthält außerdem Snippets zum Einfügen für **DuckDB**, **PyIceberg** und, wenn der SQL-Endpunkt an ist, **HTTP SQL**, mit Ihrem Token und Endpunkt. Weitere Tools stehen in [Analyse-Tool verbinden](./connect-tools.mdx).
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der neue Lake-Benutzer erscheint unter **Externe Zugangsdaten** mit **Aktiv**, seiner Form (**Kurzlebig** oder **Statischer Schlüssel**), den ersten Zeichen seines Tokens, bei einem statischen Schlüssel seiner S3 Access Key ID und dem Zeitpunkt der letzten Rotation. Die Karte zeigt auch den **Iceberg-REST-Endpunkt** und, falls eingeschaltet, den **Verwalteter SQL-Endpunkt** mit Kopier-Schaltflächen.
+
+Ein kurzer Test mit `curl` listet den Namespace Ihres Tenants:
+
+```bash
+curl -fsS "<iceberg-rest-endpoint>/v1/namespaces" \
+  -H "Authorization: Bearer <bearer-token>"
+```
+
+Die Antwort ist `{"namespaces":[["<tenant-id>"]]}`.
+
+## Rotieren, deaktivieren, aktivieren oder löschen {#rotate-disable-enable-or-delete}
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Rotieren** | Gibt ein neues Bearer-Token und bei einem statischen Schlüssel ein neues S3-Schlüsselpaar aus. Das alte Token gilt sofort nicht mehr, der alte S3-Schlüssel wird widerrufen. Zeigt die neuen Geheimnisse einmal, unter **Lake-Connect-Zugangsdaten rotiert**. Ein deaktivierter Lake-Benutzer lässt sich nicht rotieren: Aktivieren Sie ihn zuerst. |
+| **Deaktivieren** | Das Token gilt sofort nicht mehr. Ein statischer S3-Schlüssel wird im Objektspeicher sofort deaktiviert. Bereits ausgegebene kurzlebige Sitzungsschlüssel gelten, bis sie ablaufen (höchstens 15 Minuten). Fragt nach einer Bestätigung. |
+| **Aktivieren** | Schaltet einen deaktivierten Lake-Benutzer wieder ein, mit demselben Token und Schlüssel. |
+| **Löschen** | Entfernt den Lake-Benutzer, sein Token sowie seinen S3-Schlüssel und seine Policy. Lässt sich nicht rückgängig machen. Fragt nach einer Bestätigung. |
+
+Rotieren, Deaktivieren und Löschen trennen jede Integration, die den Zugang nutzt. Passen Sie die Konfiguration des Tools direkt nach dem Rotieren an.
+
+## Nutzung {#usage}
+
+**Nutzung der letzten 30 Tage** listet je Lake-Benutzer **Katalog-Anfragen**, **Gelesene Daten**, **Abgelehnte Anfragen** und **Gesch. 30T-Kosten**. Was gezählt wird, steht in [Limits, Nutzung und Fehler](./limits-and-errors.mdx#usage-and-cost).
+
+## Lake-Benutzer über die API verwalten {#manage-lake-users-through-the-api}
+
+Dieselben Aktionen gibt es in der Plattform-API unter `/ocb/rest/v2`, mit einem API-Schlüssel oder Benutzer-Token, das den Tenant aktualisieren darf. Siehe [Authentifizierung](../api/authentication.mdx).
+
+| Methode und Route | Tut |
+| --- | --- |
+| `GET /tenant/current/lake-connect/info` | Ob Lake Connect an ist, die Pfade von Katalog und SQL, den Bucket und die Lebensdauer der Zugangsdaten in Sekunden. |
+| `GET /tenant/current/lake-connect/users` | Listet Lake-Benutzer, neueste zuerst, ohne Geheimnisse. |
+| `POST /tenant/current/lake-connect/users` | Legt einen an. Body: `{"name": "duckdb-bi", "credentialShape": "static"}` (`credentialShape` optional). Antwortet mit dem Benutzer, `bearerToken` und bei einem statischen Schlüssel `storageCredentials` mit `accessKeyId`, `secretAccessKey`, `endpoint`, `region`, `pathStyle`, `bucket` und `prefixes`. |
+| `POST /tenant/current/lake-connect/users/{id}/rotate` | Rotiert. Antwortet wie beim Anlegen. |
+| `POST /tenant/current/lake-connect/users/{id}/disable`, `.../enable` | Deaktiviert oder aktiviert. |
+| `DELETE /tenant/current/lake-connect/users/{id}` | Löscht. |
+| `GET /tenant/current/lake-connect/usage?from=&to=` | Nutzung je Lake-Benutzer. `from` und `to` sind Zeiten nach RFC 3339, standardmäßig die letzten 30 Tage, höchstens 93 Tage auseinander. |
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Karte Lake Connect fehlt**: Ihre Rolle darf den Tenant nicht aktualisieren. Fragen Sie einen Admin.
+- **Beim Anlegen heißt es, der Name existiert**: Namen sind je Tenant eindeutig. Wählen Sie einen anderen oder löschen Sie den alten.
+- **Beim Anlegen heißt es, der Tenant hat das Maximum**: Ein Tenant hat standardmäßig höchstens 50 Lake-Benutzer (der Betreiber kann das ändern). Löschen Sie zuerst einen.
+- **„lake storage is switched off for this tenant“**: Der Lake-Speicher des Tenants ist inaktiv. Fragen Sie Ihren Betreiber.
+
+## Verwandte Seiten {#related}
+- [So funktioniert Lake Connect](./how-lake-connect-works.mdx) · [Analyse-Tool verbinden](./connect-tools.mdx) · [Tenant-Einstellungen](../administer/tenant-settings.mdx#data)

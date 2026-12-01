@@ -1,0 +1,70 @@
+---
+title: Set up metering and audit
+sidebar_label: Metering and audit
+description: Feed the object store's audit log to nbq so Lake Connect counts reads, bytes and denied requests per lake user, set prices, and watch for denied spikes.
+type: how-to
+sidebar_position: 4
+---
+
+nbq counts catalog requests and credential issues on its own. Reads from the object store happen between the customer's tool and the store, so nbq sees them only if the store sends its audit log to nbq's audit webhook. Without it, **Data read**, **Denied requests** and **Est. 30d cost** stay at 0.
+
+## Before you start
+
+- Lake Connect is on with `usage_enabled: true` (the default). See [Turn on Lake Connect](./enable.mdx).
+- An object store that can post audit records over HTTP, such as RustFS's audit webhook target. {/* TODO(product): AWS S3 has no supported audit feed into nbq; confirm whether CloudTrail or server access logs are planned. */}
+
+## Steps
+
+1. Create a long random token and give it to nbq as `NBQ_LAKE_AUDIT_WEBHOOK_TOKEN` (or the variable named in `audit_webhook_token_env`). While it is empty, nbq does not mount the webhook and logs a warning at startup.
+2. Restart nbq. The webhook listens on `audit_webhook_path`, by default `/lake-audit`.
+3. Point the object store's audit webhook at nbq on an internal address, with the header `Authorization: Bearer <token>`. For RustFS, set its audit webhook target endpoint to `http://<nbq-internal>/lake-audit` and its auth token to `Bearer <token>`. {/* TODO(product): confirm the RustFS environment variable names for the audit webhook target. */}
+4. Optional: set prices for your store under `pricing` (see below).
+
+## What the webhook accepts
+
+- `POST` only, up to 1 MiB per delivery, as one JSON array of records or one JSON record per line.
+- Records in the S3 audit format: `requestID`, `time`, `accessKey` (or `requestClaims.accessKey`, `userIdentity.accessKeyId`), and `api.name`, `api.bucket`, `api.object`, `api.statusCode`, `api.txBytes` or `api.tx`.
+- A record whose request ID was already seen is skipped, so redelivery does not count twice.
+- Records with an access key that belongs to no lake user (for example tsflux's own writer key) are ignored.
+- Over the rate limit (`audit_webhook_rate_limit_rps`, default 200 per second, bursts of 400) the webhook answers 429 and counts `nbq_lake_audit_webhook_rate_limited_total`.
+
+## What is counted
+
+| Request | Counted as |
+| --- | --- |
+| `GetObject`, `SelectObjectContent` | A read. Bytes from the record; if the store leaves them out, from the `Range` header or the file size in the Iceberg catalog. |
+| `HeadObject` | A header read. |
+| `List…` | A list request. |
+| Any request answered 403 | A denied request. |
+
+Static and short-lived keys are both matched to their lake user. Short-lived keys are recorded when issued, so later audit records find them.
+
+## Prices
+
+The **Est. 30d cost** is `(reads × get + header reads × head + lists × list) / 1000 + GiB read × egress`, with the prices in `pricing`:
+
+```yaml
+lake_rest_catalog:
+  pricing:
+    get_per_1k: 0.0004
+    head_per_1k: 0.0004
+    list_per_1k: 0.005
+    egress_per_gb: 0.011
+```
+
+The defaults are OVHcloud object storage prices in USD. Set your provider's. Prices apply when the usage is read, so a change also changes past estimates.
+
+## Denied spikes
+
+When one lake user collects `denied_spike_threshold` (default 20) denied requests within `denied_spike_window` (default 5 minutes), nbq logs the warning `lake access denied spike` with `tenant`, `lake_user_id` and `denied_count`, and counts `nbq_lake_denied_spikes_total`. The detector runs in each nbq pod, so sum the metric across pods. A spike usually means a tool probes paths outside its tenant, or a key leaked. Disable the lake user and talk to the tenant.
+
+## Check that it worked
+
+Read a table with a lake user, wait a few seconds, then open the **Lake Connect** card: **Data read** for that lake user grows. Or ask the usage API:
+
+```bash
+curl -fsS "https://<host>/ocb/rest/v2/tenant/current/lake-connect/usage" -H "Authorization: Bearer <admin-token>"
+```
+
+## Related
+- [Limits, usage and errors](../limits-and-errors.mdx#usage-and-cost) · [Configuration reference](./configuration.mdx#usage-and-audit) · [Troubleshooting](./troubleshooting.mdx)

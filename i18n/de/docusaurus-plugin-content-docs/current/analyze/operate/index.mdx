@@ -1,0 +1,54 @@
+---
+title: Lake Connect betreiben
+description: Für Plattformbetreiber. Wie Lake Connect aus nbq und tsflux aufgebaut ist und wo Sie Tabellen einschalten, konfigurieren, messen, verschieben und spiegeln.
+type: landing
+sidebar_position: 9
+translated_from: d6a87f6
+---
+
+Wie schalte ich Lake Connect ein und halte es am Laufen? Diese Seiten sind für alle, die eine IoT-Breeze-Installation bereitstellen und betreiben. Tenant-Admins legen danach Lake-Benutzer an, siehe [Lake-Benutzer anlegen und verwalten](../lake-users.mdx).
+
+## Architektur {#architecture}
+
+Lake Connect bringt keinen neuen Dienst mit. Es besteht aus Funktionen in zwei bestehenden:
+
+- **tsflux** schreibt Telemetrie, Rollups, Events und Fehler als Iceberg-Tabellen in den Bucket und hält sie verdichtet. Es bestimmt das Tabellenlayout und wie schnell Daten in den Bucket kommen.
+- **nbq** liest denselben Iceberg-Katalog schreibgeschützt. Mit eingeschaltetem `lake_rest_catalog` stellt es außerdem den Iceberg-REST-Katalog, den optionalen SQL-Endpunkt, die Admin-API für Lake-Benutzer, den Nutzungszähler und den Audit-Webhook bereit.
+
+```mermaid
+flowchart LR
+  subgraph Writers
+    TS[tsflux] -->|Parquet + Iceberg metadata| B[(Bucket)]
+    TS --> C[(Iceberg catalog DB)]
+  end
+  subgraph nbq
+    R["/lake Iceberg REST"]
+    Q["/lake-sql"]
+    A["/api/v1/lake-connect"]
+    W["/lake-audit webhook"]
+  end
+  C -->|read only| R
+  R --> U[(Lake users and usage DB)]
+  A --> U
+  A -->|create key and policy| P[RustFS admin API or AWS STS]
+  OCB["OCB /rest/v2 lake-connect"] --> A
+  UI[IoT Breeze workspace settings] --> OCB
+  Client[Customer tool] --> R
+  Client -->|scoped keys| B
+  B -.->|audit log| W
+```
+
+- Die **Datenbank für Lake-Benutzer und Nutzung** (SQLite oder Postgres) enthält Lake-Benutzer, gehashte Tokens, versiegelte statische Secrets, ausstehende Widerrufe und die stündliche Nutzung.
+- Der **Provisioner** gibt die Zugangsdaten für den Objektspeicher aus: bei RustFS einen Benutzer und eine Policy je Lake-Benutzer, bei AWS eine STS-Sitzung von 15 Minuten je Katalog-Antwort. Beide tragen dieselbe schreibgeschützte Policy auf die Präfixe des Tenants.
+- Die **OCB**-API unter `/rest/v2/tenant/current/lake-connect` reicht die Admin-Aktionen aus IoT Breeze an nbq weiter.
+- Der **Schalter des Lake-Speichers** des Tenants (aus NATS) schaltet den Zugriff je Tenant ein oder aus.
+
+## Umsetzen {#do}
+- [Lake Connect einschalten](./enable.mdx): Voraussetzungen, RustFS oder AWS STS, die Benutzerdatenbank, der Verschlüsselungsschlüssel und der Präfix-Scope.
+- [Metering und Audit einrichten](./metering.mdx): der Audit-Webhook des Objektspeichers, Preise und die Warnung bei abgelehnten Anfragen.
+- [Tabellen ins colocated-Layout verschieben](./relocate.mdx): `tsflux lake relocate`.
+- [Einen Tenant in einen anderen Bucket spiegeln](./mirror.mdx): `tsflux lake mirror`.
+
+## Nachschlagen {#look-up}
+- [Konfigurationsreferenz](./configuration.mdx): jeder Schlüssel von `lake_rest_catalog` und die tsflux-Einstellungen, die Lake Connect nutzt.
+- [Fehlerbehebung](./troubleshooting.mdx): Startfehler, 503 gegenüber 404, Ausfälle der Namensauflösung und wiederholte Widerrufe.

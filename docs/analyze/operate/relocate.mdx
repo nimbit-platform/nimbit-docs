@@ -1,0 +1,61 @@
+---
+title: Move tables to the colocated layout
+sidebar_label: Relocate tables
+description: Run tsflux lake relocate to move a tenant's Iceberg tables from the warehouse folder next to their data, for ClickHouse and OneLake shortcuts.
+type: how-to
+sidebar_position: 5
+---
+
+Tables created with `table_layout: warehouse` keep their `metadata/` under `<warehouse>/<tenant>.db/<table>/`, away from the Parquet files. Folder-mounting tools (ClickHouse `icebergS3()`, OneLake shortcuts) need the colocated layout, `<rung>/<tenant>/asset_type=<table>/`, with metadata and data in one folder. Changing `table_layout` affects only new tables. `tsflux lake relocate` moves existing ones.
+
+## Before you start
+
+- A tsflux configuration with a lake sink, its catalog and its `s3://` tiers. The command reads the same file as the running service (`-conf`, else `$TSFLUX_APP_CONF`, else `config.yml`; or remote config when `REMOTE_CONFIG_YAML` is set).
+- **tsflux stopped** for the tenant's lake, so no writer commits into the old location during the move.
+- Room in the bucket for a copy of the tables' copy-on-write data files.
+
+## Steps
+
+1. Stop tsflux.
+2. Relocate all of a tenant's tables:
+
+   ```bash
+   tsflux lake relocate -tenant <tenant-id>
+   ```
+
+   Or one table, and remove the old warehouse files once they have been unreferenced for 24 hours:
+
+   ```bash
+   tsflux lake relocate -tenant <tenant-id> -thing-type <thing-type-uuid> -reclaim-after 24h
+   ```
+
+3. Set `table_layout: colocated` in the lake sink's `catalog` so new tables are created colocated.
+4. Start tsflux.
+5. Some time later, run the command again with `-reclaim-after 24h` to remove old warehouse files that have become unreferenced since.
+
+## What it does
+
+For each table, the command:
+
+1. copies the copy-on-write data files from `<old>/data/` to `<new>/data/`,
+2. sets the table's location to the colocated folder,
+3. rewrites the live manifests into `<new>/metadata/`,
+4. checks that no live manifest or data file is left under the warehouse prefix, then marks the table `completed`.
+
+Progress is journalled in the catalog table `lake_table_relocation`, so a run that stops halfway picks up where it left off, and a second run on a completed table does nothing. Moving a completed table back is refused.
+
+`-reclaim-after` deletes old warehouse objects only after they have been unreferenced for that long, counted from when a run first saw them unreferenced. Objects that an older snapshot still uses are kept until snapshot expiry drops it. Use at least the orphan retention grace, so readers of a recently expired snapshot aren't cut off.
+
+## Check that it worked
+
+The command prints one line per table and, with `-reclaim-after`, a reclaim summary:
+
+```text
+completed  <tenant-id>/<thing-type-uuid>  s3://lake/warehouse/<tenant-id>.db/<thing-type-uuid> -> s3://lake/cold/lake/<tenant-id>/asset_type=<thing-type-uuid> (copied=42 manifests=3)
+reclaim  checked=120 reclaimed=118 removed=118
+```
+
+A lake user's catalog answers keep working, and `icebergS3('<s3-url>/<bucket>/<rung-prefix>/<tenant-id>/asset_type=<thing-type-uuid>/', …)` now reads the table.
+
+## Related
+- [Configuration reference](./configuration.mdx#tsflux-settings) · [Connect your analytics tool](../connect-tools.mdx) · [Mirror a tenant to another bucket](./mirror.mdx)
