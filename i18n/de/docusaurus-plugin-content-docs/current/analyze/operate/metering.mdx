@@ -1,0 +1,71 @@
+---
+title: Metering und Audit einrichten
+sidebar_label: Metering und Audit
+description: Das Audit-Log des Objektspeichers an nbq leiten, damit Lake Connect Lesezugriffe, Bytes und Ablehnungen je Lake-Benutzer zählt, Preise setzen und Ablehnungsspitzen beobachten.
+type: how-to
+sidebar_position: 4
+translated_from: d6a87f6
+---
+
+nbq zählt Katalog-Anfragen und ausgegebene Zugangsdaten selbst. Lesezugriffe auf den Objektspeicher laufen zwischen dem Tool des Kunden und dem Speicher, daher sieht nbq sie nur, wenn der Speicher sein Audit-Log an den Audit-Webhook von nbq sendet. Ohne ihn bleiben **Gelesene Daten**, **Abgelehnte Anfragen** und **Gesch. 30T-Kosten** bei 0.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Lake Connect ist an, mit `usage_enabled: true` (Standard). Siehe [Lake Connect einschalten](./enable.mdx).
+- Ein Objektspeicher, der Audit-Einträge per HTTP senden kann, etwa das Audit-Webhook-Ziel von RustFS. {/* TODO(product): AWS S3 has no supported audit feed into nbq; confirm whether CloudTrail or server access logs are planned. */}
+
+## Schritte {#steps}
+
+1. Erzeugen Sie ein langes Zufalls-Token und geben Sie es nbq als `NBQ_LAKE_AUDIT_WEBHOOK_TOKEN` (oder als die Variable aus `audit_webhook_token_env`). Solange es leer ist, bindet nbq den Webhook nicht ein und protokolliert beim Start eine Warnung.
+2. Starten Sie nbq neu. Der Webhook hört auf `audit_webhook_path`, standardmäßig `/lake-audit`.
+3. Richten Sie den Audit-Webhook des Objektspeichers auf eine interne Adresse von nbq, mit dem Header `Authorization: Bearer <token>`. Für RustFS setzen Sie den Endpunkt seines Audit-Webhook-Ziels auf `http://<nbq-internal>/lake-audit` und sein Auth-Token auf `Bearer <token>`. {/* TODO(product): confirm the RustFS environment variable names for the audit webhook target. */}
+4. Optional: Setzen Sie die Preise Ihres Speichers unter `pricing` (siehe unten).
+
+## Was der Webhook annimmt {#what-the-webhook-accepts}
+
+- Nur `POST`, bis 1 MiB je Lieferung, als ein JSON-Array von Einträgen oder ein JSON-Eintrag je Zeile.
+- Einträge im S3-Audit-Format: `requestID`, `time`, `accessKey` (oder `requestClaims.accessKey`, `userIdentity.accessKeyId`) sowie `api.name`, `api.bucket`, `api.object`, `api.statusCode`, `api.txBytes` oder `api.tx`.
+- Ein Eintrag, dessen Request-ID schon gesehen wurde, wird übersprungen, sodass eine erneute Lieferung nicht doppelt zählt.
+- Einträge mit einem Access Key, der zu keinem Lake-Benutzer gehört (etwa der eigene Schreibschlüssel von tsflux), werden ignoriert.
+- Über dem Ratenlimit (`audit_webhook_rate_limit_rps`, standardmäßig 200 pro Sekunde, Spitzen bis 400) antwortet der Webhook mit 429 und zählt `nbq_lake_audit_webhook_rate_limited_total`.
+
+## Was gezählt wird {#what-is-counted}
+
+| Anfrage | Gezählt als |
+| --- | --- |
+| `GetObject`, `SelectObjectContent` | Ein Lesezugriff. Bytes aus dem Eintrag; fehlen sie, aus dem Header `Range` oder der Dateigröße im Iceberg-Katalog. |
+| `HeadObject` | Ein Header-Lesezugriff. |
+| `List…` | Eine List-Anfrage. |
+| Jede mit 403 beantwortete Anfrage | Eine abgelehnte Anfrage. |
+
+Statische und kurzlebige Schlüssel werden beide ihrem Lake-Benutzer zugeordnet. Kurzlebige Schlüssel werden bei der Ausgabe festgehalten, damit spätere Audit-Einträge sie finden.
+
+## Preise {#prices}
+
+**Gesch. 30T-Kosten** ist `(reads × get + header reads × head + lists × list) / 1000 + GiB read × egress`, mit den Preisen aus `pricing`:
+
+```yaml
+lake_rest_catalog:
+  pricing:
+    get_per_1k: 0.0004
+    head_per_1k: 0.0004
+    list_per_1k: 0.005
+    egress_per_gb: 0.011
+```
+
+Die Standardwerte sind Preise von OVHcloud Object Storage in USD. Setzen Sie die Ihres Anbieters. Preise werden beim Lesen der Nutzung angewendet, eine Änderung ändert also auch frühere Schätzungen.
+
+## Ablehnungsspitzen {#denied-spikes}
+
+Sammelt ein Lake-Benutzer `denied_spike_threshold` (standardmäßig 20) abgelehnte Anfragen innerhalb von `denied_spike_window` (standardmäßig 5 Minuten), protokolliert nbq die Warnung `lake access denied spike` mit `tenant`, `lake_user_id` und `denied_count` und zählt `nbq_lake_denied_spikes_total`. Die Erkennung läuft in jedem nbq-Pod, summieren Sie die Metrik daher über alle Pods. Eine Spitze bedeutet meist, dass ein Tool Pfade außerhalb seines Tenants abtastet oder ein Schlüssel abgeflossen ist. Deaktivieren Sie den Lake-Benutzer und sprechen Sie mit dem Tenant.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Lesen Sie mit einem Lake-Benutzer eine Tabelle, warten Sie einige Sekunden und öffnen Sie die Karte **Lake Connect**: **Gelesene Daten** für diesen Lake-Benutzer wächst. Oder fragen Sie die Nutzungs-API:
+
+```bash
+curl -fsS "https://<host>/ocb/rest/v2/tenant/current/lake-connect/usage" -H "Authorization: Bearer <admin-token>"
+```
+
+## Verwandte Seiten {#related}
+- [Limits, Nutzung und Fehler](../limits-and-errors.mdx#usage-and-cost) · [Konfigurationsreferenz](./configuration.mdx#usage-and-audit) · [Fehlerbehebung](./troubleshooting.mdx)

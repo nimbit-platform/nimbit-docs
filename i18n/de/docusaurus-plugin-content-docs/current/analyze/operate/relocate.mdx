@@ -1,0 +1,62 @@
+---
+title: Tabellen ins colocated-Layout verschieben
+sidebar_label: Tabellen verschieben
+description: Mit tsflux lake relocate die Iceberg-Tabellen eines Tenants aus dem Warehouse-Ordner neben ihre Daten verschieben, für ClickHouse und OneLake-Verknüpfungen.
+type: how-to
+sidebar_position: 5
+translated_from: d6a87f6
+---
+
+Tabellen, die mit `table_layout: warehouse` angelegt wurden, haben ihr `metadata/` unter `<warehouse>/<tenant>.db/<table>/`, getrennt von den Parquet-Dateien. Tools, die Ordner einbinden (ClickHouse `icebergS3()`, OneLake-Verknüpfungen), brauchen das colocated-Layout `<rung>/<tenant>/asset_type=<table>/` mit Metadaten und Daten in einem Ordner. Eine Änderung von `table_layout` betrifft nur neue Tabellen. `tsflux lake relocate` verschiebt bestehende.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Eine tsflux-Konfiguration mit einer Lake-Senke, ihrem Katalog und ihren `s3://`-Stufen. Der Befehl liest dieselbe Datei wie der laufende Dienst (`-conf`, sonst `$TSFLUX_APP_CONF`, sonst `config.yml`; oder die Remote-Konfiguration, wenn `REMOTE_CONFIG_YAML` gesetzt ist).
+- **tsflux gestoppt** für den Lake des Tenants, damit während des Verschiebens kein Schreiber in den alten Ort committet.
+- Platz im Bucket für eine Kopie der Copy-on-Write-Datendateien der Tabellen.
+
+## Schritte {#steps}
+
+1. Stoppen Sie tsflux.
+2. Verschieben Sie alle Tabellen eines Tenants:
+
+   ```bash
+   tsflux lake relocate -tenant <tenant-id>
+   ```
+
+   Oder eine Tabelle, und entfernen Sie die alten Warehouse-Dateien, sobald sie 24 Stunden lang nicht mehr referenziert sind:
+
+   ```bash
+   tsflux lake relocate -tenant <tenant-id> -thing-type <thing-type-uuid> -reclaim-after 24h
+   ```
+
+3. Setzen Sie `table_layout: colocated` im `catalog` der Lake-Senke, damit neue Tabellen colocated angelegt werden.
+4. Starten Sie tsflux.
+5. Führen Sie den Befehl einige Zeit später erneut mit `-reclaim-after 24h` aus, um alte Warehouse-Dateien zu entfernen, die seitdem nicht mehr referenziert sind.
+
+## Was er tut {#what-it-does}
+
+Für jede Tabelle:
+
+1. kopiert er die Copy-on-Write-Datendateien von `<old>/data/` nach `<new>/data/`,
+2. setzt er den Ort der Tabelle auf den colocated-Ordner,
+3. schreibt er die aktiven Manifeste nach `<new>/metadata/` um,
+4. prüft er, dass unter dem Warehouse-Präfix kein aktives Manifest und keine aktive Datendatei mehr liegt, und markiert die Tabelle dann als `completed`.
+
+Der Fortschritt wird in der Katalogtabelle `lake_table_relocation` protokolliert. Ein Lauf, der mittendrin abbricht, setzt dort wieder an, und ein zweiter Lauf auf eine fertige Tabelle tut nichts. Eine fertige Tabelle zurückzuverschieben wird abgelehnt.
+
+`-reclaim-after` löscht alte Warehouse-Objekte erst, wenn sie so lange nicht mehr referenziert sind, gezählt ab dem Zeitpunkt, an dem ein Lauf sie zum ersten Mal unreferenziert gesehen hat. Objekte, die ein älterer Snapshot noch nutzt, bleiben, bis das Ablaufen der Snapshots ihn entfernt. Nehmen Sie mindestens die Karenzzeit für verwaiste Dateien, damit Leser eines gerade abgelaufenen Snapshots nicht abgeschnitten werden.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der Befehl gibt eine Zeile je Tabelle aus und mit `-reclaim-after` eine Zusammenfassung der Bereinigung:
+
+```text
+completed  <tenant-id>/<thing-type-uuid>  s3://lake/warehouse/<tenant-id>.db/<thing-type-uuid> -> s3://lake/cold/lake/<tenant-id>/asset_type=<thing-type-uuid> (copied=42 manifests=3)
+reclaim  checked=120 reclaimed=118 removed=118
+```
+
+Katalog-Antworten für Lake-Benutzer funktionieren weiter, und `icebergS3('<s3-url>/<bucket>/<rung-prefix>/<tenant-id>/asset_type=<thing-type-uuid>/', …)` liest die Tabelle jetzt.
+
+## Verwandte Seiten {#related}
+- [Konfigurationsreferenz](./configuration.mdx#tsflux-settings) · [Analyse-Tool verbinden](../connect-tools.mdx) · [Einen Tenant in einen anderen Bucket spiegeln](./mirror.mdx)

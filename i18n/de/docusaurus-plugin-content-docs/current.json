@@ -51,6 +51,14 @@
     "message": "Mit Partnern teilen",
     "description": "The label for category 'Share with partners' in sidebar 'docsSidebar'"
   },
+  "sidebar.docsSidebar.category.Analyze in your own tools": {
+    "message": "In eigenen Tools analysieren",
+    "description": "The label for category 'Analyze in your own tools' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Run Lake Connect": {
+    "message": "Lake Connect betreiben",
+    "description": "The label for category 'Run Lake Connect' in sidebar 'docsSidebar'"
+  },
   "sidebar.docsSidebar.category.Administer": {
     "message": "Verwalten",
     "description": "The label for category 'Administer' in sidebar 'docsSidebar'"

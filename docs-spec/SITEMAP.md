@@ -158,6 +158,26 @@ apps/periscope/README.md and apps/periscope/docs/ (served in the agent at /ui/do
 | product-links.mdx | how-to | Create product links and QR codes | new (nimbit docs/passport.md) |
 | dataspace-offers.mdx | how-to | Offer things in your dataspace connector | new (nimbit docs/aas-edc.md) |
 
+## analyze/ — "Analyze in your own tools": How do I read my history with my own tools?
+
+| File | Type | Title | Sources |
+| --- | --- | --- | --- |
+| index.mdx | landing | Analyze in your own tools | new (nimbit docs/lake-connect/README.md) |
+| how-lake-connect-works.mdx | concept | How Lake Connect works | new (nimbit docs/lake-connect, libs/go/lakestore/lakeaccess, icebergrest) |
+| lake-users.mdx | how-to | Create and manage lake users | new (Tenant Settings › Data, OCB lake-connect API) |
+| connect-tools.mdx | how-to | Connect your analytics tool | new (nimbit docs/lake-connect/guides.md, compat suite) |
+| sql-endpoint.mdx | how-to | Query with SQL over HTTP | new (libs/go/lakestore/lakesql) |
+| tables-and-columns.mdx | reference | Tables and columns | new (libs/go/lakestore, icebergrest/alias.go) |
+| supported-tools.mdx | reference | Supported tools | new (nimbit docs/lake-connect/README.md) |
+| limits-and-errors.mdx | reference | Limits, usage and errors | new (icebergrest, lakesql, lakeusage) |
+| operate/index.mdx | landing | Run Lake Connect | new (nimbit docs/lake-connect/operator-runbook.md) |
+| operate/enable.mdx | how-to | Turn on Lake Connect | new (apps/nbq/docs/config.md, cmd/nbq/lake_rest.go) |
+| operate/configuration.mdx | reference | Lake Connect configuration reference | new (apps/nbq/internal/config, apps/tsflux/docs/configuration.md) |
+| operate/metering.mdx | how-to | Set up metering and audit | new (libs/go/lakestore/lakeusage) |
+| operate/relocate.mdx | how-to | Move tables to the colocated layout | new (operator-runbook.md, icebergcat/relocate.go) |
+| operate/mirror.mdx | how-to | Mirror a tenant to another bucket | new (operator-runbook.md, lakestore/mirror) |
+| operate/troubleshooting.mdx | how-to | Troubleshoot Lake Connect | new |
+
 ## administer/ — "Administer": Who can do what?
 
 | File | Type | Title | Sources |

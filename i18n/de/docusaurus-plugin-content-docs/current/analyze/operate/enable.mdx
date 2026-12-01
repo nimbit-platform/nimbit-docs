@@ -1,0 +1,90 @@
+---
+title: Lake Connect einschalten
+description: Den Iceberg-REST-Katalog von nbq für Lake Connect mit RustFS- oder AWS-STS-Zugangsdaten, Benutzerdatenbank, Verschlüsselungsschlüssel und Präfix-Scope einschalten.
+type: how-to
+sidebar_position: 2
+translated_from: d6a87f6
+---
+
+Schalten Sie den Block `lake_rest_catalog` in nbq ein, damit Tenant-Admins Lake-Benutzer anlegen können. Lake Connect ist standardmäßig aus, und kein mitgeliefertes Deployment-Profil schaltet es ein.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- **Eine DuckDB-Datenquelle mit dem Iceberg-Katalog.** nbq muss die kalte Stufe bereits über eine `duckdb`-Datenquelle lesen, die auf dem Iceberg-Katalog von tsflux beruht. Lake Connect stellt diesen Katalog bereit. Tabellenmetadaten müssen auf `s3://` im konfigurierten Bucket liegen; Tabellen auf lokaler Platte werden nicht ausgeliefert.
+- **Der NATS-Schalter für den Lake-Speicher.** nbq muss für die Speicherschalter der Tenants mit NATS verbunden sein. Ohne ihn schlägt der Start fehl, außer Sie setzen `allow_without_switch: true` (dann gilt jeder Tenant als eingeschaltet).
+- **Ein Objektspeicher, der eingeschränkte Zugangsdaten ausgeben kann:**
+  - **RustFS** (selbst betrieben, Edge): ein Admin-Schlüssel, der über die RustFS-Admin-API (`/rustfs/admin/v3`) unter `s3_endpoint` Benutzer und Policies anlegen darf.
+  - **AWS S3**: eine IAM-Rolle, die den Bucket lesen darf, und die Berechtigung für die AWS-Identität von nbq, diese Rolle anzunehmen.
+- **Eine Datenbank für Lake-Benutzer und Nutzung**: SQLite auf einem persistenten Volume (Edge, eine Replik) oder Postgres (Cloud, mehrere Repliken).
+- **Ein Verschlüsselungsschlüssel mit 32 Byte**, hex oder base64, zum Versiegeln statischer S3-Secrets.
+
+## Schritte {#steps}
+
+1. Erzeugen Sie den Verschlüsselungsschlüssel und legen Sie ihn in Ihrem Secret-Manager ab. Geben Sie ihn nbq als `NBQ_LAKE_REST_ENCRYPTION_KEY`:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. Ergänzen Sie den Block in der Konfiguration von nbq. Für RustFS:
+
+   ```yaml
+   lake_rest_catalog:
+     enabled: true
+     datasource_id: cold_duckdb
+     bucket: nimbit-lake
+     warehouse_prefix: warehouse
+     rung_prefixes:
+       - cold/lake
+     users_db_backend: postgres
+     users_db_dsn_file: /run/secrets/lake_users_dsn
+     provisioner: rustfs
+     s3_endpoint: https://s3.example.com
+     s3_region: eu-west-1
+     s3_path_style: true
+     admin_access_key: <rustfs-admin-access-key>
+     admin_secret_file: /run/secrets/rustfs_admin_secret
+   ```
+
+   Für AWS ersetzen Sie die Provisioner-Zeilen:
+
+   ```yaml
+     provisioner: aws_sts
+     aws_role_arn: arn:aws:iam::<account>:role/nimbit-lake-read
+     s3_region: eu-west-1
+   ```
+
+   Die Region kommt aus `s3_region`, sonst aus der AWS-Konfiguration von nbq (`AWS_REGION`). Lassen Sie `s3_endpoint` für AWS leer.
+
+3. Stimmen Sie den Präfix-Scope auf tsflux ab. `warehouse_prefix` ist der Iceberg-Warehouse-Ordner von tsflux im Bucket, `rung_prefixes` sind die Ordner seiner Speicherstufen. Die Policy jedes Lake-Benutzers erlaubt `<warehouse>/<tenant>.db/` und `<rung>/<tenant>/` für jede Stufe. Präfixe dürfen Buchstaben, Ziffern und `. _ = - /` enthalten, und keine zwei dürfen sich überlappen: Ein Warehouse im Bucket-Stamm (`warehouse_prefix: ""`) zusammen mit Stufen-Präfixen wird abgelehnt.
+4. Optional: Setzen Sie `sql_enabled: true` für den SQL-Endpunkt. Er braucht einen nbq-Build mit DuckDB-Arrow-Unterstützung; sonst protokolliert nbq eine Warnung und lässt ihn aus.
+5. Starten Sie nbq neu. Eine falsche Einstellung bricht den Start mit einem Fehler `lake_rest_catalog: …` ab (siehe [Fehlerbehebung](./troubleshooting.mdx#nbq-does-not-start)).
+6. Leiten Sie `/nbq/lake` (und `/nbq/lake-sql`) über Ihren Ingress auf `mount_path` (`/lake`) und `sql_mount_path` (`/lake-sql`) von nbq. IoT Breeze zeigt Tenant-Admins `<origin>/nbq/lake`.
+
+### Formen der Zugangsdaten je Provisioner {#credential-shapes-per-provisioner}
+
+| Provisioner | Formen, die er ausgeben kann | Vorgabe, wenn der Admin keine wählt |
+| --- | --- | --- |
+| `rustfs` | nur `static`: ein RustFS-Benutzer und eine Policy je Lake-Benutzer | `static` |
+| `aws_sts` | nur `short_lived`: eine STS-Sitzung je Katalog-Antwort, mit einer schreibgeschützten Inline-Policy, immer 15 Minuten | `short_lived` |
+
+`credential_ttl` wird für STS-Sitzungen auf 15 Minuten festgelegt.
+
+### Benutzerdatenbank ohne DDL-Rechte {#users-database-without-ddl-rights}
+
+Setzen Sie `users_db_init_schema: false`, wenn das Datenbankkonto kein DDL ausführen darf. nbq führt dann kein DDL aus und prüft nur, ob seine Tabellen existieren: die Tabellen der Lake-Benutzer (`lake_users`, `lake_pending_revocations`) und, solange `usage_enabled` an ist, die Nutzungstabellen (`lake_usage_hourly`, `lake_usage_key_attribution`) mit allen Spalten. Legen Sie sie vorher mit einer Migration über ein Konto an, das es darf. Fehlt eine Tabelle oder Spalte, startet nbq nicht.
+
+### Den Verschlüsselungsschlüssel behalten {#keep-the-encryption-key}
+
+nbq nimmt einen Schlüssel und hat keine Einstellung für ältere Schlüssel. Ändern Sie `NBQ_LAKE_REST_ENCRYPTION_KEY`, lassen sich gespeicherte statische Secrets nicht mehr öffnen. Rotieren Sie nach einem Schlüsselwechsel jeden statischen Lake-Benutzer.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+```bash
+curl -fsS https://<host>/nbq/lake/v1/config
+```
+
+liefert die Katalogkonfiguration ohne Token. Öffnen Sie dann als Tenant-Admin **Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten**: Die Karte **Lake Connect** zeigt die Endpunkte und **Lake-Connect-Benutzer anlegen**. Legen Sie einen an und listen Sie mit seinem Token die Namespaces (siehe [Lake-Benutzer anlegen und verwalten](../lake-users.mdx#check-that-it-worked)).
+
+## Verwandte Seiten {#related}
+- [Konfigurationsreferenz](./configuration.mdx) · [Metering und Audit einrichten](./metering.mdx) · [Fehlerbehebung](./troubleshooting.mdx)

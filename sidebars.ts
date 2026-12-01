@@ -16,6 +16,7 @@ const DOC_SECTIONS = [
   { dir: "automate", label: "Automate" },
   { dir: "knowledge", label: "Knowledge and AI" },
   { dir: "share", label: "Share with partners" },
+  { dir: "analyze", label: "Analyze in your own tools" },
   { dir: "administer", label: "Administer" },
   { dir: "troubleshooting", label: "Troubleshooting" },
 ] as const;
