@@ -77,6 +77,36 @@ An HTTP request to another system. Used in rules and on event types, and as a th
 
 OAuth2 grant types: **Client credentials** (**Client id**, **Client Secret**), **Password** (**Username**, **Password**), **Refresh token** (**Refresh token**) and **JWT (JSON Web Token)** (**JWT assertion**).
 
+### Where a webhook can send {#where-a-webhook-can-send}
+
+:::note Coming next
+Not released yet. These rules apply from the next release: see [Coming next](../changelog/unreleased.mdx).
+:::
+
+A webhook with its own **URL** sends only to the address fixed in that URL: its scheme, host and port. Placeholders are fine in the path and the query, which IoT Breeze URL-encodes. They are not allowed in front of them.
+
+| In the action | What IoT Breeze does |
+| --- | --- |
+| A placeholder in the scheme, user info, host or port of the **URL**, such as `https://{{host}}/alert` or `{{site}}.example.com`. The same for the OAuth2 **Token endpoint**. | Refuses to save or test it. |
+| A raw placeholder in the **URL**: `{{{x}}}` or `{{& x}}`. | Refuses to save it. Use `{{x}}`. |
+| A set-delimiter tag, `{{=…=}}`, anywhere in the action. | Refuses to save it. |
+| A placeholder in a header that carries credentials, such as `Authorization` or an API key header. | Refuses to save it. |
+| The **Authorization** fields and those headers. | Sends them exactly as saved. No payload value is ever filled into them. |
+| A redirect from the target. | Follows it only to the same origin. A redirect to another origin is refused, and nothing is sent there. |
+
+A **Destination** is the other way to send. It is a saved target with a base URL: the request always goes to that origin, the path may use placeholders below the base, and redirects are not followed.
+
+| You want | Use |
+| --- | --- |
+| One fixed address, with or without credentials | The **URL** of the action |
+| The credentials stored with the target, not with each action | A **Destination** |
+| Several targets | One **Destination** for each target |
+| A base address with a path that changes per run | A **Destination** with the path in the action |
+
+Using a Destination needs the Destination permission: see [Roles and permissions](../administer/roles.mdx). {/* TODO(product): Where do users create a Destination and attach it to an action in IoT Breeze, and under which label? */}
+
+When a run breaks these rules, nothing is sent and the run is logged as **BLOCKED**. See [Log](#log).
+
 ## Event
 
 Creates an event. Rules only.
@@ -126,6 +156,26 @@ On a thing page a toggle action shows **Turn on** or **Turn off** and the state 
 | **Inherited** | On a thing, marks an action defined on its thing type. Change it there. |
 
 Open **Log** on the **Actions** tab to see every run, with **When**, status and where it came from.
+
+### Log {#log}
+
+| Status | Meaning |
+| --- | --- |
+| **SENT**, **ACKNOWLEDGED** | The action ran. |
+| **FAILED** | The request was made and the target answered with an error. A redirect to another origin that was refused is also **FAILED**, because the first request had been sent. |
+| **BLOCKED** | IoT Breeze refused the request before anything was sent. |
+
+The log row of a **BLOCKED** run holds the method, the refused host and one reason code:
+
+| Code | Why nothing was sent |
+| --- | --- |
+| `TEMPLATED_CREDENTIAL_HOST` | The host is not fixed: the saved URL starts with a placeholder, holds a raw placeholder or a set-delimiter tag, or the URL rendered to another origin than the saved one. |
+| `TARGET_BLOCKED` | The address is not allowed, for example `localhost` or a private IP address. |
+| `INVALID_URL` | The URL is not a valid URL, or an OAuth2 action has no **Token endpoint**. |
+| `REDIRECT_BLOCKED` | The target redirected to another origin. Logged as **FAILED**. |
+
+{/* TODO(product): IoT Breeze shows a BLOCKED run with the label Failed and has no BLOCKED filter yet (CU-1247yh23zvv). Update this page when the app labels it. */}
+Today IoT Breeze shows a **BLOCKED** run with the label **Failed**, and the status filter has no chip for it. The API returns `BLOCKED`.
 
 ## Related
 

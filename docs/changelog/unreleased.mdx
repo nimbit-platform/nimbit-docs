@@ -52,6 +52,9 @@ This page lists changes merged since 0.12.5 (17 August 2026). They are not relea
 - Existing Catena-X connections show a warning that their policy vocabulary is not verified against a running connector.
 - People & access › API keys: the dataspace service account Nimbit manages shows **Managed by Nimbit** and can't be edited, given keys or deleted there.
 
+**Automation**
+- Webhook actions: a run that IoT Breeze refuses before sending anything is logged as **BLOCKED**, with the method, the refused host and a reason code. **FAILED** stays for a target that answered with an error. IoT Breeze shows **BLOCKED** with the label **Failed** for now, and the status filter has no chip for it. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).
+
 **Help**
 - The help panel shows the page of the new documentation site that covers the screen you are on, with related pages, and can open in its own window.
 
@@ -71,6 +74,8 @@ This page lists changes merged since 0.12.5 (17 August 2026). They are not relea
 - Phones: the thing type header is tidier and **Publish** moves into the menu.
 - Connectivity events are now on by default.
 - Passkey changes require a fresh sign-in.
+- Notification channels: a new or changed **Webhook URL** must be `https` and have no user name or password. Channels saved before keep working. When IoT Breeze refuses to send to an address, the delivery's **Error** starts with a code such as `TARGET_BLOCKED:`.
+- Checklist webhooks: an address that is plainly internal, such as `localhost` or a private IP address, is refused when you save it. A URL you leave unchanged is not checked again.
 
 ## Fixed
 
@@ -80,6 +85,7 @@ This page lists changes merged since 0.12.5 (17 August 2026). They are not relea
 
 ## Breaking changes
 
+- A webhook action with its own URL sends only to the scheme, host and port fixed in that URL. An existing action whose host is a placeholder, such as `https://{{host}}/alert` or `{{site}}.example.com`, stops sending, with or without credentials, and its runs show as **BLOCKED**. Open the action and write a fixed host in the URL, with placeholders only in the path or query, or send through a **Destination**. Raw placeholders (`{{{x}}}`, `{{& x}}`) in the URL and set-delimiter tags (`{{=…=}}`) are refused the same way. The **Authorization** fields and credential headers are sent exactly as saved, with no placeholder filled in, and a redirect to another origin is refused. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).
 - The Query API (NBQ) now refuses an aggregation that does not fit the measure's data type and returns status 400. If a client relied on such a request, change the aggregation or the measure.
 - Remote VNC server hosts must be private addresses. Check your VNC connections.
 - Self-hosted installations: the environment variable prefix `DIP_` of the telemetry ingest service is now `TSFLUX_`. Rename your settings before you upgrade.

@@ -78,6 +78,36 @@ Eine HTTP-Anfrage an ein anderes System. Wird in Regeln und bei Event-Typen verw
 
 OAuth2-Berechtigungstypen: **Client-Anmeldeinformationen** (**Client-ID**, **Client-Geheimnis**), **Passwort** (**Benutzername**, **Passwort**), **Aktualisierungs-Token** (**Aktualisierungs-Token**) und **JWT (JSON Web Token)** (**JWT assertion**).
 
+### Wohin ein Webhook senden darf {#where-a-webhook-can-send}
+
+:::note Als Nächstes
+Noch nicht veröffentlicht. Diese Regeln gelten ab dem nächsten Release: siehe [Als Nächstes](../changelog/unreleased.mdx).
+:::
+
+Ein Webhook mit eigener **URL** sendet nur an die Adresse, die in dieser URL festgelegt ist: Schema, Host und Port. Platzhalter sind im Pfad und in der Abfrage erlaubt, wo IoT Breeze sie URL-kodiert. Davor sind sie nicht erlaubt.
+
+| In der Aktion | Was IoT Breeze tut |
+| --- | --- |
+| Ein Platzhalter im Schema, in den Benutzerinformationen, im Host oder im Port der **URL**, zum Beispiel `https://{{host}}/alert` oder `{{site}}.example.com`. Dasselbe beim OAuth2-**Token Endpunkt**. | Lehnt Speichern und Testen ab. |
+| Ein Raw-Platzhalter in der **URL**: `{{{x}}}` oder `{{& x}}`. | Lehnt das Speichern ab. Verwenden Sie `{{x}}`. |
+| Ein Set-Delimiter-Tag, `{{=…=}}`, irgendwo in der Aktion. | Lehnt das Speichern ab. |
+| Ein Platzhalter in einem Header, der Zugangsdaten trägt, etwa `Authorization` oder ein API-Schlüssel-Header. | Lehnt das Speichern ab. |
+| Die Felder der **Autorisierung** und diese Header. | Werden genau so gesendet, wie gespeichert. Kein Wert aus der Payload wird je eingesetzt. |
+| Ein Redirect des Ziels. | Wird nur zum selben Origin verfolgt. Ein Redirect zu einem anderen Origin wird abgelehnt, und dorthin wird nichts gesendet. |
+
+Eine **Destination** ist der andere Weg zum Senden. Sie ist ein gespeichertes Ziel mit einer Basis-URL: Die Anfrage geht immer an dieses Origin, der Pfad darf unterhalb der Basis Platzhalter enthalten, und Redirects werden nicht verfolgt.
+
+| Sie möchten | Verwenden Sie |
+| --- | --- |
+| Eine feste Adresse, mit oder ohne Zugangsdaten | Die **URL** der Aktion |
+| Die Zugangsdaten beim Ziel speichern, nicht bei jeder Aktion | Eine **Destination** |
+| Mehrere Ziele | Je Ziel eine **Destination** |
+| Eine Basisadresse mit einem Pfad, der sich je Lauf ändert | Eine **Destination**, mit dem Pfad in der Aktion |
+
+Eine Destination zu verwenden, braucht die Berechtigung Destination: siehe [Rollen und Berechtigungen](../administer/roles.mdx). {/* TODO(product): Where do users create a Destination and attach it to an action in IoT Breeze, and under which label? */}
+
+Wenn ein Lauf diese Regeln verletzt, wird nichts gesendet, und der Lauf wird als **BLOCKED** protokolliert. Siehe [Protokoll](#log).
+
 ## Ereignis {#event}
 
 Erzeugt ein Event. Nur in Regeln.
@@ -127,6 +157,26 @@ Auf einer Thing-Seite zeigt eine Umschaltaktion **Einschalten** oder **Ausschalt
 | **Geerbt** | Kennzeichnet bei einem Thing eine Aktion, die an seinem Thing-Typ definiert ist. Ändern Sie sie dort. |
 
 Öffnen Sie **Protokoll** im Tab **Aktionen**, um jeden Lauf zu sehen, mit **Wann**, Status und Herkunft.
+
+### Protokoll {#log}
+
+| Status | Bedeutung |
+| --- | --- |
+| **SENT**, **ACKNOWLEDGED** | Die Aktion lief. |
+| **FAILED** | Die Anfrage wurde gestellt, und das Ziel antwortete mit einem Fehler. Ein abgelehnter Redirect zu einem anderen Origin ist ebenfalls **FAILED**, weil die erste Anfrage schon gesendet war. |
+| **BLOCKED** | IoT Breeze hat die Anfrage abgelehnt, bevor etwas gesendet wurde. |
+
+Die Protokollzeile eines **BLOCKED**-Laufs enthält die Methode, den abgelehnten Host und einen Grundcode:
+
+| Code | Warum nichts gesendet wurde |
+| --- | --- |
+| `TEMPLATED_CREDENTIAL_HOST` | Der Host ist nicht fest: Die gespeicherte URL beginnt mit einem Platzhalter, enthält einen Raw-Platzhalter oder ein Set-Delimiter-Tag, oder die URL wurde zu einem anderen Origin als dem gespeicherten aufgelöst. |
+| `TARGET_BLOCKED` | Die Adresse ist nicht erlaubt, zum Beispiel `localhost` oder eine private IP-Adresse. |
+| `INVALID_URL` | Die URL ist keine gültige URL, oder einer OAuth2-Aktion fehlt der **Token Endpunkt**. |
+| `REDIRECT_BLOCKED` | Das Ziel hat zu einem anderen Origin weitergeleitet. Wird als **FAILED** protokolliert. |
+
+{/* TODO(product): IoT Breeze shows a BLOCKED run with the label Failed and has no BLOCKED filter yet (CU-1247yh23zvv). Update this page when the app labels it. */}
+Heute zeigt IoT Breeze einen **BLOCKED**-Lauf mit der Beschriftung **Fehlgeschlagen**, und der Statusfilter hat dafür keinen Chip. Die API liefert `BLOCKED`.
 
 ## Verwandte Seiten {#related}
 

@@ -67,6 +67,7 @@ The channel's row shows its routing, for example `≥ Warning`. Open the channel
 ## If it doesn't work
 
 - **The test never arrives**: the **Delivery log** shows why. **Pending** means IoT Breeze is still retrying. A delivery fails after 5 attempts. The Teams workflow may be switched off, or the URL was cut when you copied it.
+- **Saving a Webhook channel is refused**: the **Webhook URL** must start with `https://` and have no user name or password. Not released yet: see [Coming next](../changelog/unreleased.mdx).
 - **The delivery log shows Failed**: **Error** shows the receiver's answer, for example `Teams responded 410`. Open **Edit channel**, enter the new URL, and save. Then select **Retry** on the delivery.
 - **Some events never arrive**: check their severity against **Minimum severity**, and their type against **Event types**. Events that end a state, such as a thing coming back online, are not routed. Neither are incident notifications. See [Set up an incident policy](./incident-policy.mdx) to post once per incident.
 - **The row says Action only**: **Automatic routing** is off. The channel only gets messages from actions and automations that name it.

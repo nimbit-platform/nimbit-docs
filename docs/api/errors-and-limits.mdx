@@ -62,7 +62,7 @@ Always read the HTTP status first. The `code` is shared across statuses.
 | `429` | Too many key exchanges. Body: `{"error": "rate_limited", ...}`; `Retry-After` when known. |
 | `503` | The API key could not be checked because the identity directory was unavailable. |
 
-When you fire a webhook action through the API, OCB reports the target's answer: `422` when nothing was sent because the URL, template or authorization is wrong, `502` when the target refused or was unreachable, `504` when it timed out.
+When you fire a webhook action through the API, OCB reports the target's answer: `422` when nothing was sent because the URL, template or authorization is wrong, or the host is not allowed (logged as `BLOCKED`, not released yet), `502` when the target refused or was unreachable, `504` when it timed out.
 
 {/* TODO(product): List the stable `msgCode` values clients may depend on, or say they are not part of the contract. */}
 

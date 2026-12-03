@@ -20,11 +20,13 @@ Felder, Routing-Filter, Zustellstatus und Nachrichtenformat jedes Benachrichtigu
 | **Aktiv** | Alle | Ein deaktivierter Kanal empfängt nichts |
 | **Slack-Webhook-URL** | Slack | URL des eingehenden Webhooks des Slack-Kanals |
 | **Teams-Workflow-Webhook-URL** | Microsoft Teams | URL eines Teams-Workflows, der eine Webhook-Anfrage annimmt |
-| **Webhook-URL** | Webhook | Wohin IoT Breeze eine `POST`-Anfrage sendet |
+| **Webhook-URL** | Webhook | Wohin IoT Breeze eine `POST`-Anfrage sendet. Muss mit `https://` beginnen und darf keinen Benutzernamen und kein Passwort enthalten. |
 | **HMAC-Geheimnis (optional)** | Webhook | Signiert jede Anfrage, damit der Empfänger sie prüfen kann |
 | **ntfy-Topic** | ntfy | Das Topic, an das veröffentlicht wird |
 | **ntfy-Server-URL** | ntfy | Optional. Standard `https://ntfy.sh` |
 | **Auth-Token (optional)** | ntfy | Optionales Bearer-Token für Ihren Server |
+
+Die `https`-Regel für die **Webhook-URL** ist noch nicht veröffentlicht: siehe [Als Nächstes](../changelog/unreleased.mdx). Sie gilt für einen neuen Kanal und für eine geänderte URL. Ein früher gespeicherter Kanal funktioniert weiter, welche URL er auch hat.
 
 Nach dem Speichern sind URLs und Geheimnisse verborgen. Lassen Sie beim Bearbeiten ein Feld leer, um den gespeicherten Wert zu behalten, oder geben Sie einen neuen ein, um ihn zu ersetzen. E-Mail- und Expo-Push-Kanäle sind nicht verfügbar.
 
@@ -50,7 +52,7 @@ Die Liste fasst die Filter unter **Automatisches Routing** zusammen, zum Beispie
 | --- | --- |
 | **Ausstehend** | In der Warteschlange oder wird erneut versucht |
 | **Gesendet** | Vom Empfänger angenommen |
-| **Fehlgeschlagen** | Nach 5 Versuchen nicht zugestellt. **Fehler** zeigt die letzte Antwort. **Versuche** zeigt die Anzahl. |
+| **Fehlgeschlagen** | Nach 5 Versuchen nicht zugestellt. **Fehler** zeigt die letzte Antwort. **Versuche** zeigt die Anzahl. Wenn IoT Breeze sich weigerte, an die Adresse zu senden, beginnt **Fehler** mit einem Code: `TARGET_BLOCKED:`, `REDIRECT_BLOCKED:`, `INVALID_URL:` oder `TEMPLATED_CREDENTIAL_HOST:`. |
 | **Unterdrückt** | Der Kanal war deaktiviert, als die Nachricht fällig war |
 
 **Erneut versuchen** bei einer fehlgeschlagenen Zustellung stellt sie mit neuen Versuchen wieder in die Warteschlange. **Test senden** sendet eine Testbenachrichtigung über den Kanal und erzeugt eine Zustellung. Beides braucht die Berechtigung, Benachrichtigungskanäle auszuführen. Eine Anfrage an den Empfänger läuft nach 10 Sekunden in eine Zeitüberschreitung. Weiterleitungen gelten als Fehler.

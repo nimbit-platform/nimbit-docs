@@ -26,9 +26,10 @@ Delivered for events, in-app notifications and incidents that the channel receiv
 | `X-IotBreeze-Signature` | `sha256=<hex>`. Only when the channel has an **HMAC secret**. See [Verify the signature](#verify-the-signature). |
 | Timeout | 10 seconds |
 | Redirects | Not followed. A redirect counts as a failure. |
+| URL | `https`, with no user name or password, when you create the channel or change its URL. Channels saved before keep working. |
 | Success | Any `2xx` status. |
 
-A failed delivery is tried up to 5 times, then shown as **Failed** in the delivery log. The body of every retry is identical, so `id` is stable.
+A failed delivery is tried up to 5 times, then shown as **Failed** in the delivery log. When IoT Breeze refuses to send to the address, **Error** starts with a code: `TARGET_BLOCKED:`, `REDIRECT_BLOCKED:`, `INVALID_URL:` or `TEMPLATED_CREDENTIAL_HOST:`. The body of every retry is identical, so `id` is stable.
 
 {/* TODO(product): What is the delay between delivery attempts? */}
 
@@ -85,12 +86,18 @@ Sent when an incident automation notifies the channel.
 
 ## Webhook action
 
+:::note Coming next
+Not released yet. The destination rules below apply from the next release: see [Coming next](../changelog/unreleased.mdx).
+:::
+
 Called when a rule, an incident automation or a user fires the action. See [Call another system from a rule](../automate/webhook-from-rule.mdx).
 
 | Part | Value |
 | --- | --- |
 | Method | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`, as configured |
-| URL, headers, body | Your configuration, with `{{placeholder}}` values filled from the payload |
+| URL, headers, body | Your configuration, with `{{placeholder}}` values filled from the payload. The URL has a fixed scheme, host and port: placeholders fill the path and query only. The `Authorization` fields and credential headers are sent exactly as saved. |
+| Destination | Only the origin saved in the URL, or the base URL of the **Destination** the action uses. A run that would go elsewhere is not sent and is logged as `BLOCKED`. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send). |
+| Redirects | Followed only to the same origin as the URL. A redirect to another origin is refused, and no body is sent there. |
 | Body | If you set **Body**, it is sent as written, as text, with no `Content-Type` unless you add one under **Headers**. Without it, the payload is sent as JSON with `Content-Type: application/json`. No body for `GET`. |
 | Signature | None. Use an authorization method instead. |
 | Timeout | 30 seconds |

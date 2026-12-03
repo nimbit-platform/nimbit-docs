@@ -63,7 +63,7 @@ Lesen Sie immer zuerst den HTTP-Status. Der `code` wird über Status hinweg gete
 | `429` | Zu viele Schlüsselaustausche. Body: `{"error": "rate_limited", ...}`; `Retry-After`, wenn bekannt. |
 | `503` | Der API-Schlüssel konnte nicht geprüft werden, weil das Identity Directory nicht verfügbar war. |
 
-Wenn Sie eine Webhook-Aktion über die API auslösen, meldet OCB die Antwort des Ziels: `422`, wenn nichts gesendet wurde, weil URL, Vorlage oder Autorisierung falsch sind, `502`, wenn das Ziel ablehnte oder nicht erreichbar war, `504`, wenn es das Zeitlimit überschritt.
+Wenn Sie eine Webhook-Aktion über die API auslösen, meldet OCB die Antwort des Ziels: `422`, wenn nichts gesendet wurde, weil URL, Vorlage oder Autorisierung falsch sind oder der Host nicht erlaubt ist (als `BLOCKED` protokolliert, noch nicht veröffentlicht), `502`, wenn das Ziel ablehnte oder nicht erreichbar war, `504`, wenn es das Zeitlimit überschritt.
 
 {/* TODO(product): List the stable `msgCode` values clients may depend on, or say they are not part of the contract. */}
 

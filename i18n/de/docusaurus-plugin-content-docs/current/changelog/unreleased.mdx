@@ -53,6 +53,9 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 - Bestehende Catena-X-Verbindungen zeigen eine Warnung, dass ihr Richtlinienvokabular nicht gegen einen laufenden Connector geprüft ist.
 - Personen & Zugriff › API-Schlüssel: Das Dataspace-Dienstkonto, das Nimbit verwaltet, zeigt **Von Nimbit verwaltet** und lässt sich dort weder bearbeiten noch mit Schlüsseln versehen oder löschen.
 
+**Automatisierung**
+- Webhook-Aktionen: Ein Lauf, den IoT Breeze ablehnt, bevor etwas gesendet wird, wird als **BLOCKED** protokolliert, mit der Methode, dem abgelehnten Host und einem Grundcode. **FAILED** bleibt für ein Ziel, das mit einem Fehler antwortete. IoT Breeze zeigt **BLOCKED** vorerst mit der Beschriftung **Fehlgeschlagen**, und der Statusfilter hat dafür keinen Chip. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
+
 **Hilfe**
 - Der Hilfebereich zeigt die Seite der neuen Dokumentation, die den Bildschirm behandelt, auf dem Sie sind, mit verwandten Seiten, und lässt sich in einem eigenen Fenster öffnen.
 
@@ -72,6 +75,8 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 - Smartphones: Der Kopfbereich des Thing-Typs ist aufgeräumter, und **Veröffentlichen** wandert ins Menü.
 - Konnektivitäts-Events sind jetzt standardmäßig eingeschaltet.
 - Änderungen an Passkeys erfordern eine frische Anmeldung.
+- Benachrichtigungskanäle: Eine neue oder geänderte **Webhook-URL** muss `https` sein und darf keinen Benutzernamen und kein Passwort enthalten. Früher gespeicherte Kanäle funktionieren weiter. Wenn IoT Breeze sich weigert, an eine Adresse zu senden, beginnt der **Fehler** der Zustellung mit einem Code wie `TARGET_BLOCKED:`.
+- Checklisten-Webhooks: Eine Adresse, die offensichtlich intern ist, etwa `localhost` oder eine private IP-Adresse, wird beim Speichern abgelehnt. Eine unveränderte URL wird nicht erneut geprüft.
 
 ## Behoben {#fixed}
 
@@ -81,6 +86,7 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 
 ## Inkompatible Änderungen {#breaking-changes}
 
+- Eine Webhook-Aktion mit eigener URL sendet nur an das Schema, den Host und den Port, die in dieser URL festgelegt sind. Eine bestehende Aktion, deren Host ein Platzhalter ist, zum Beispiel `https://{{host}}/alert` oder `{{site}}.example.com`, sendet nicht mehr, mit oder ohne Zugangsdaten, und ihre Läufe erscheinen als **BLOCKED**. Öffnen Sie die Aktion und schreiben Sie einen festen Host in die URL, mit Platzhaltern nur im Pfad oder in der Abfrage, oder senden Sie über eine **Destination**. Raw-Platzhalter (`{{{x}}}`, `{{& x}}`) in der URL und Set-Delimiter-Tags (`{{=…=}}`) werden genauso abgelehnt. Die Felder der **Autorisierung** und Header mit Zugangsdaten werden genau so gesendet, wie gespeichert, ohne eingesetzten Platzhalter, und ein Redirect zu einem anderen Origin wird abgelehnt. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
 - Die Query-API (NBQ) lehnt jetzt eine Aggregation ab, die nicht zum Datentyp des Messwerts passt, und liefert Status 400. Wenn sich ein Client auf einen solchen Request verlassen hat, ändern Sie die Aggregation oder den Messwert.
 - Hosts für Remote-VNC-Server müssen private Adressen sein. Prüfen Sie Ihre VNC-Verbindungen.
 - Selbst gehostete Installationen: Das Präfix `DIP_` der Umgebungsvariablen des Telemetrie-Ingest-Dienstes ist jetzt `TSFLUX_`. Benennen Sie Ihre Einstellungen vor dem Upgrade um.
