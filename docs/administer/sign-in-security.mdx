@@ -1,0 +1,69 @@
+---
+title: Require a second factor
+sidebar_label: Sign-in security
+description: Make every member sign in with an authenticator app or a passkey, and ask for a code again before sensitive actions.
+type: how-to
+sidebar_position: 5.5
+app:
+  routes: ["/access/users/sign-in-security"]
+---
+
+Protect your tenant against stolen passwords. Every member then signs in with a second factor, a code from an authenticator app or a passkey, and confirms it again before the actions you choose.
+
+## Before you start
+
+- To change the settings, you need permission to update users. **Admin** and **Manager** have it. Anyone who may read users sees the tab, read only.
+- Sign in with a second factor yourself first. Without one, the setting is refused and the tab links to **Set up two-step verification**.
+- Check **People & access › API keys** for personal keys. Keys made before the requirement keep working, so revoke the ones you don't want to keep.
+
+## Require a second factor at sign-in
+
+1. Open **People & access › Users** and select the **Sign-in security** tab.
+2. Read how many members have no second factor yet, for example "3 of 12 members have no second factor yet".
+3. Turn on **Require a second factor**.
+4. Select **Require second factor** to confirm.
+
+Members without a second factor are asked to set one up at their next sign-in. Their open sessions end within a few minutes, and they sign in again.
+
+To turn the requirement off, turn off **Require a second factor**. It takes effect at once, with no confirmation.
+
+## Ask for a code again before sensitive actions
+
+Under **Ask for a code again before**, choose the actions that ask a member for a fresh code, and how long a code counts for each. Each change is saved at once.
+
+| Action | Covers |
+| --- | --- |
+| **Remote access to gateways** | Opening a tunnel to a controller port: programming, terminal and relay. |
+| **Members, roles and invitations** | Changing members and their roles, roles themselves and invitations. |
+| **API keys and service accounts** | Creating, changing, rolling and revoking keys, the key policy and service accounts. Always on while members, remote access or manual actions is selected. |
+| **Sign-in security** | Changing these settings. Always on while any other action is selected. |
+| **Manual actions** | Running, testing, requesting or approving an action by hand. Choose the actions under **Which manual actions ask for a code**. |
+
+For each action, choose how long a code counts: **10 minutes**, **1 hour**, **8 hours** or **Once per sign-in**. A window set outside the app shows as **Custom**, with its length. Until you choose a window, the other actions count a code for 10 minutes and manual actions for 8 hours.
+
+For **Manual actions**, choose one of these:
+
+| Option | Asks before |
+| --- | --- |
+| **Off** | No action run by hand. |
+| **Only actions marked for it** | Actions with **Ask for a second factor when run by hand** turned on. You set it in the action's details on the thing type. Changing it needs update permission on action requests. |
+| **Every action run by hand** | Every action, marked or not. |
+
+Rules, schedules, events and API keys never ask, because no person is there to answer. Saving a job that runs an action that asks does ask, because the job runs it later on your behalf. Resaving a job without changing what it runs or when doesn't ask.
+
+## Check that it worked
+
+- The tab shows **Last changed by** with your name and the date.
+- After you require a second factor, the count of members without one goes down as they set one up.
+- A member who starts a selected action with an older code sees **Confirm it's you**, enters a code or uses a passkey, and comes back to the page. They then repeat the action; it is not repeated for them.
+
+## If it doesn't work
+
+- **The switch doesn't stay on, and the tab says to set up two-step verification first**: your own session has no second factor. Select **Set up two-step verification**, set up an authenticator app or a passkey, sign in again and retry.
+- **A checkbox can't be cleared**: another selected action keeps it on. Clear that action first.
+- **A member sees Still not allowed after confirming**: their second factor was confirmed, but the action was refused again. Ask them to wait a moment and retry once. If it is still refused, check their roles and these settings.
+- **The number of members without a second factor is not available right now**: the directory couldn't count them. The setting still works. Reload the tab later.
+
+## Related
+
+- [Users, groups and roles](./access.mdx) · [Create an API key](./api-key.mdx) · [Action types](../automate/action-types.mdx)
