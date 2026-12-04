@@ -123,7 +123,7 @@ A **Destination** is a saved target with a base URL. The request always goes to 
 | Several targets, with credentials | One **Destination** for each target |
 | A base address with a path that changes per run | A **Destination** with the path in the action |
 
-Using a Destination needs the Destination permission. {/* TODO(product): Where do users create a Destination and attach it to an action in IoT Breeze, and under which label? */}
+Using a Destination needs the Destination permission. Create one under **Automation › Actions › Destinations** with **New destination**, then pick it in the webhook action under **Send to**.
 
 When a run breaks these rules, nothing is sent and the run is logged as **BLOCKED**. See [Log](#log).
 
