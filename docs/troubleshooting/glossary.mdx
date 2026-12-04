@@ -17,6 +17,10 @@ Terms in IoT Breeze and the NimBit platform, A to Z. How they fit together is in
 
 **Auto Schema Evolution.** A thing type setting. A measure that a device sends and the schema does not know is added to the thing type instead of dropped. See [Drafts, publishing and versions](../model/drafts-and-versions.mdx).
 
+## B
+
+**BLOCKED.** The status of an action run that IoT Breeze refused before sending anything, for example a webhook to an origin that is not allowed. IoT Breeze labels it **Refused**; the API calls it `BLOCKED`. A run the target answered with an error is **Failed**. Not released yet. See [Log](../automate/action-types.mdx#log).
+
 ## C
 
 **Canvas.** A drawing, such as a floor plan, with shapes bound to live values. See [How a canvas works](../visualize/canvas/how-canvas-works.mdx).
@@ -30,6 +34,8 @@ Terms in IoT Breeze and the NimBit platform, A to Z. How they fit together is in
 ## D
 
 **Dashboard.** A page of widgets, each answering one question about your things. See [Dashboards, smart dashboards and time](../visualize/dashboards.mdx).
+
+**Destination.** A saved target for webhook actions, with a base URL. Requests always go to that origin and redirects are not followed. Not released yet. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).
 
 **Device key.** The signing key behind a thing's basic and JWT credentials. Rotating it cuts off older credentials. See [Create and rotate device credentials](../connect/credentials.mdx).
 

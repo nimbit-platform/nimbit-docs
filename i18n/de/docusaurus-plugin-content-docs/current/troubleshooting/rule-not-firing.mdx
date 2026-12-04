@@ -6,7 +6,7 @@ type: how-to
 app:
   routes: ["/automation/rule-designer", "/automation/rule-designer/:id", "/monitor/events"]
   primary: ["/monitor/events"]
-translated_from: be26cb0
+translated_from: ba298d1
 ---
 
 Finden Sie heraus, warum eine Regel nicht tut, was Sie erwarten, wenn Daten eintreffen. Wie Regeln, Auslöser und Aktionen zusammenspielen, steht unter [Regeln, Aktionen und Berichte](../automate/rules-actions-reports.mdx).
@@ -70,7 +70,7 @@ Die Regel löst aus, aber nichts erreicht Sie:
 
 - Aktion **Ereignis**: Die Regel hat ein Event erzeugt. Öffnen Sie **Überwachung › Events** und suchen Sie es. Möglicherweise sehen Sie es nicht, wenn die **Gruppen** des Event-Typs keine Ihrer Gruppen enthalten. Prüfen Sie dann den Tab **Aktionen** dieses Event-Typs unter **Alarmierung › Ereignistypen**. Eine dort hinzugefügte Aktion wird mit ausgeschaltetem Schalter **Aktiv** angelegt. Eine ausgeschaltete Aktion läuft nicht.
 - **Benachrichtigung**: **Benutzer und Gruppen** muss Sie oder eine Gruppe enthalten, der Sie angehören.
-- **Webhook**: Ein fehlgeschlagener Aufruf wird als Event aufgezeichnet. Ein `405` bedeutet, dass die **Method** falsch ist, `401` oder `403` die **Autorisierung**, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat. Siehe [Ein anderes System aus einer Regel aufrufen](../automate/webhook-from-rule.mdx).
+- **Webhook**: Ein fehlgeschlagener Aufruf wird als Event aufgezeichnet. Ein `405` bedeutet, dass die **Method** falsch ist, `401` oder `403` die **Autorisierung**, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat. Ein Lauf mit **Abgelehnt** wurde nie gesendet: Sein Host ist für die Aktion nicht erlaubt (noch nicht veröffentlicht). Siehe [Ein anderes System aus einer Regel aufrufen](../automate/webhook-from-rule.mdx).
 - **Benachrichtigungskanal**: Prüfen Sie, ob der Kanal aktiviert ist und seine Filter die Nachricht durchlassen. Siehe [Eine Alarm-E-Mail kommt nie an](./email-not-arriving.mdx).
 
 Ein Event, das eine Episode beendet, etwa ein Thing, das wieder online ist, führt keine Aktionen des Event-Typs aus.

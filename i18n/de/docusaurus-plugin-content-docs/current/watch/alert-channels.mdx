@@ -7,7 +7,7 @@ type: how-to
 app:
   routes: ["/alerting/notification-channels"]
   primary: true
-translated_from: be26cb0
+translated_from: 9ad3330
 ---
 
 import Tabs from "@theme/Tabs";
@@ -68,6 +68,7 @@ Die Zeile des Kanals zeigt sein Routing, zum Beispiel `≥ Warning`. Öffnen Sie
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
 - **Der Test kommt nie an**: Das **Zustellprotokoll** zeigt den Grund. **Ausstehend** heißt, IoT Breeze versucht es noch. Eine Zustellung schlägt nach 5 Versuchen fehl. Möglicherweise ist der Teams-Workflow ausgeschaltet, oder die URL wurde beim Kopieren abgeschnitten.
+- **Das Speichern eines Webhook-Kanals wird abgelehnt**: Die **Webhook-URL** muss mit `https://` beginnen und darf keinen Benutzernamen und kein Passwort enthalten. Noch nicht veröffentlicht: siehe [Als Nächstes](../changelog/unreleased.mdx).
 - **Das Zustellprotokoll zeigt Fehlgeschlagen**: **Fehler** zeigt die Antwort des Empfängers, zum Beispiel `Teams responded 410`. Öffnen Sie **Kanal bearbeiten**, geben Sie die neue URL ein und speichern Sie. Wählen Sie dann bei der Zustellung **Erneut versuchen**.
 - **Manche Events kommen nie an**: Prüfen Sie ihren Schweregrad gegen den **Mindestschweregrad** und ihren Typ gegen die **Ereignistypen**. Events, die einen Zustand beenden, etwa ein Thing, das wieder online ist, werden nicht geroutet. Vorfallsbenachrichtigungen ebenso wenig. Wie Sie einmal pro Vorfall posten, lesen Sie unter [Eine Vorfallsrichtlinie einrichten](./incident-policy.mdx).
 - **Die Zeile zeigt Nur Aktion**: **Automatisches Routing** ist aus. Der Kanal bekommt nur Nachrichten von Aktionen und Automatisierungen, die ihn nennen.

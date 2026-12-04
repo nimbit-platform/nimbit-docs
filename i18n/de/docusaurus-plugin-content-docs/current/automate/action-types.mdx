@@ -5,7 +5,7 @@ description: Jeder Aktionstyp, den Sie einer Regel, einem Event-Typ oder einem T
 type: reference
 app:
   routes: ["/automation/rule-designer/:id", "/alerting/event-types/:id", "/devices/thing-types/:id", "/devices/things/:id"]
-translated_from: be26cb0
+translated_from: ba298d1
 ---
 
 Jeder Ort, der Aktionen ausführt, bietet eine andere Liste. Zuerst kommt die Liste je Ort, dann die Felder jedes Typs.
@@ -78,6 +78,62 @@ Eine HTTP-Anfrage an ein anderes System. Wird in Regeln und bei Event-Typen verw
 
 OAuth2-Berechtigungstypen: **Client-Anmeldeinformationen** (**Client-ID**, **Client-Geheimnis**), **Passwort** (**Benutzername**, **Passwort**), **Aktualisierungs-Token** (**Aktualisierungs-Token**) und **JWT (JSON Web Token)** (**JWT assertion**).
 
+### Wohin ein Webhook senden darf {#where-a-webhook-can-send}
+
+:::note Als Nächstes
+Noch nicht veröffentlicht. Diese Regeln gelten ab dem nächsten Release: siehe [Als Nächstes](../changelog/unreleased.mdx).
+:::
+
+Ein Webhook mit eigener **URL** darf an das Origin senden, das in dieser URL gespeichert ist (Schema, Host und Port), und an die Origins auf seiner Liste **Erlaubte Ziele**, sonst nirgendwohin. Bei leerer Liste ist nur das gespeicherte Origin erlaubt. IoT Breeze prüft das beim Speichern oder Testen der Aktion und bei jedem Lauf noch einmal, bevor etwas gesendet wird.
+
+| In der Aktion | Was IoT Breeze tut |
+| --- | --- |
+| Ein fester Host in der **URL**, mit Platzhaltern nur im Pfad und in der Abfrage | Sendet an dieses Origin. Platzhalter werden URL-kodiert. |
+| Ein Platzhalter im Host oder Port, etwa `https://{{region}}.api.example.com` | Nur erlaubt bei einer Aktion ohne Zugangsdaten, die mindestens ein erlaubtes Ziel auflistet, und nur als einfaches `{{name}}`. Der Lauf wird nur gesendet, wenn das aufgelöste Origin auf der Liste steht. |
+| Ein Platzhalter im Schema oder in den Benutzerinformationen | Wird beim Speichern abgelehnt. |
+| Ein Raw-Platzhalter (`{{{x}}}` oder `{{& x}}`) in der **URL**, ein Abschnitt oder Partial oder ein Set-Delimiter-Tag `{{=…=}}` | Wird beim Speichern abgelehnt. |
+| Ein Platzhalter im Namen eines Headers | Wird beim Speichern abgelehnt. |
+| Die Felder der **Autorisierung** und Header, die Zugangsdaten tragen, etwa `Authorization` oder ein API-Schlüssel-Header | Werden genau so gesendet, wie gespeichert, und nie aus der Payload gefüllt. Ein Platzhalter im Wert eines solchen Headers wird beim Speichern abgelehnt. |
+| Eine Aktion mit Zugangsdaten | Sendet nur an das Origin ihrer **URL**, und der OAuth2-**Token Endpunkt** muss fest sein. Eine Liste erlaubter Ziele wird abgelehnt. |
+| Ein Redirect des Ziels | Ohne Zugangsdaten: wird zum Origin verfolgt, bei dem die Anfrage begann, zum gespeicherten Origin oder zu einem aufgelisteten. Mit Zugangsdaten: nur zum selben Origin. Jeder andere Redirect wird abgelehnt, und dorthin wird nichts gesendet. |
+
+Jedes Textfeld wird für sich ausgefüllt, sodass ein Platzhalterwert nur den Text ändern kann, in dem er steht. Eine Vorlage, die sich nicht auswerten lässt, etwa ein nicht geschlossener Abschnitt, wird abgelehnt: Es wird nichts gesendet, und der Lauf wird nicht wiederholt.
+
+#### Erlaubte Ziele {#allowed-destinations}
+
+Der Abschnitt **Erlaubte Ziele** steht im Aktionseditor unterhalb der **URL**. Das Origin der URL erscheint als gesperrter Chip **aus der URL**. Wählen Sie **Ursprung hinzufügen**, um ein weiteres hinzuzufügen. Jeder Eintrag ist ein Origin ohne Pfad: `https://api.example.com` oder `https://api.example.com:8443`. Zwei Formen werden abgelehnt:
+
+- Ein Wildcard `*.example.com` deckt jede Subdomain in beliebiger Tiefe ab, aber nicht `example.com` selbst. Es ist mit **jede Subdomain von** markiert. Ein Wildcard über ein öffentliches Suffix wie `*.com`, `*.co.uk` oder `*.github.io`, über eine IP-Adresse oder über eine Zone wie `nip.io` wird abgelehnt.
+- Ein Eintrag mit Pfad, Abfrage oder Anmeldedaten. Um einen Pfad einzuschränken, senden Sie über eine Destination.
+
+Unter der Liste zeigt der Editor, wohin die Vorschauwerte senden würden, als **Erlaubt** oder **Würde blockiert**.
+
+Einen Webhook mit eigener URL anzulegen, das Origin seiner URL zu ändern und die Liste zu ändern, braucht jeweils die Berechtigung Destination aktualisieren: siehe [Rollen und Berechtigungen](../administer/roles.mdx). Ohne sie ist der Abschnitt schreibgeschützt und das Origin der URL gesperrt, aber Pfad, Abfrage, Methode, Header und Inhalt lassen sich weiter ändern. Ein **Modellierer** kann einen solchen Webhook deshalb weder anlegen noch umlenken, aber über eine Destination senden.
+
+Ein Webhook-Schritt in einer Regel sendet nur an das Origin seiner URL und hat keine Liste. Um an mehrere Origins zu senden, verwenden Sie eine Webhook-Aktion an einem Event-Typ oder Thing-Typ oder eine Destination.
+
+#### Destinations {#destinations}
+
+Eine **Destination** ist ein gespeichertes Ziel mit einer Basis-URL. Die Anfrage geht immer an dieses Origin, der Pfad darf unterhalb der Basis Platzhalter enthalten, und Redirects werden nicht verfolgt.
+
+| Sie möchten | Verwenden Sie |
+| --- | --- |
+| Eine feste Adresse, mit oder ohne Zugangsdaten | Die **URL** der Aktion |
+| Einen Host, der aus einem Wert stammt, ohne Zugangsdaten | Die **URL** mit **Erlaubten Zielen** |
+| Die Zugangsdaten beim Ziel speichern, nicht bei jeder Aktion | Eine **Destination** |
+| Mehrere Ziele, mit Zugangsdaten | Je Ziel eine **Destination** |
+| Eine Basisadresse mit einem Pfad, der sich je Lauf ändert | Eine **Destination**, mit dem Pfad in der Aktion |
+
+Eine Destination zu verwenden, braucht die Berechtigung Destination. Legen Sie sie unter **Automatisierung › Aktionen › Destinationen** mit **Neue Destination** an und wählen Sie sie dann in der Webhook-Aktion unter **Senden an**.
+
+Wenn ein Lauf diese Regeln verletzt, wird nichts gesendet, und der Lauf wird als **BLOCKED** protokolliert. Siehe [Protokoll](#log).
+
+#### Bestehende Aktionen und selbst gehostete Installationen {#existing-actions}
+
+Wenn OCB nach dem Upgrade startet, gibt es jedem bestehenden Webhook mit eigener URL eine leere Liste. Eine Aktion, deren Host ein Platzhalter ist, erhält keine Liste und wird in der Aktionsliste mit **Ziele prüfen** markiert. Sie wird abgelehnt, bis Sie die Origins hinzufügen, an die sie senden darf, und speichern. Eine Aktion mit Zugangsdaten und Platzhalter im Host lässt sich nicht auflisten: Geben Sie ihrer URL einen festen Host, oder verschieben Sie sie mit **In eine Destination verschieben…** in eine Destination.
+
+Selbst gehostete Installationen: Die Einstellung `WEBHOOK_DESTINATION_ENFORCEMENT` steht standardmäßig auf `enforce`. Setzen Sie sie auf `report` und starten Sie OCB neu, solange Sie prüfen. Dann wird ein Lauf, den die Regeln ablehnen würden, wie bisher gesendet, mit einer Warnung im OCB-Log, und das Speichern einer solchen Aktion gelingt mit `warnings` in der Antwort. Geheimnisse bleiben in beiden Modi geschützt: Zugangsdaten werden nie aus der Payload gefüllt, und eine Aktion mit Zugangsdaten bleibt abgelehnt. `WEBHOOK_ORIGINS_BACKFILL=off` schaltet den Schritt beim Start aus.
+
 ## Ereignis {#event}
 
 Erzeugt ein Event. Nur in Regeln.
@@ -127,6 +183,26 @@ Auf einer Thing-Seite zeigt eine Umschaltaktion **Einschalten** oder **Ausschalt
 | **Geerbt** | Kennzeichnet bei einem Thing eine Aktion, die an seinem Thing-Typ definiert ist. Ändern Sie sie dort. |
 
 Öffnen Sie **Protokoll** im Tab **Aktionen**, um jeden Lauf zu sehen, mit **Wann**, Status und Herkunft.
+
+### Protokoll {#log}
+
+| Status | Bedeutung |
+| --- | --- |
+| **Gesendet**, **Zugestellt** | Die Aktion lief. |
+| **Fehlgeschlagen** | Die Anfrage wurde gestellt, und das Ziel antwortete mit einem Fehler. Ein abgelehnter Redirect ist ebenfalls **Fehlgeschlagen**, weil die erste Anfrage schon gesendet war. |
+| **Abgelehnt** | IoT Breeze hat die Anfrage abgelehnt, bevor etwas gesendet wurde. Die API nennt es `BLOCKED`. Es hat eine eigene Farbe und einen eigenen Filter-Chip. |
+
+Öffnen Sie einen abgelehnten Lauf, um den abgelehnten Host und den Grund zu sehen. Ein abgelehnter Lauf hat einen Grundcode:
+
+| Code | Warum nichts gesendet wurde |
+| --- | --- |
+| `ORIGIN_NOT_ALLOWED` | Die URL wurde zu einem Origin aufgelöst, das weder das gespeicherte noch eines der erlaubten Ziele ist. |
+| `TEMPLATED_CREDENTIAL_HOST` | Der Host ist ein Platzhalter und kein erlaubtes Ziel deckt ihn ab, oder die Aktion hat Zugangsdaten, oder die Konfiguration enthält einen Raw-Platzhalter, ein Set-Delimiter-Tag oder einen Platzhalter in einem Header-Namen. |
+| `TARGET_BLOCKED` | Die Adresse ist nicht erlaubt, zum Beispiel `localhost` oder eine private IP-Adresse. |
+| `INVALID_URL` | Die URL ist keine gültige URL, oder einer OAuth2-Aktion fehlt der **Token Endpunkt**. |
+| `REDIRECT_BLOCKED` | Das Ziel hat zu einem nicht erlaubten Origin weitergeleitet. Wird als **Fehlgeschlagen** protokolliert. |
+
+Ein abgelehnter Lauf wird im Canvas nicht zum erneuten Versuch angeboten, weil dieselbe Konfiguration wieder abgelehnt würde.
 
 ## Verwandte Seiten {#related}
 

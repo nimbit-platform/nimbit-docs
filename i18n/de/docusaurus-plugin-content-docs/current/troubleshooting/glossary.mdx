@@ -3,7 +3,7 @@ title: Glossar
 description: Die Begriffe in IoT Breeze und der NimBit-Plattform in alphabetischer Reihenfolge, jeweils mit Link auf die Seite, die sie erklärt.
 sidebar_position: 6
 type: reference
-translated_from: be26cb0
+translated_from: ba298d1
 ---
 
 Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenhängen, steht unter [Grundbegriffe](../get-started/key-concepts.mdx).
@@ -25,6 +25,8 @@ Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenh�
 
 ## B {#b}
 
+**BLOCKED.** Der Status eines Aktionslaufs, den IoT Breeze ablehnte, bevor etwas gesendet wurde, zum Beispiel ein Webhook an ein nicht erlaubtes Origin. IoT Breeze beschriftet ihn mit **Abgelehnt**; die API nennt ihn `BLOCKED`. Ein Lauf, auf den das Ziel mit einem Fehler antwortete, ist **Fehlgeschlagen**. Noch nicht veröffentlicht. Siehe [Protokoll](../automate/action-types.mdx#log).
+
 **Benachrichtigungskanal.** Ein Ziel für Alarmnachrichten: Slack, Microsoft Teams, ein Webhook oder ntfy. Siehe [Kanaltypen](../watch/channel-types.mdx).
 
 **Bericht.** Ein Dokument aus Widgets, das IoT Breeze nach Zeitplan als PDF rendert und an Abonnenten sendet. Siehe [Einen wöchentlichen PDF-Bericht per E-Mail senden](../automate/weekly-report.mdx).
@@ -40,6 +42,8 @@ Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenh�
 ## D {#d}
 
 **Dashboard.** Eine Seite mit Widgets, die jeweils eine Frage zu Ihren Things beantworten. Siehe [Dashboards, Smart Dashboards und Zeit](../visualize/dashboards.mdx).
+
+**Destination.** Ein gespeichertes Ziel für Webhook-Aktionen, mit einer Basis-URL. Anfragen gehen immer an dieses Origin, und Redirects werden nicht verfolgt. Noch nicht veröffentlicht. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
 
 ## E {#e}
 
