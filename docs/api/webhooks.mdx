@@ -95,9 +95,9 @@ Called when a rule, an incident automation or a user fires the action. See [Call
 | Part | Value |
 | --- | --- |
 | Method | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`, as configured |
-| URL, headers, body | Your configuration, with `{{placeholder}}` values filled from the payload. The URL has a fixed scheme, host and port: placeholders fill the path and query only. The `Authorization` fields and credential headers are sent exactly as saved. |
-| Destination | Only the origin saved in the URL, or the base URL of the **Destination** the action uses. A run that would go elsewhere is not sent and is logged as `BLOCKED`. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send). |
-| Redirects | Followed only to the same origin as the URL. A redirect to another origin is refused, and no body is sent there. |
+| URL, headers, body | Your configuration, with `{{placeholder}}` values filled from the payload. Each string is filled in on its own. Placeholders fill the path and query, and the host only on an action without credentials that lists allowed origins. The `Authorization` fields and credential headers are sent exactly as saved. |
+| Target | The origin saved in the URL and the origins in the action's `allowedOrigins`, or the base URL of the **Destination** the action uses. A run that would go elsewhere is not sent and is logged as `BLOCKED`, with the code `ORIGIN_NOT_ALLOWED` for an origin that is not allowed. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send). |
+| Redirects | Without credentials, followed to the origin the request started at, the saved origin or a listed one. With credentials, the same origin only. Any other redirect is refused, and no body is sent there. |
 | Body | If you set **Body**, it is sent as written, as text, with no `Content-Type` unless you add one under **Headers**. Without it, the payload is sent as JSON with `Content-Type: application/json`. No body for `GET`. |
 | Signature | None. Use an authorization method instead. |
 | Timeout | 30 seconds |
@@ -110,6 +110,14 @@ Called when a rule, an incident automation or a user fires the action. See [Call
 | Bearer | `Authorization: Bearer <token>` |
 | Query | `<name>=<value>` appended to the URL, URL-encoded |
 | OAuth 2.0 | `Authorization: Bearer <access token>`, or your token template. Grants: `client_credentials`, `password`, `refresh_token`, JWT bearer. The token is reused until 5 seconds before it expires. |
+
+### Allowed origins
+
+A webhook action with its own URL carries `allowedOrigins`, a list of entries `{ "origin": "https://api.example.com", "wildcard": true }`. `wildcard` is set only for an entry whose host is `*.example.com`. OCB sets `addedBy` and `addedAt` and ignores any you send. An empty list means the origin saved in the URL only.
+
+- A list on an action with credentials is refused with `400`.
+- Creating the action, changing the origin of its URL and changing the list need the **Destination** update permission as well as **Action** update.
+- When a self-hosted OCB runs with `WEBHOOK_DESTINATION_ENFORCEMENT=report`, the response of a create or update can carry `warnings` for a rule the action breaks.
 
 ### Payload by source
 

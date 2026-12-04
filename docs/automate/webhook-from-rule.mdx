@@ -11,8 +11,8 @@ import Screenshot from "@site/src/components/Screenshot";
 
 Add a **Webhook** action to a rule so IoT Breeze sends an HTTP request that you define whenever the rule fires. To post IoT Breeze's own alert message to Teams, Slack or a webhook receiver instead, use a [notification channel](../watch/alert-channels.mdx).
 
-:::warning Coming next: webhooks with a placeholder in the host stop sending
-Not released yet. From the next release, a webhook with its own **URL** sends only to the host fixed in that URL. An existing action whose host is a placeholder, such as `https://{{host}}/alert`, stops sending and its runs show as **BLOCKED**. Fix the host in the **URL**, or send through a **Destination**. Details: [Where a webhook can send](./action-types.mdx#where-a-webhook-can-send).
+:::warning Coming next: a webhook step sends only to the host in its URL
+Not released yet. From the next release, a webhook step in a rule sends only to the origin fixed in its **URL**. An existing step whose host is a placeholder, such as `https://{{host}}/alert`, stops sending, and its runs show as **Refused**. Give the **URL** a fixed host. To send to several origins, use a webhook action on an event type or thing type with **Allowed destinations**, or a **Destination**. Details: [Where a webhook can send](./action-types.mdx#where-a-webhook-can-send).
 :::
 
 ## Before you start
@@ -53,8 +53,8 @@ Make the rule fire, for example with **Simulate device…** on a thing in scope.
 
 - **The receiver never gets a request**: the rule is not **Active**, or its trigger did not fire. See [A rule doesn't fire](../troubleshooting/rule-not-firing.mdx).
 - **The receiver answers 401 or 403**: the **Authorization** settings do not match what it expects. Use **Overview** to test again after you correct them.
-- **Saving or testing is refused with "the host must be fixed"**: a placeholder sits in the scheme, user info, host or port of the **URL**, or the **URL** holds a raw `{{{x}}}` or `{{& x}}`. Move the placeholder into the path or query and use `{{x}}`.
-- **A run shows BLOCKED**: nothing was sent. The **Log** on the thing type's **Actions** tab shows the refused host and a reason code. See [Log](./action-types.mdx#log). For an existing action, fix the host in the **URL** and save, or move the action to a **Destination**.
+- **Saving or testing is refused because the host must be fixed**: a placeholder sits in the scheme, user info, host or port of the **URL**, or the **URL** holds a raw `{{{x}}}` or `{{& x}}`. Move the placeholder into the path or query and use `{{x}}`.
+- **A run shows Refused**: nothing was sent. The **Log** on the thing type's **Actions** tab shows the refused host and a reason code. See [Log](./action-types.mdx#log). Fix the host in the **URL** and save.
 - **The call fails with a gateway error**: IoT Breeze records each failed action run as an event. Open **Monitoring › Events** to see it. A `405` means the **Method** is wrong, and a timeout means the receiver did not answer in time.
 - **You see a request for every reading**: the trigger is **Default**. Use **Toggle** with **In**, or **Sleep**.
 

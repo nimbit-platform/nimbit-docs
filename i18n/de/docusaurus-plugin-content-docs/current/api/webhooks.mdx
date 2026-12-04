@@ -96,9 +96,9 @@ Wird aufgerufen, wenn eine Regel, eine Vorfalls-Automatisierung oder ein Benutze
 | Teil | Wert |
 | --- | --- |
 | Methode | `GET`, `POST`, `PUT`, `PATCH` oder `DELETE`, wie konfiguriert |
-| URL, Header, Body | Ihre Konfiguration, mit `{{placeholder}}`-Werten, die aus der Payload gefüllt werden. Die URL hat festes Schema, festen Host und festen Port: Platzhalter füllen nur Pfad und Abfrage. Die Felder der `Authorization` und Header mit Zugangsdaten werden genau so gesendet, wie gespeichert. |
-| Ziel | Nur das in der URL gespeicherte Origin oder die Basis-URL der **Destination**, die die Aktion verwendet. Ein Lauf, der woandershin ginge, wird nicht gesendet und als `BLOCKED` protokolliert. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send). |
-| Redirects | Werden nur zum selben Origin wie die URL verfolgt. Ein Redirect zu einem anderen Origin wird abgelehnt, und dorthin wird kein Body gesendet. |
+| URL, Header, Body | Ihre Konfiguration, mit `{{placeholder}}`-Werten, die aus der Payload gefüllt werden. Jeder String wird für sich ausgefüllt. Platzhalter füllen Pfad und Abfrage, und den Host nur bei einer Aktion ohne Zugangsdaten, die erlaubte Origins auflistet. Die Felder der `Authorization` und Header mit Zugangsdaten werden genau so gesendet, wie gespeichert. |
+| Ziel | Das in der URL gespeicherte Origin und die Origins in `allowedOrigins` der Aktion, oder die Basis-URL der **Destination**, die die Aktion verwendet. Ein Lauf, der woandershin ginge, wird nicht gesendet und als `BLOCKED` protokolliert, bei einem nicht erlaubten Origin mit dem Code `ORIGIN_NOT_ALLOWED`. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send). |
+| Redirects | Ohne Zugangsdaten werden sie zum Origin verfolgt, bei dem die Anfrage begann, zum gespeicherten Origin oder zu einem aufgelisteten. Mit Zugangsdaten nur zum selben Origin. Jeder andere Redirect wird abgelehnt, und dorthin wird kein Body gesendet. |
 | Body | Wenn Sie **Inhalt** setzen, wird er wie geschrieben als Text gesendet, ohne `Content-Type`, außer Sie fügen einen unter **Headers** hinzu. Ohne ihn wird die Payload als JSON mit `Content-Type: application/json` gesendet. Kein Body bei `GET`. |
 | Signatur | Keine. Verwenden Sie stattdessen eine Autorisierungsmethode. |
 | Timeout | 30 Sekunden |
@@ -111,6 +111,14 @@ Wird aufgerufen, wenn eine Regel, eine Vorfalls-Automatisierung oder ein Benutze
 | Bearer | `Authorization: Bearer <token>` |
 | Query | `<name>=<value>`, URL-kodiert an die URL angehängt |
 | OAuth 2.0 | `Authorization: Bearer <access token>` oder Ihre Token-Vorlage. Grants: `client_credentials`, `password`, `refresh_token`, JWT Bearer. Das Token wird wiederverwendet, bis 5 Sekunden vor seinem Ablauf. |
+
+### Erlaubte Origins {#allowed-origins}
+
+Eine Webhook-Aktion mit eigener URL trägt `allowedOrigins`, eine Liste von Einträgen `{ "origin": "https://api.example.com", "wildcard": true }`. `wildcard` ist nur bei einem Eintrag gesetzt, dessen Host `*.example.com` ist. OCB setzt `addedBy` und `addedAt` und ignoriert Werte, die Sie senden. Eine leere Liste bedeutet nur das in der URL gespeicherte Origin.
+
+- Eine Liste bei einer Aktion mit Zugangsdaten wird mit `400` abgelehnt.
+- Die Aktion anzulegen, das Origin ihrer URL zu ändern und die Liste zu ändern, braucht neben **Aktion** aktualisieren auch die Berechtigung **Destination** aktualisieren.
+- Läuft ein selbst gehostetes OCB mit `WEBHOOK_DESTINATION_ENFORCEMENT=report`, kann die Antwort eines Anlegens oder Aktualisierens `warnings` zu einer Regel enthalten, die die Aktion verletzt.
 
 ### Payload nach Quelle {#payload-by-source}
 

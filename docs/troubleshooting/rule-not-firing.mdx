@@ -69,7 +69,7 @@ The rule fires, but nothing reaches you:
 
 - **Event** action: the rule created an event. Open **Monitoring › Events** and look for it. You may not see it if the event type's **Groups** do not include a group of yours. Then check the **Actions** tab of that event type under **Alerting › Event types**. An action added there is created with its **Active** switch off. An action that is off does not run.
 - **Notification**: **Users and groups** must contain you or a group you belong to.
-- **Webhook**: a failed call is recorded as an event. A `405` means the **Method** is wrong, `401` or `403` the **Authorization**, and a timeout that the receiver did not answer in time. A run marked **BLOCKED** was never sent: the host is not the fixed host saved in the **URL** (not released yet). See [Call another system from a rule](../automate/webhook-from-rule.mdx).
+- **Webhook**: a failed call is recorded as an event. A `405` means the **Method** is wrong, `401` or `403` the **Authorization**, and a timeout that the receiver did not answer in time. A run marked **Refused** was never sent: its host is not allowed for the action (not released yet). See [Call another system from a rule](../automate/webhook-from-rule.mdx).
 - **Notification channel**: check the channel is enabled and its filters let the message through. See [An alert email never arrives](./email-not-arriving.mdx).
 
 An event that closes an episode, such as a thing coming back online, runs no event type actions.

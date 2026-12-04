@@ -12,8 +12,8 @@ import Screenshot from "@site/src/components/Screenshot";
 
 Fügen Sie einer Regel eine Aktion **Webhook** hinzu, damit IoT Breeze jedes Mal, wenn die Regel feuert, eine von Ihnen definierte HTTP-Anfrage sendet. Um stattdessen die eigene Alarmnachricht von IoT Breeze an Teams, Slack oder einen Webhook-Empfänger zu senden, nutzen Sie einen [Benachrichtigungskanal](../watch/alert-channels.mdx).
 
-:::warning Als Nächstes: Webhooks mit einem Platzhalter im Host senden nicht mehr
-Noch nicht veröffentlicht. Ab dem nächsten Release sendet ein Webhook mit eigener **URL** nur an den Host, der in dieser URL festgelegt ist. Eine bestehende Aktion, deren Host ein Platzhalter ist, zum Beispiel `https://{{host}}/alert`, sendet nicht mehr, und ihre Läufe erscheinen als **BLOCKED**. Korrigieren Sie den Host in der **URL**, oder senden Sie über eine **Destination**. Einzelheiten: [Wohin ein Webhook senden darf](./action-types.mdx#where-a-webhook-can-send).
+:::warning Als Nächstes: Ein Webhook-Schritt sendet nur an den Host seiner URL
+Noch nicht veröffentlicht. Ab dem nächsten Release sendet ein Webhook-Schritt in einer Regel nur an das Origin, das in seiner **URL** festgelegt ist. Ein bestehender Schritt, dessen Host ein Platzhalter ist, zum Beispiel `https://{{host}}/alert`, sendet nicht mehr, und seine Läufe erscheinen als **Abgelehnt**. Geben Sie der **URL** einen festen Host. Um an mehrere Origins zu senden, verwenden Sie eine Webhook-Aktion an einem Event-Typ oder Thing-Typ mit **Erlaubten Zielen** oder eine **Destination**. Einzelheiten: [Wohin ein Webhook senden darf](./action-types.mdx#where-a-webhook-can-send).
 :::
 
 ## Bevor Sie beginnen {#before-you-start}
@@ -54,8 +54,8 @@ Lassen Sie die Regel feuern, zum Beispiel mit **Gerät simulieren…** an einem 
 
 - **Der Empfänger erhält nie eine Anfrage**: Die Regel ist nicht **Aktiv**, oder ihr Auslöser hat nicht gefeuert. Siehe [Eine Regel feuert nicht](../troubleshooting/rule-not-firing.mdx).
 - **Der Empfänger antwortet mit 401 oder 403**: Die Einstellungen unter **Autorisierung** passen nicht zu dem, was er erwartet. Testen Sie unter **Überblick** erneut, nachdem Sie sie korrigiert haben.
-- **Speichern oder Testen wird mit „the host must be fixed“ abgelehnt**: Ein Platzhalter steht im Schema, in den Benutzerinformationen, im Host oder im Port der **URL**, oder die **URL** enthält ein rohes `{{{x}}}` oder `{{& x}}`. Verschieben Sie den Platzhalter in den Pfad oder die Abfrage und verwenden Sie `{{x}}`. Die Meldung zeigt IoT Breeze auf Englisch.
-- **Ein Lauf zeigt BLOCKED**: Es wurde nichts gesendet. Das **Protokoll** im Tab **Aktionen** des Thing-Typs zeigt den abgelehnten Host und einen Grundcode. Siehe [Protokoll](./action-types.mdx#log). Korrigieren Sie bei einer bestehenden Aktion den Host in der **URL** und speichern Sie, oder verschieben Sie die Aktion zu einer **Destination**.
+- **Speichern oder Testen wird abgelehnt, weil der Host fest sein muss**: Ein Platzhalter steht im Schema, in den Benutzerinformationen, im Host oder im Port der **URL**, oder die **URL** enthält ein rohes `{{{x}}}` oder `{{& x}}`. Verschieben Sie den Platzhalter in den Pfad oder die Abfrage und verwenden Sie `{{x}}`.
+- **Ein Lauf zeigt Abgelehnt**: Es wurde nichts gesendet. Das **Protokoll** im Tab **Aktionen** des Thing-Typs zeigt den abgelehnten Host und einen Grundcode. Siehe [Protokoll](./action-types.mdx#log). Korrigieren Sie den Host in der **URL** und speichern Sie.
 - **Der Aufruf scheitert mit einem Gateway-Fehler**: IoT Breeze zeichnet jeden fehlgeschlagenen Aktionslauf als Event auf. Öffnen Sie **Überwachung › Events**, um es zu sehen. Ein `405` bedeutet, dass die **Method** falsch ist, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat.
 - **Sie sehen bei jedem Messwert eine Anfrage**: Der Auslöser steht auf **Standard**. Verwenden Sie **Umschalten** mit **In**, oder **Schlafen**.
 
