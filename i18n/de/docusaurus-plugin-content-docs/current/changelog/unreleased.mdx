@@ -3,7 +3,7 @@ title: "Als Nächstes"
 description: Änderungen, die nach 0.12.5 zusammengeführt wurden und noch nicht veröffentlicht sind. Inhalt und Version können sich ändern.
 type: reference
 sidebar_position: 1
-translated_from: ea8697a3
+translated_from: 48813ff
 ---
 
 {/* TODO(product): confirm what ships in the next release and its version */}
@@ -61,6 +61,10 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 - Regeln: die Aktion **Arbeit planen** und der Stand des Wartungsplans eines Things in Bedingungen.
 - Dashboards: das Widget **Checkliste**.
 
+**Automatisierung**
+- Webhook-Aktionen: Ein Webhook mit eigener URL sendet nur an das in seiner URL gespeicherte Origin und an die Origins seiner neuen Liste **Erlaubte Ziele**, die Sie unterhalb der URL bearbeiten. Wildcards wie `*.example.com` sind bei Aktionen ohne Zugangsdaten erlaubt. Ein Host aus einem Platzhalter braucht mindestens ein erlaubtes Ziel. Die Aktionsliste zeigt **Ziele prüfen** bei einer Aktion, die noch eines braucht.
+- Webhook-Aktionen: Ein Lauf, den IoT Breeze ablehnt, bevor etwas gesendet wird, wird als **Abgelehnt** protokolliert (`BLOCKED` in der API), mit dem abgelehnten Host und einem Grundcode, eigener Farbe und eigenem Filter-Chip. **Fehlgeschlagen** bleibt für ein Ziel, das mit einem Fehler antwortete. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
+
 **Hilfe**
 - Der Hilfebereich zeigt die Seite der neuen Dokumentation, die den Bildschirm behandelt, auf dem Sie sind, mit verwandten Seiten, und lässt sich in einem eigenen Fenster öffnen.
 
@@ -74,12 +78,15 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 
 ## Verbessert {#improved}
 
+- Der Assistent heißt jetzt **NimBit AI**: im Menü, im Funktionsschalter **NimBit AI und Knowledge** und in seinen Antworten.
 - Jede Listenseite verwendet jetzt dasselbe Listenraster.
 - Die App-Oberfläche ist neu gestaltet: Die Seitenleiste sitzt auf einem Rahmen, und Inhalte erscheinen als Karten.
 - Thing-Typen: Das Filtern nach Interface ist von Tabs in einen durchsuchbaren Filter in der Werkzeugleiste gewandert.
 - Smartphones: Der Kopfbereich des Thing-Typs ist aufgeräumter, und **Veröffentlichen** wandert ins Menü.
 - Konnektivitäts-Events sind jetzt standardmäßig eingeschaltet.
 - Änderungen an Passkeys erfordern eine frische Anmeldung.
+- Benachrichtigungskanäle: Eine neue oder geänderte **Webhook-URL** muss `https` sein und darf keinen Benutzernamen und kein Passwort enthalten. Früher gespeicherte Kanäle funktionieren weiter. Wenn IoT Breeze sich weigert, an eine Adresse zu senden, beginnt der **Fehler** der Zustellung mit einem Code wie `TARGET_BLOCKED:`.
+- Checklisten-Webhooks: Eine Adresse, die offensichtlich intern ist, etwa `localhost` oder eine private IP-Adresse, wird beim Speichern abgelehnt. Eine unveränderte URL wird nicht erneut geprüft.
 
 ## Behoben {#fixed}
 
@@ -89,7 +96,9 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 
 ## Inkompatible Änderungen {#breaking-changes}
 
+- Eine Webhook-Aktion mit eigener URL sendet nur an das in ihrer URL gespeicherte Origin und an die Origins ihrer **Erlaubten Ziele**. Das gilt von Anfang an. Eine bestehende Aktion, deren Host ein Platzhalter ist, zum Beispiel `https://{{host}}/alert` oder `{{site}}.example.com`, sendet nicht mehr, und ihre Läufe erscheinen als **Abgelehnt**, bis Sie sie öffnen, die Origins hinzufügen, an die sie senden darf, und speichern. Die Liste zu ändern braucht die Berechtigung Destination aktualisieren. Eine Aktion mit Zugangsdaten kann keine Liste haben: Geben Sie ihrer URL einen festen Host, oder verschieben Sie sie in eine **Destination**. Ein Webhook-Schritt in einer Regel hat keine Liste: Geben Sie seiner URL einen festen Host. Raw-Platzhalter (`{{{x}}}`, `{{& x}}`) in der URL, Set-Delimiter-Tags (`{{=…=}}`) und Platzhalter in Header-Namen werden abgelehnt. Die Felder der **Autorisierung** und Header mit Zugangsdaten werden genau so gesendet, wie gespeichert. Einen Webhook mit eigener URL anzulegen, braucht jetzt die Berechtigung Destination aktualisieren, ein **Modellierer** kann also keinen mehr anlegen. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
+- Selbst gehostete Installationen: Mit `WEBHOOK_DESTINATION_ENFORCEMENT=report` und einem Neustart von OCB werden die Läufe gesendet, die die Regeln ablehnen würden, mit einer Warnung im Log, solange Sie prüfen. `enforce` ist der Standard.
 - Die Query-API (NBQ) lehnt jetzt eine Aggregation ab, die nicht zum Datentyp des Messwerts passt, und liefert Status 400. Wenn sich ein Client auf einen solchen Request verlassen hat, ändern Sie die Aggregation oder den Messwert.
 - Hosts für Remote-VNC-Server müssen private Adressen sein. Prüfen Sie Ihre VNC-Verbindungen.
 - Selbst gehostete Installationen: Das Präfix `DIP_` der Umgebungsvariablen des Telemetrie-Ingest-Dienstes ist jetzt `TSFLUX_`. Benennen Sie Ihre Einstellungen vor dem Upgrade um.
-- Das Menü ist neu gegliedert. **Home**, **Dashboards**, **Karte**, **Vorfälle** und **Nimble fragen** stehen für sich; **Überwachung** und **Knowledge** stehen unter **Betrieb**; **Geräte**, **Automatisierung** und **Alarmierung** stehen unter **Einrichtung**; **Personen & Zugriff** und **Arbeitsbereich** folgen unter einer Trennlinie. Die Seiten haben URLs, die ihren Bereich nennen, zum Beispiel `/devices/things` und `/automation/schedules`. Alte Links und Lesezeichen liefern 404: Passen Sie sie an.
+- Das Menü ist neu gegliedert. **Home**, **Dashboards**, **Karte**, **Vorfälle** und **NimBit AI** stehen für sich; **Überwachung** und **Knowledge** stehen unter **Betrieb**; **Geräte**, **Automatisierung** und **Alarmierung** stehen unter **Einrichtung**; **Personen & Zugriff** und **Arbeitsbereich** folgen unter einer Trennlinie. Die Seiten haben URLs, die ihren Bereich nennen, zum Beispiel `/devices/things` und `/automation/schedules`. Alte Links und Lesezeichen liefern 404: Passen Sie sie an.

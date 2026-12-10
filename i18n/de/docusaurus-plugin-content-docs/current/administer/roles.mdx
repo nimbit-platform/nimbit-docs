@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 9
 app:
   routes: ["/access/roles"]
-translated_from: be26cb0
+translated_from: 0200b9f
 ---
 
 Die Berechtigungen der vier Systemrollen in jedem Tenant, je Ressourcentyp. Rollen legen fest, welche Art von Aktion erlaubt ist. [Gruppen](./access.mdx) legen fest, auf welchen Things.
@@ -96,7 +96,7 @@ Die Berechtigungsliste enthält außerdem Property Set, Zeitfolgen, Widget, Kont
 | --- | --- |
 | Aktion | `x` führt eine Aktion aus, etwa einen Befehl an ein Thing. |
 | VNC-Server | `x` öffnet eine VNC-Verbindung. |
-| Knowledge | `r` liest den Knowledge-Graphen und seine Dokumente. `c`, `u` und `d` erstellen, ändern und löschen Datensätze und die Knowledge-Einrichtung. `x` fragt Nimble und nutzt die MCP-Tools. |
+| Knowledge | `r` liest den Knowledge-Graphen und seine Dokumente. `c`, `u` und `d` erstellen, ändern und löschen Datensätze und die Knowledge-Einrichtung. `x` fragt NimBit AI und nutzt die MCP-Tools. |
 | Vorfall | `c` erstellt einen Vorfall von Hand. `x` löst Vorfälle auf und führt sie zusammen. Nur Administrator darf löschen. |
 | Vorfallsrichtlinie | Dieselben Buchstaben, für die Richtlinien und Automatisierungen, die Vorfälle eröffnen, und für Vorfallsstatus, Lösungsgründe und eigene Felder. |
 | ApiKey | `c` erstellt einen Schlüssel, `r` listet die Schlüssel des Tenants, `u` ändert einen Schlüssel oder die Schlüsselrichtlinie, `d` widerruft einen Schlüssel. Das `c` des Modellierers gilt für persönliche Schlüssel. |
@@ -109,7 +109,7 @@ Die Berechtigungsliste enthält außerdem Property Set, Zeitfolgen, Widget, Kont
 | **Administrator** | Einzige Rolle mit Einladung, Theme, ApiKey, ServiceAccount, Gateway, Datenlöschung und Prüfprotokoll. Hat keine Erstellen-Berechtigung für Benutzer und Tenant; Personen kommen über Einladungen dazu. |
 | **Manager** | Liest Berichte, kann sie aber nicht erstellen oder ändern. Bearbeitet Vorfälle und liest Vorfallsrichtlinien. |
 | **Modellierer** | Hat keine Berechtigung für Regel, Ziel, Arbeit, Vorfall, Aas oder Passport. Aas oder Passport vergeben Sie ausdrücklich über eine benutzerdefinierte Rolle. |
-| **Viewer** | Dashboards sind schreibgeschützt: Ein Viewer kann sie nicht erstellen oder ändern. Darf Vorfälle erstellen, Aktionen ausführen, VNC-Verbindungen öffnen und Nimble fragen. Behält `crud` auf Abfrage. |
+| **Viewer** | Dashboards sind schreibgeschützt: Ein Viewer kann sie nicht erstellen oder ändern. Darf Vorfälle erstellen, Aktionen ausführen, VNC-Verbindungen öffnen und NimBit AI fragen. Behält `crud` auf Abfrage. |
 
 Ältere Installationen zeigen möglicherweise auch Rollen aus einer früheren Benutzerverwaltung, etwa **System Admin**, **Invitation** oder **Theme Designer**. Sie erscheinen als benutzerdefinierte Rollen. **System Admin** hat wie **Administrator** `ru` auf Aas und Passport.
 

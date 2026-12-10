@@ -3,7 +3,7 @@ title: Glossar
 description: Die Begriffe in IoT Breeze und der NimBit-Plattform in alphabetischer Reihenfolge, jeweils mit Link auf die Seite, die sie erklärt.
 sidebar_position: 6
 type: reference
-translated_from: be26cb0
+translated_from: 0200b9f
 ---
 
 Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenhängen, steht unter [Grundbegriffe](../get-started/key-concepts.mdx).
@@ -17,13 +17,13 @@ Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenh�
 
 **API-Schlüssel.** Ein Geheimnis, mit dem ein Skript oder eine Integration die Plattform aufrufen kann, ohne dass sich eine Person anmeldet. Er handelt als ein Mitglied oder Service-Account und hat Scopes und ein Ablaufdatum. Siehe [API-Schlüssel](../api/api-keys.mdx).
 
-**Ask Nimble.** Der Assistent, der Fragen in einfachen Worten aus Knowledge Graph, Live-Messwerten und Dokumenten beantwortet und seine Quellen zeigt. Siehe [Wie Ask Nimble antwortet](../knowledge/ask-nimble-answers.mdx).
-
 **Auslöser.** Der Knoten einer Regel, der entscheidet, wie aus einer erfüllten Bedingung ein Auslösen wird: bei jedem Treffer, einmal pro Wechsel oder einmal pro Zeitraum. Siehe [Regeln, Aktionen und Berichte](../automate/rules-actions-reports.mdx).
 
 **Auto-Schemas Entwicklung.** Eine Einstellung des Thing-Typs. Ein Messwert, den ein Gerät sendet und das Schema nicht kennt, wird dem Thing-Typ hinzugefügt, statt verworfen zu werden. Siehe [Entwürfe, Veröffentlichen und Versionen](../model/drafts-and-versions.mdx).
 
 ## B {#b}
+
+**BLOCKED.** Der Status eines Aktionslaufs, den IoT Breeze ablehnte, bevor etwas gesendet wurde, zum Beispiel ein Webhook an ein nicht erlaubtes Origin. IoT Breeze beschriftet ihn mit **Abgelehnt**; die API nennt ihn `BLOCKED`. Ein Lauf, auf den das Ziel mit einem Fehler antwortete, ist **Fehlgeschlagen**. Noch nicht veröffentlicht. Siehe [Protokoll](../automate/action-types.mdx#log).
 
 **Benachrichtigungskanal.** Ein Ziel für Alarmnachrichten: Slack, Microsoft Teams, ein Webhook oder ntfy. Siehe [Kanaltypen](../watch/channel-types.mdx).
 
@@ -40,6 +40,8 @@ Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenh�
 ## D {#d}
 
 **Dashboard.** Eine Seite mit Widgets, die jeweils eine Frage zu Ihren Things beantworten. Siehe [Dashboards, Smart Dashboards und Zeit](../visualize/dashboards.mdx).
+
+**Destination.** Ein gespeichertes Ziel für Webhook-Aktionen, mit einer Basis-URL. Anfragen gehen immer an dieses Origin, und Redirects werden nicht verfolgt. Noch nicht veröffentlicht. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
 
 ## E {#e}
 
@@ -80,6 +82,8 @@ Begriffe in IoT Breeze und der NimBit-Plattform, von A bis Z. Wie sie zusammenh�
 ## N {#n}
 
 **nbq.** Die Query-Engine. Sie liest gespeicherte Daten für Diagramme, Dashboards und die Query-API zurück. Siehe [API-Überblick](../api/index.mdx).
+
+**NimBit AI.** Der Assistent, der Fragen in einfachen Worten aus Knowledge Graph, Live-Messwerten und Dokumenten beantwortet und seine Quellen zeigt. Siehe [Wie NimBit AI antwortet](../knowledge/nimbit-ai-answers.mdx).
 
 ## O {#o}
 

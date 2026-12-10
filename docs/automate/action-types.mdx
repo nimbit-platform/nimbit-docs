@@ -77,6 +77,62 @@ An HTTP request to another system. Used in rules and on event types, and as a th
 
 OAuth2 grant types: **Client credentials** (**Client id**, **Client Secret**), **Password** (**Username**, **Password**), **Refresh token** (**Refresh token**) and **JWT (JSON Web Token)** (**JWT assertion**).
 
+### Where a webhook can send {#where-a-webhook-can-send}
+
+:::note Coming next
+Not released yet. These rules apply from the next release: see [Coming next](../changelog/unreleased.mdx).
+:::
+
+A webhook with its own **URL** may send to the origin saved in that URL (scheme, host and port) and to the origins on its **Allowed destinations** list, and nowhere else. With an empty list, only the saved origin is allowed. IoT Breeze checks this when you save or test the action and again on every run, before anything is sent.
+
+| In the action | What IoT Breeze does |
+| --- | --- |
+| A fixed host in the **URL**, with placeholders only in the path and query | Sends to that origin. Placeholders are URL-encoded. |
+| A placeholder in the host or port, such as `https://{{region}}.api.example.com` | Allowed only on an action without credentials that lists at least one allowed destination, and only as a plain `{{name}}`. The run is sent only if the rendered origin is on the list. |
+| A placeholder in the scheme or user info | Refused when you save. |
+| A raw placeholder (`{{{x}}}` or `{{& x}}`) in the **URL**, a section or partial, or a set-delimiter tag `{{=…=}}` | Refused when you save. |
+| A placeholder in the name of a header | Refused when you save. |
+| The **Authorization** fields and headers that carry credentials, such as `Authorization` or an API key header | Sent exactly as saved, never filled from the payload. A placeholder in the value of such a header is refused when you save. |
+| An action with credentials | Sends only to the origin of its **URL**, and the OAuth2 **Token endpoint** must be fixed. A list of allowed destinations is refused. |
+| A redirect from the target | Without credentials: followed to the origin the request started at, the saved origin or a listed one. With credentials: same origin only. Any other redirect is refused and nothing is sent there. |
+
+Each text field is filled in on its own, so a placeholder value can change only the text it sits in. A template that does not parse, such as an unclosed section, is refused: nothing is sent and the run is not retried.
+
+#### Allowed destinations {#allowed-destinations}
+
+The **Allowed destinations** section sits below the **URL** in the action editor. The origin of the URL appears as a locked chip **from the URL**. Select **Add origin** to add another one. Each entry is an origin without a path: `https://api.example.com` or `https://api.example.com:8443`. Two forms are refused:
+
+- A wildcard `*.example.com` covers any subdomain at any depth, but not `example.com` itself. It is marked **any subdomain of**. A wildcard over a public suffix such as `*.com`, `*.co.uk` or `*.github.io`, over an IP address, or over a zone such as `nip.io` is refused.
+- An entry with a path, query or login. To restrict a path, send through a Destination.
+
+Below the list, the editor shows where the preview values would send, as **Allowed** or **Would be blocked**.
+
+Creating a webhook with its own URL, changing the origin of its URL and changing the list all need the Destination update permission: see [Roles and permissions](../administer/roles.mdx). Without it, the section is read-only and the origin of the URL is locked, but you can still change the path, query, method, headers and body. A **Modeler** therefore cannot create or retarget such a webhook, and can send through a Destination instead.
+
+A webhook step in a rule sends only to the origin of its URL and has no list. To send to several origins, use a webhook action on an event type or thing type, or a Destination.
+
+#### Destinations {#destinations}
+
+A **Destination** is a saved target with a base URL. The request always goes to that origin, the path may use placeholders below the base, and redirects are not followed.
+
+| You want | Use |
+| --- | --- |
+| One fixed address, with or without credentials | The **URL** of the action |
+| A host that comes from a value, without credentials | The **URL** with **Allowed destinations** |
+| The credentials stored with the target, not with each action | A **Destination** |
+| Several targets, with credentials | One **Destination** for each target |
+| A base address with a path that changes per run | A **Destination** with the path in the action |
+
+Using a Destination needs the Destination permission. Create one under **Automation › Actions › Destinations** with **New destination**, then pick it in the webhook action under **Send to**.
+
+When a run breaks these rules, nothing is sent and the run is logged as **BLOCKED**. See [Log](#log).
+
+#### Existing actions and self-hosted installations {#existing-actions}
+
+When OCB starts after the upgrade, it gives every existing webhook with its own URL an empty list. An action whose host is a placeholder gets no list and is marked **Review destinations** in the action list. It is refused until you add the origins it may send to and save. An action with credentials and a placeholder host cannot be listed: give its URL a fixed host, or move it to a Destination with **Move to a destination…**.
+
+Self-hosted installations: the setting `WEBHOOK_DESTINATION_ENFORCEMENT` is `enforce` by default. Set it to `report` and restart OCB while you review. Then a run that the rules would refuse is sent as before, with a warning in the OCB log, and saving such an action succeeds with `warnings` in the response. Secrets stay protected in both modes: credentials are never filled from the payload, and an action with credentials stays refused. `WEBHOOK_ORIGINS_BACKFILL=off` switches off the step at start.
+
 ## Event
 
 Creates an event. Rules only.
@@ -140,6 +196,26 @@ On a thing page a toggle action shows **Turn on** or **Turn off** and the state 
 | **Inherited** | On a thing, marks an action defined on its thing type. Change it there. |
 
 Open **Log** on the **Actions** tab to see every run, with **When**, status and where it came from.
+
+### Log {#log}
+
+| Status | Meaning |
+| --- | --- |
+| **Sent**, **Delivered** | The action ran. |
+| **Failed** | The request was made and the target answered with an error. A redirect that was refused is also **Failed**, because the first request had been sent. |
+| **Refused** | IoT Breeze refused the request before anything was sent. The API calls it `BLOCKED`. It has its own color and its own filter chip. |
+
+Open a refused run to see the refused host and the reason. A refused run has one reason code:
+
+| Code | Why nothing was sent |
+| --- | --- |
+| `ORIGIN_NOT_ALLOWED` | The URL rendered to an origin that is not the saved one and not on the allowed destinations. |
+| `TEMPLATED_CREDENTIAL_HOST` | The host is templated and no allowed destination covers it, or the action has credentials, or the configuration holds a raw placeholder, a set-delimiter tag or a placeholder in a header name. |
+| `TARGET_BLOCKED` | The address is not allowed, for example `localhost` or a private IP address. |
+| `INVALID_URL` | The URL is not a valid URL, or an OAuth2 action has no **Token endpoint**. |
+| `REDIRECT_BLOCKED` | The target redirected to an origin that is not allowed. Logged as **Failed**. |
+
+A refused run is not offered for retry on the canvas, because the same configuration is refused again.
 
 ## Related
 

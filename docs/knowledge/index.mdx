@@ -1,19 +1,19 @@
 ---
 title: Knowledge and AI
 sidebar_position: 1
-description: Connect your devices, places, documents and records into one graph, then ask Ask Nimble questions about it in plain words.
+description: Connect your devices, places, documents and records into one graph, then ask NimBit AI questions about it in plain words.
 type: landing
 app:
   routes: ["/knowledge/explore", "/chat"]
 ---
 
-This section answers two questions: how do my things, places and documents relate, and what can I ask about them? The knowledge graph holds the records and their links. Ask Nimble answers questions from that graph, your live readings and your documents, and shows its sources.
+This section answers two questions: how do my things, places and documents relate, and what can I ask about them? The knowledge graph holds the records and their links. NimBit AI answers questions from that graph, your live readings and your documents, and shows its sources.
 
-:::info This section needs "Ask Nimble and Knowledge" turned on
-Two switches must both be on, or **Knowledge** and **Ask Nimble** do not appear in the menu, and their pages (every `/knowledge` page and `/chat`) send you back to Home:
+:::info This section needs "NimBit AI and Knowledge" turned on
+Two switches must both be on, or **Knowledge** and **NimBit AI** do not appear in the menu, and their pages (every `/knowledge` page and `/chat`) send you back to Home:
 
 1. **The installation.** Your platform administrator enables it. If it is off, **Workspace › Workspace settings › Features** shows "Not available on this installation".
-2. **Your tenant.** A tenant admin opens **Workspace › Workspace settings › Features** and turns on **Ask Nimble and Knowledge**.
+2. **Your tenant.** A tenant admin opens **Workspace › Workspace settings › Features** and turns on **NimBit AI and Knowledge**.
 :::
 
 ```mermaid
@@ -23,7 +23,7 @@ flowchart LR
   T[Things and readings] --> G
   D[Documents] --> G
   G --> E[Explore]
-  G --> A[Ask Nimble]
+  G --> A[NimBit AI]
 ```
 
 Knowledge has its own permission, separate from things and dashboards. Everyone sees only the records they may open. Browsing and asking need read and run access, which every built-in role has. Changing the graph, data model, sources and schedule needs edit access (Modeler, Manager, Admin), and credentials need Admin. See [Roles and permissions](../administer/roles.mdx).
@@ -31,7 +31,7 @@ Knowledge has its own permission, separate from things and dashboards. Everyone 
 ## Understand
 
 - [The knowledge graph](./knowledge-graph.mdx): what the graph holds and how records connect.
-- [How Ask Nimble answers](./ask-nimble-answers.mdx): what it reads, how it cites, which model answers, and where it stops.
+- [How NimBit AI answers](./nimbit-ai-answers.mdx): what it reads, how it cites, which model answers, and where it stops.
 
 ## Do
 

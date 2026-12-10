@@ -61,7 +61,7 @@ const protocols = [
 const paths = [
   {
     title: translate({ id: "home.path.operate.title", message: "Operate" }),
-    text: translate({ id: "home.path.operate.text", message: "Watch your things, work incidents and events, ask Nimble." }),
+    text: translate({ id: "home.path.operate.text", message: "Watch your things, work incidents and events, ask NimBit AI." }),
     cta: translate({ id: "home.path.operate.cta", message: "For operators" }),
     to: "/docs/get-started/roles/operator",
   },

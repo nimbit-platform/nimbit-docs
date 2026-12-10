@@ -1,0 +1,70 @@
+---
+title: Einen zweiten Faktor verlangen
+sidebar_label: Anmeldesicherheit
+description: Lassen Sie alle Mitglieder mit einer Authenticator-App oder einem Passkey anmelden und vor sensiblen Aktionen erneut nach einem Code fragen.
+type: how-to
+sidebar_position: 5.5
+app:
+  routes: ["/access/users/sign-in-security"]
+translated_from: 305303a
+---
+
+Schützen Sie Ihren Tenant vor gestohlenen Passwörtern. Jedes Mitglied meldet sich dann mit einem zweiten Faktor an, dem Code einer Authenticator-App oder einem Passkey, und bestätigt ihn vor den Aktionen, die Sie wählen, erneut.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Um die Einstellungen zu ändern, müssen Sie Benutzer ändern dürfen. **Administrator** und **Manager** dürfen das. Wer Benutzer lesen darf, sieht den Tab nur lesend.
+- Melden Sie sich zuerst selbst mit einem zweiten Faktor an. Ohne ihn wird die Einstellung abgelehnt, und der Tab verweist auf **Bestätigung in zwei Schritten einrichten**.
+- Prüfen Sie unter **Personen & Zugriff › API-Schlüssel** die persönlichen Schlüssel. Schlüssel, die vor der Vorgabe erstellt wurden, funktionieren weiter. Widerrufen Sie die, die Sie nicht behalten wollen.
+
+## Bei der Anmeldung einen zweiten Faktor verlangen {#require-a-second-factor-at-sign-in}
+
+1. Öffnen Sie **Personen & Zugriff › Benutzer** und wählen Sie den Tab **Anmeldesicherheit**.
+2. Lesen Sie, wie viele Mitglieder noch keinen zweiten Faktor haben, zum Beispiel „3 von 12 Mitgliedern haben noch keinen zweiten Faktor“.
+3. Schalten Sie **Zweiten Faktor verlangen** ein.
+4. Wählen Sie zur Bestätigung **Zweiten Faktor verlangen**.
+
+Mitglieder ohne zweiten Faktor werden bei ihrer nächsten Anmeldung aufgefordert, einen einzurichten. Ihre offenen Sitzungen enden innerhalb weniger Minuten, und sie melden sich erneut an.
+
+Um die Vorgabe aufzuheben, schalten Sie **Zweiten Faktor verlangen** aus. Das gilt sofort, ohne Rückfrage.
+
+## Vor sensiblen Aktionen erneut nach einem Code fragen {#ask-for-a-code-again-before-sensitive-actions}
+
+Wählen Sie unter **Erneut nach einem Code fragen vor** die Aktionen, vor denen ein Mitglied einen frischen Code eingibt, und wie lange ein Code für jede gilt. Jede Änderung wird sofort gespeichert.
+
+| Aktion | Umfasst |
+| --- | --- |
+| **Fernzugriff auf Gateways** | Einen Tunnel zu einem Steuerungsport öffnen: Programmierung, Terminal und Relay. |
+| **Mitglieder, Rollen und Einladungen** | Mitglieder und deren Rollen, Rollen selbst und Einladungen ändern. |
+| **API-Schlüssel und Servicekonten** | Schlüssel erstellen, ändern, erneuern und widerrufen, Schlüsselrichtlinie und Servicekonten. Immer aktiv, solange Mitglieder, Fernzugriff oder manuelle Aktionen ausgewählt sind. |
+| **Anmeldesicherheit** | Diese Einstellungen ändern. Immer aktiv, solange eine andere Aktion ausgewählt ist. |
+| **Manuelle Aktionen** | Eine Aktion manuell ausführen, testen, anfordern oder freigeben. Wählen Sie die Aktionen unter **Welche manuellen Aktionen nach einem Code fragen**. |
+
+Wählen Sie für jede Aktion, wie lange ein Code gilt: **10 Minuten**, **1 Stunde**, **8 Stunden** oder **Einmal pro Anmeldung**. Eine Zeit, die außerhalb der App gesetzt wurde, erscheint als **Benutzerdefiniert** mit ihrer Länge. Solange Sie keine Zeit wählen, gilt ein Code für die anderen Aktionen 10 Minuten und für manuelle Aktionen 8 Stunden.
+
+Wählen Sie für **Manuelle Aktionen** eine dieser Optionen:
+
+| Option | Fragt vor |
+| --- | --- |
+| **Aus** | Keiner manuell ausgeführten Aktion. |
+| **Nur dafür markierte Aktionen** | Aktionen, bei denen **Beim manuellen Ausführen zweiten Faktor verlangen** eingeschaltet ist. Sie setzen es in den Details der Aktion am Thing-Typ. Dafür brauchen Sie die Änderungsberechtigung für Aktionsanfragen. |
+| **Jede manuell ausgeführte Aktion** | Jeder Aktion, markiert oder nicht. |
+
+Regeln, Zeitpläne, Ereignisse und API-Schlüssel fragen nie, weil niemand antworten kann. Einen Job zu speichern, der eine Aktion mit Rückfrage ausführt, fragt dagegen, weil der Job sie später in Ihrem Namen ausführt. Ein Job, der erneut gespeichert wird, ohne zu ändern, was er ausführt oder wann, fragt nicht.
+
+## Prüfen, ob es funktioniert hat {#check-that-it-worked}
+
+- Der Tab zeigt **Zuletzt geändert von** mit Ihrem Namen und dem Datum.
+- Nachdem Sie einen zweiten Faktor verlangt haben, sinkt die Zahl der Mitglieder ohne zweiten Faktor, sobald sie einen einrichten.
+- Ein Mitglied, das eine ausgewählte Aktion mit einem älteren Code startet, sieht **Bestätigen Sie, dass Sie es sind**, gibt einen Code ein oder verwendet einen Passkey und kehrt zur Seite zurück. Danach wiederholt es die Aktion; sie wird nicht automatisch wiederholt.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Der Schalter bleibt nicht eingeschaltet, und der Tab verlangt, zuerst die Bestätigung in zwei Schritten einzurichten**: Ihre eigene Sitzung hat keinen zweiten Faktor. Wählen Sie **Bestätigung in zwei Schritten einrichten**, richten Sie eine Authenticator-App oder einen Passkey ein, melden Sie sich erneut an und versuchen Sie es noch einmal.
+- **Ein Kontrollkästchen lässt sich nicht abwählen**: Eine andere ausgewählte Aktion hält es aktiv. Wählen Sie zuerst diese Aktion ab.
+- **Ein Mitglied sieht nach der Bestätigung Weiterhin nicht erlaubt**: Sein zweiter Faktor wurde bestätigt, die Aktion aber erneut abgelehnt. Bitten Sie es, einen Moment zu warten und es noch einmal zu versuchen. Wird sie weiter abgelehnt, prüfen Sie seine Rollen und diese Einstellungen.
+- **Die Zahl der Mitglieder ohne zweiten Faktor ist gerade nicht verfügbar**: Das Verzeichnis konnte sie nicht zählen. Die Einstellung funktioniert trotzdem. Laden Sie den Tab später neu.
+
+## Verwandte Seiten {#related}
+
+- [Benutzer, Gruppen und Rollen](./access.mdx) · [Einen API-Schlüssel erstellen](./api-key.mdx) · [Aktionstypen](../automate/action-types.mdx)

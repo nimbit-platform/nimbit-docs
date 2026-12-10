@@ -6,7 +6,7 @@ description: IoT Breeze sammelt Daten Ihrer Geräte, zeigt sie auf Dashboards un
 type: landing
 app:
   routes: ["/"]
-translated_from: b6ed908
+translated_from: 0200b9f
 ---
 
 IoT Breeze ist die Anwendung der NimBit-Plattform für vernetzte Geräte. Ihre Geräte senden Messwerte, etwa alle zehn Sekunden eine Temperatur. IoT Breeze speichert sie, zeichnet sie auf Dashboards und Karten und prüft sie gegen Regeln, die Sie festlegen. Löst eine Regel aus, erzeugt sie ein Event und kann Personen benachrichtigen.
@@ -15,7 +15,7 @@ IoT Breeze ist die Anwendung der NimBit-Plattform für vernetzte Geräte. Ihre G
 flowchart LR
   D[Device or simulator] -->|MQTT or HTTP| I[Ingest: check against thing type]
   I --> S[(Time-series storage)]
-  S --> V[Dashboards, map, Ask Nimble]
+  S --> V[Dashboards, map, NimBit AI]
   I --> R[Rules]
   R --> E[Events]
   E --> N[Incidents and notifications]

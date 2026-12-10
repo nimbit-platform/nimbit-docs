@@ -19,11 +19,13 @@ Fields, routing filters, delivery statuses and message format of each notificati
 | **Enabled** | All | A disabled channel receives nothing |
 | **Slack webhook URL** | Slack | Incoming webhook URL of the Slack channel |
 | **Teams workflow webhook URL** | Microsoft Teams | URL of a Teams workflow that accepts a webhook request |
-| **Webhook URL** | Webhook | Where IoT Breeze sends a `POST` request |
+| **Webhook URL** | Webhook | Where IoT Breeze sends a `POST` request. Must start with `https://` and have no user name or password. |
 | **HMAC secret (optional)** | Webhook | Signs each request so the receiver can check it |
 | **ntfy topic** | ntfy | The topic to publish to |
 | **ntfy server URL** | ntfy | Optional. Default `https://ntfy.sh` |
 | **Auth token (optional)** | ntfy | Optional bearer token for your server |
+
+The `https` rule for **Webhook URL** is not released yet: see [Coming next](../changelog/unreleased.mdx). It applies to a new channel and to a changed URL. A channel saved earlier keeps working, whatever its URL.
 
 After you save, URLs and secrets are hidden. Leave a field empty on edit to keep the stored value, or enter a new one to replace it. Email and Expo Push channels are not available.
 
@@ -49,7 +51,7 @@ Open **Delivery log** on a channel row to see its deliveries.
 | --- | --- |
 | **Pending** | Queued, or being retried |
 | **Sent** | Accepted by the receiver |
-| **Failed** | Not delivered after 5 attempts. **Error** shows the last answer. **Attempts** shows the count. |
+| **Failed** | Not delivered after 5 attempts. **Error** shows the last answer. **Attempts** shows the count. When IoT Breeze refused to send to the address, **Error** starts with a code: `TARGET_BLOCKED:`, `REDIRECT_BLOCKED:`, `INVALID_URL:` or `TEMPLATED_CREDENTIAL_HOST:`. |
 | **Suppressed** | The channel was disabled when the message was due |
 
 **Retry** on a failed delivery queues it again with a fresh set of attempts. **Send test** sends a test notification through the channel and creates a delivery. Both need permission to run notification channels. A request to the receiver times out after 10 seconds. Redirects are treated as failures.

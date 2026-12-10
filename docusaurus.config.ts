@@ -69,6 +69,17 @@ const config: Config = {
 
   plugins: [
     "docusaurus-plugin-image-zoom",
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        // The assistant was renamed to NimBit AI: keep its old addresses working.
+        redirects: [
+          { from: "/docs/knowledge/ask-nimble-answers", to: "/docs/knowledge/nimbit-ai-answers" },
+          { from: "/blog/ask-nimble", to: "/blog/nimbit-ai" },
+          { from: "/blog/tags/ask-nimble", to: "/blog/tags/nimbit-ai" },
+        ],
+      },
+    ],
     require.resolve("./plugins/llms.js"),
     require.resolve("./plugins/home-feed.js"),
     require.resolve("./plugins/app-routes.js"),
