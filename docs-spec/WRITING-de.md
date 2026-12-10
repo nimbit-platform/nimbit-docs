@@ -64,7 +64,7 @@ In running text (not bold), use correct German, with these terms. They follow th
 | tenant admin | Tenant-Admin | |
 | quickstart | der Quickstart | |
 
-Never translate: IoT Breeze, NimBit, Nimble, Periscope, tsflux, nbq, OCB, Contexus, MQTT, Sparkplug, Modbus, OPC UA, Node-RED, eWON Flexy, InfluxDB line protocol, product and protocol names in general.
+Never translate: IoT Breeze, NimBit, NimBit AI, Periscope, tsflux, nbq, OCB, Contexus, MQTT, Sparkplug, Modbus, OPC UA, Node-RED, eWON Flexy, InfluxDB line protocol, product and protocol names in general.
 
 Typography: German quotation marks „…“ in prose. Decimal comma in prose ("21,4 °C"), but never change numbers inside code, JSON, URLs or examples the reader copies. A space before units: "15 °C", "10 s". Dashes: " – " (en dash with spaces).
 

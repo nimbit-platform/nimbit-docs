@@ -47,7 +47,7 @@ Generated from `TODO(product)` markers in docs/. Answer here or in the page; rem
 
 ## knowledge
 
-- [ ] `knowledge/ask-nimble-answers.mdx`: which file types and maximum size does document indexing accept? The source page says PDF, Office, text, Markdown, CSV, HTML up to 50 MB; this is not confirmed in the service code.
+- [ ] `knowledge/nimbit-ai-answers.mdx`: which file types and maximum size does document indexing accept? The source page says PDF, Office, text, Markdown, CSV, HTML up to 50 MB; this is not confirmed in the service code.
 - [ ] `knowledge/types-and-traits.mdx`: which packs ship by default, if any?
 
 ## model

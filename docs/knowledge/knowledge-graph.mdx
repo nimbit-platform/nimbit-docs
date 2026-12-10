@@ -6,7 +6,7 @@ app:
   routes: ["/knowledge/explore", "/knowledge/types"]
 ---
 
-The knowledge graph is a set of records and the links between them. A record can be a thing (a device), a place (site, plant, hall, line), an asset, a maintenance order or a document. A link says how two records relate: this machine is in that hall, this order is for that asset, this manual covers that device. Explore draws the graph, and Ask Nimble follows its links to answer questions.
+The knowledge graph is a set of records and the links between them. A record can be a thing (a device), a place (site, plant, hall, line), an asset, a maintenance order or a document. A link says how two records relate: this machine is in that hall, this order is for that asset, this manual covers that device. Explore draws the graph, and NimBit AI follows its links to answer questions.
 
 ```mermaid
 flowchart TB
@@ -41,7 +41,7 @@ Records enter the graph in three ways. Devices appear as things, and their live 
 
 A record that matches an existing one by alias updates it instead of duplicating it. A row that matches nothing waits in **Link review** until someone confirms the device it describes.
 
-Access follows the record. Records with the **Governed** trait list the groups and users who may read them, and Explore and Ask Nimble show only what the signed-in person may open.
+Access follows the record. Records with the **Governed** trait list the groups and users who may read them, and Explore and NimBit AI show only what the signed-in person may open.
 
 ## Choosing between them
 
@@ -50,7 +50,7 @@ Access follows the record. Records with the **Governed** trait list the groups a
 | See where things are and what is wrong in a hall | **Explore** on the **Hierarchy** view |
 | List every record of one type | **Explore** on the **Table** view |
 | See what a record is connected to | **Explore** on the **Graph** view |
-| Ask in words, including about documents and trends | [Ask Nimble](./ask.mdx) |
+| Ask in words, including about documents and trends | [NimBit AI](./ask.mdx) |
 | Chart one measurement over time | A [dashboard](../visualize/dashboards.mdx) |
 
 ## Limits
@@ -62,5 +62,5 @@ Access follows the record. Records with the **Governed** trait list the groups a
 ## Related
 
 - [Map your sites and buildings](./map-sites.mdx)
-- [How Ask Nimble answers](./ask-nimble-answers.mdx)
+- [How NimBit AI answers](./nimbit-ai-answers.mdx)
 - [Types and traits](./types-and-traits.mdx)

@@ -7,7 +7,7 @@ app:
 translated_from: be26cb0
 ---
 
-Der Knowledge Graph ist eine Menge von Datensätzen und den Verknüpfungen zwischen ihnen. Ein Datensatz kann ein Thing (ein Gerät), ein Ort (Standort, Werk, Halle, Linie), eine Anlage, ein Wartungsauftrag oder ein Dokument sein. Eine Verknüpfung sagt, wie zwei Datensätze zusammenhängen: Diese Maschine steht in jener Halle, dieser Auftrag gilt für jene Anlage, dieses Handbuch behandelt jenes Gerät. **Erkunden** zeichnet den Graphen, und Ask Nimble folgt seinen Verknüpfungen, um Fragen zu beantworten.
+Der Knowledge Graph ist eine Menge von Datensätzen und den Verknüpfungen zwischen ihnen. Ein Datensatz kann ein Thing (ein Gerät), ein Ort (Standort, Werk, Halle, Linie), eine Anlage, ein Wartungsauftrag oder ein Dokument sein. Eine Verknüpfung sagt, wie zwei Datensätze zusammenhängen: Diese Maschine steht in jener Halle, dieser Auftrag gilt für jene Anlage, dieses Handbuch behandelt jenes Gerät. **Erkunden** zeichnet den Graphen, und NimBit AI folgt seinen Verknüpfungen, um Fragen zu beantworten.
 
 ```mermaid
 flowchart TB
@@ -42,7 +42,7 @@ Datensätze gelangen auf drei Wegen in den Graphen. Geräte erscheinen als Thing
 
 Ein Datensatz, der per Alias zu einem vorhandenen passt, aktualisiert ihn, statt ihn zu duplizieren. Eine Zeile, die zu nichts passt, wartet unter **Verknüpfungen prüfen**, bis jemand das Gerät bestätigt, das sie beschreibt.
 
-Der Zugriff folgt dem Datensatz. Datensätze mit dem Trait **Governed** listen die Gruppen und Benutzer auf, die sie lesen dürfen, und **Erkunden** und Ask Nimble zeigen nur, was die angemeldete Person öffnen darf.
+Der Zugriff folgt dem Datensatz. Datensätze mit dem Trait **Governed** listen die Gruppen und Benutzer auf, die sie lesen dürfen, und **Erkunden** und NimBit AI zeigen nur, was die angemeldete Person öffnen darf.
 
 ## Die Wahl {#choosing-between-them}
 
@@ -51,7 +51,7 @@ Der Zugriff folgt dem Datensatz. Datensätze mit dem Trait **Governed** listen d
 | Sehen, wo Things stehen und was in einer Halle nicht stimmt | **Erkunden** in der Ansicht **Hierarchie** |
 | Jeden Datensatz eines Typs auflisten | **Erkunden** in der Ansicht **Tabelle** |
 | Sehen, womit ein Datensatz verbunden ist | **Erkunden** in der Ansicht **Graph** |
-| In Worten fragen, auch zu Dokumenten und Trends | [Ask Nimble](./ask.mdx) |
+| In Worten fragen, auch zu Dokumenten und Trends | [NimBit AI](./ask.mdx) |
 | Eine Messung über die Zeit darstellen | Ein [Dashboard](../visualize/dashboards.mdx) |
 
 ## Grenzen {#limits}
@@ -63,5 +63,5 @@ Der Zugriff folgt dem Datensatz. Datensätze mit dem Trait **Governed** listen d
 ## Siehe auch {#related}
 
 - [Standorte und Gebäude abbilden](./map-sites.mdx)
-- [Wie Ask Nimble antwortet](./ask-nimble-answers.mdx)
+- [Wie NimBit AI antwortet](./nimbit-ai-answers.mdx)
 - [Typen und Traits](./types-and-traits.mdx)

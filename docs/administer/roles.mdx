@@ -95,7 +95,7 @@ The permission list also holds Property Set, Timeseries, Widget, Account and Rul
 | --- | --- |
 | Action | `x` runs an action, such as a command to a thing. |
 | VNC Server | `x` opens a VNC connection. |
-| Knowledge | `r` reads the knowledge graph and its documents. `c`, `u` and `d` create, change and delete records and the Knowledge setup. `x` asks Nimble and uses the MCP tools. |
+| Knowledge | `r` reads the knowledge graph and its documents. `c`, `u` and `d` create, change and delete records and the Knowledge setup. `x` asks NimBit AI and uses the MCP tools. |
 | Incident | `c` creates an incident by hand. `x` resolves and merges incidents. Only Admin can delete. |
 | Incident policy | The same letters, for the policies and automations that open incidents, and for incident statuses, resolution reasons and custom fields. |
 | ApiKey | `c` creates a key, `r` lists the tenant's keys, `u` changes a key or the key policy, `d` revokes a key. Modeler's `c` covers personal keys. |
@@ -108,7 +108,7 @@ The permission list also holds Property Set, Timeseries, Widget, Account and Rul
 | **Admin** | Only role with Invitation, Theme, ApiKey, ServiceAccount, Gateway, Data deletion and Audit log. Has no create permission on User and Tenant; people join through invitations. |
 | **Manager** | Reads reports but cannot create or change them. Works incidents and reads incident policies. |
 | **Modeler** | Has no Rule, Destination, Job, Incident, Aas or Passport permission. Grant Aas or Passport explicitly through a custom role. |
-| **Viewer** | Dashboards are read-only: a Viewer cannot create or change them. May create incidents, run actions, open VNC connections and ask Nimble. Keeps `crud` on Query. |
+| **Viewer** | Dashboards are read-only: a Viewer cannot create or change them. May create incidents, run actions, open VNC connections and ask NimBit AI. Keeps `crud` on Query. |
 
 Older installations may also show roles taken over from earlier user management, such as **System Admin**, **Invitation** or **Theme Designer**. They appear as custom roles. **System Admin** holds `ru` on Aas and on Passport, as **Admin** does.
 

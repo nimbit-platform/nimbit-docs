@@ -1,20 +1,20 @@
 ---
 title: Knowledge und KI
 sidebar_position: 1
-description: Verbinden Sie Geräte, Orte, Dokumente und Datensätze zu einem Graphen und stellen Sie Ask Nimble Fragen dazu in einfachen Worten.
+description: Verbinden Sie Geräte, Orte, Dokumente und Datensätze zu einem Graphen und stellen Sie NimBit AI Fragen dazu in einfachen Worten.
 type: landing
 app:
   routes: ["/knowledge/explore", "/chat"]
 translated_from: 3acce3b
 ---
 
-Dieser Bereich beantwortet zwei Fragen: Wie hängen meine Things, Orte und Dokumente zusammen, und was kann ich dazu fragen? Der Knowledge Graph enthält die Datensätze und ihre Verknüpfungen. Ask Nimble beantwortet Fragen aus diesem Graphen, Ihren Live-Messwerten und Ihren Dokumenten und zeigt seine Quellen.
+Dieser Bereich beantwortet zwei Fragen: Wie hängen meine Things, Orte und Dokumente zusammen, und was kann ich dazu fragen? Der Knowledge Graph enthält die Datensätze und ihre Verknüpfungen. NimBit AI beantwortet Fragen aus diesem Graphen, Ihren Live-Messwerten und Ihren Dokumenten und zeigt seine Quellen.
 
-:::info Dieser Bereich braucht „Nimble fragen und Knowledge“
-Zwei Schalter müssen beide aktiv sein, sonst erscheinen **Knowledge** und **Nimble fragen** nicht im Menü, und ihre Seiten (jede `/knowledge`-Seite und `/chat`) führen Sie zurück zur Startseite:
+:::info Dieser Bereich braucht „NimBit AI und Knowledge“
+Zwei Schalter müssen beide aktiv sein, sonst erscheinen **Knowledge** und **NimBit AI** nicht im Menü, und ihre Seiten (jede `/knowledge`-Seite und `/chat`) führen Sie zurück zur Startseite:
 
 1. **Die Installation.** Ihre Plattform-Administration aktiviert sie. Ist sie aus, zeigt **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** „Auf dieser Installation nicht verfügbar“.
-2. **Ihr Tenant.** Ein Tenant-Admin öffnet **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** und schaltet **Nimble fragen und Knowledge** ein.
+2. **Ihr Tenant.** Ein Tenant-Admin öffnet **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** und schaltet **NimBit AI und Knowledge** ein.
 :::
 
 ```mermaid
@@ -24,7 +24,7 @@ flowchart LR
   T[Things and readings] --> G
   D[Documents] --> G
   G --> E[Explore]
-  G --> A[Ask Nimble]
+  G --> A[NimBit AI]
 ```
 
 Knowledge hat eine eigene Berechtigung, getrennt von Things und Dashboards. Jeder sieht nur die Datensätze, die er öffnen darf. Zum Durchsuchen und Fragen genügen Lese- und Ausführungsrechte, die jede eingebaute Rolle hat. Den Graphen, das Datenmodell, die Quellen und den Zeitplan ändern darf, wer Bearbeitungsrechte hat (Modeler, Manager, Admin). Zugangsdaten braucht Admin. Siehe [Rollen und Berechtigungen](../administer/roles.mdx).
@@ -32,7 +32,7 @@ Knowledge hat eine eigene Berechtigung, getrennt von Things und Dashboards. Jede
 ## Verstehen {#understand}
 
 - [Der Knowledge Graph](./knowledge-graph.mdx): was der Graph enthält und wie Datensätze zusammenhängen.
-- [Wie Ask Nimble antwortet](./ask-nimble-answers.mdx): was es liest, wie es Quellen angibt, welches Modell antwortet und wo es aufhört.
+- [Wie NimBit AI antwortet](./nimbit-ai-answers.mdx): was es liest, wie es Quellen angibt, welches Modell antwortet und wo es aufhört.
 
 ## Umsetzen {#do}
 

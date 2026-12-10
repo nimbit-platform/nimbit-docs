@@ -92,7 +92,7 @@ module.exports = function llmsPlugin(context) {
       const lines = [
         `# ${siteConfig.title}`,
         "",
-        "> Documentation for IoT Breeze, the NimBit IoT platform: connect devices over MQTT or HTTP, model them as thing types and things, build dashboards, handle events and incidents, automate with rules, and query a knowledge graph with Ask Nimble.",
+        "> Documentation for IoT Breeze, the NimBit IoT platform: connect devices over MQTT or HTTP, model them as thing types and things, build dashboards, handle events and incidents, automate with rules, and query a knowledge graph with NimBit AI.",
         "",
         "Every page below is plain Markdown.",
       ];

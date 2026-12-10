@@ -15,7 +15,7 @@ IoT Breeze ist die Anwendung der NimBit-Plattform für vernetzte Geräte. Ihre G
 flowchart LR
   D[Device or simulator] -->|MQTT or HTTP| I[Ingest: check against thing type]
   I --> S[(Time-series storage)]
-  S --> V[Dashboards, map, Ask Nimble]
+  S --> V[Dashboards, map, NimBit AI]
   I --> R[Rules]
   R --> E[Events]
   E --> N[Incidents and notifications]
