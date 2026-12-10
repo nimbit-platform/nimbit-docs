@@ -76,11 +76,11 @@
   },
   {
     "id": "explore-ask",
-    "title": "Ask Nimble",
+    "title": "Ask NimBit AI",
     "route": "/knowledge/explore",
     "guide": "explore-and-ask",
     "guideTitle": "Explore and ask",
-    "titleDe": "Nimble fragen",
+    "titleDe": "NimBit AI fragen",
     "guideTitleDe": "Erkunden und fragen"
   },
   {

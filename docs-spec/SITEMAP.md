@@ -140,9 +140,9 @@ apps/periscope/README.md and apps/periscope/docs/ (served in the agent at /ui/do
 | --- | --- | --- | --- |
 | index.mdx | landing | Knowledge and AI | knowledge/index |
 | knowledge-graph.mdx | concept | The knowledge graph | knowledge/index, explore, data-model |
-| ask-nimble-answers.mdx | concept | How Ask Nimble answers | knowledge/ask-nimble |
+| nimbit-ai-answers.mdx | concept | How NimBit AI answers | knowledge/nimbit-ai |
 | map-sites.mdx | how-to | Map your sites and buildings | knowledge/explore |
-| ask.mdx | how-to | Ask a question about your data | knowledge/ask-nimble |
+| ask.mdx | how-to | Ask a question about your data | knowledge/nimbit-ai |
 | outside-source.mdx | how-to | Bring in an outside data source | knowledge/sources |
 | data-health.mdx | how-to | Fix data-health findings | knowledge/data-health |
 | ai-model.mdx | how-to | Choose the AI model | knowledge/ai-models |

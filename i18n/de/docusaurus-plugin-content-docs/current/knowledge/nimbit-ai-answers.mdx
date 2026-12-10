@@ -1,14 +1,14 @@
 ---
-title: Wie Ask Nimble antwortet
-description: Was Ask Nimble liest, wie es eine Antwort prüft und belegt, welches Modell sie schreibt und was es nicht kann.
+title: Wie NimBit AI antwortet
+description: Was NimBit AI liest, wie es eine Antwort prüft und belegt, welches Modell sie schreibt und was es nicht kann.
 type: concept
 app:
   routes: ["/chat"]
   tour: explore-and-ask
-translated_from: be26cb0
+translated_from: 0200b9f
 ---
 
-Ask Nimble antwortet nicht aus Allgemeinwissen. Es schlägt in Ihrem Tenant nach, als Sie, und schreibt eine Antwort nur aus dem, was es gefunden hat. Manche Antworten brauchen gar kein KI-Modell. Die übrigen nutzen eines, aber eine Reihe von Prüfungen hält Zahlen, Einheiten und Quellenangaben zurück, die die Belege nicht stützen.
+NimBit AI antwortet nicht aus Allgemeinwissen. Es schlägt in Ihrem Tenant nach, als Sie, und schreibt eine Antwort nur aus dem, was es gefunden hat. Manche Antworten brauchen gar kein KI-Modell. Die übrigen nutzen eines, aber eine Reihe von Prüfungen hält Zahlen, Einheiten und Quellenangaben zurück, die die Belege nicht stützen.
 
 ```mermaid
 flowchart TB
@@ -26,23 +26,23 @@ flowchart TB
 
 Jede Abfrage läuft mit Ihren eigenen Berechtigungen. IoT Breeze reicht Ihre Anmeldung an den Knowledge-Dienst weiter, daher erreichen Datensätze, die Sie nicht öffnen dürfen, nie die Antwort.
 
-| Quelle | Was Nimble nachschlägt | Schalter in der Leiste **Liest** |
+| Quelle | Was NimBit AI nachschlägt | Schalter in der Leiste **Liest** |
 | --- | --- | --- |
 | **Einträge** | Datensätze und Orte nach Name, Kennung, Alias oder Beschreibung; Listen nach Typ oder Ort; die Hierarchie; Beziehungen und Pfade; Vorfälle. | **Einträge** |
 | **Messwerte** | Der letzte Wert einer Messung oder ihre Werte über einen Zeitraum, aus Ihren gespeicherten Zeitreihen. | **Messwerte** |
-| **Dokumente** | Abschnitte indizierter Dokumente. Bei einem genannten Datensatz liest Nimble Dokumente zu ihm, zu seinem Typ und zu seinem Werk oder seiner Linie; **Teilbaum** erweitert das auf alles darunter. Ohne Datensatz durchsucht es alle Dokumente, die Sie öffnen dürfen. | **Dokumente** |
+| **Dokumente** | Abschnitte indizierter Dokumente. Bei einem genannten Datensatz liest NimBit AI Dokumente zu ihm, zu seinem Typ und zu seinem Werk oder seiner Linie; **Teilbaum** erweitert das auf alles darunter. Ohne Datensatz durchsucht es alle Dokumente, die Sie öffnen dürfen. | **Dokumente** |
 
-Das Nachschlagen eines Datensatzes nach Namen ist immer aktiv. Schalten Sie in der Leiste **Liest** eine Quelle aus, entfällt diese Art Abfrage bei der nächsten Frage. Nimble ändert nichts in Ihrem Tenant: Jede Abfrage liest nur.
+Das Nachschlagen eines Datensatzes nach Namen ist immer aktiv. Schalten Sie in der Leiste **Liest** eine Quelle aus, entfällt diese Art Abfrage bei der nächsten Frage. NimBit AI ändert nichts in Ihrem Tenant: Jede Abfrage liest nur.
 
 ## Wie eine Antwort entsteht {#how-an-answer-is-produced}
 
-1. **Erkennen.** Nimble versucht zuerst, Ihre Frage einem bekannten Muster zuzuordnen, etwa einer Zählung nach Status oder einer Liste nach Ort. Bei einem Treffer läuft die Abfrage direkt, und die Antwort entsteht aus ihrem Ergebnis, ohne Modellaufruf.
+1. **Erkennen.** NimBit AI versucht zuerst, Ihre Frage einem bekannten Muster zuzuordnen, etwa einer Zählung nach Status oder einer Liste nach Ort. Bei einem Treffer läuft die Abfrage direkt, und die Antwort entsteht aus ihrem Ergebnis, ohne Modellaufruf.
 2. **Nachschlagen.** Andere Fragen gehen an das Modell, das Abfragen wählt, die Ergebnisse liest und weitere wählt. Eine Frage bekommt standardmäßig höchstens sechs Runden.
 3. **Schreiben.** Das Modell liefert eine strukturierte Antwort. Jeder Satz verweist auf seinen Beleg.
 4. **Prüfen.** Die Antwort wird geprüft, bevor Sie sie sehen. Siehe unten.
 5. **Zeigen.** Sie erhalten den Text, die Zeilen, Diagramme oder Abschnitte, aus denen er stammt, und die ausgeführten Schritte.
 
-Eine Frage läuft standardmäßig bis zu zwei Minuten. Sie endet auch, wenn Ihre Anmeldung bald abläuft. Nimble sagt das dann und bittet Sie, noch einmal zu fragen.
+Eine Frage läuft standardmäßig bis zu zwei Minuten. Sie endet auch, wenn Ihre Anmeldung bald abläuft. NimBit AI sagt das dann und bittet Sie, noch einmal zu fragen.
 
 ## Quellenangaben {#citations}
 
@@ -80,16 +80,16 @@ Eine fehlgeschlagene Prüfung bekommt einen Reparaturversuch. Schlägt sie erneu
 
 Ein Modell muss Tool Calling unterstützen. Ohne eines funktionieren Zählungen, Listen und Nachschlagen weiterhin, und andere Fragen zeigen **Für diese Frage ist ein KI-Modell nötig**. Modelle registrieren und ordnen: siehe [Das KI-Modell wählen](./ai-model.mdx). **Details** unter einer Antwort zeigt, welches Modell geantwortet hat und wie viele Modellaufrufe es brauchte. Eine Zählung, die ein bekanntes Muster beantwortet, zeigt null.
 
-Die Frage und die von Nimble gesammelten Belege gehen an den Anbieter des Modells, das antwortet. Registrieren Sie nur Modelle, deren Anbieter Ihre Organisation freigegeben hat.
+Die Frage und die von NimBit AI gesammelten Belege gehen an den Anbieter des Modells, das antwortet. Registrieren Sie nur Modelle, deren Anbieter Ihre Organisation freigegeben hat.
 
 ## Grenzen {#limits}
 
 - Die Prüfungen verifizieren Zahlen, Einheiten und Quellenangaben. Sie verifizieren nicht, ob das Modell die Belege richtig gelesen hat. Öffnen Sie eine Quelle, wenn eine Entscheidung von der Antwort abhängt.
-- Fragen nach Ursachen finden, was sich rund um das Event geändert hat. Nimble sagt, wenn ein Befund eine Korrelation und kein Beweis ist.
+- Fragen nach Ursachen finden, was sich rund um das Event geändert hat. NimBit AI sagt, wenn ein Befund eine Korrelation und kein Beweis ist.
 - Es kennt nur die Datensätze, Messwerte und indizierten Dokumente Ihres Tenants. Es hat keinen Webzugriff und kennt keine anderen Tenants.
 - Eine Frage, die die Belege nicht beantworten können, endet als **Ich habe keine passenden Daten gefunden.** oder **Das liegt außerhalb dessen, was ich aus Ihrem Graphen beantworten kann.**
-- Passt ein Name auf mehrere Datensätze, stellt Nimble eine Rückfrage statt zu raten.
-- Ein leeres Feld lässt sich nicht filtern. Nimble sagt **Nicht erfasst**.
+- Passt ein Name auf mehrere Datensätze, stellt NimBit AI eine Rückfrage statt zu raten.
+- Ein leeres Feld lässt sich nicht filtern. NimBit AI sagt **Nicht erfasst**.
 - Ein Dokument, das nicht indiziert ist, kann nicht gelesen werden. {/* TODO(product): which file types and maximum size does document indexing accept? The source page says PDF, Office, text, Markdown, CSV, HTML up to 50 MB; this is not confirmed in the service code. */}
 - Die Qualität der Antworten folgt der Qualität Ihres Graphen. Siehe [Datenqualität](./data-health.mdx).
 
