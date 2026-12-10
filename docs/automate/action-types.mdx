@@ -13,7 +13,7 @@ Each place that runs actions offers a different list. The list per place comes f
 
 | Place | Action types | Runs |
 | --- | --- | --- |
-| **Rule**, **Actions** node | **Notification**, **Notification channel**, **Email**, **Webhook**, **Event**, **Update Measures** | When the rule's trigger fires |
+| **Rule**, **Actions** node | **Notification**, **Notification channel**, **Email**, **Webhook**, **Event**, **Update Measures**, **Plan work** | When the rule's trigger fires |
 | **Event type**, **Actions** tab | **Notification**, **Notification channel**, **Email**, **Webhook** | When an event of that type is created, except events that close an episode. A new action starts switched off: turn on **Active**. |
 | **Thing type** or **thing**, **Actions** tab | **Webhook**, **Azure C2D**, **MQTT** | When a person, a dashboard or the API fires it |
 
@@ -147,6 +147,20 @@ Creates an event. Rules only.
 
 Writes values to measures of the thing type. Rules only, and only with a **Start** node set to **Thing type**. You enter a JSON object that maps measure names to values. The measures must exist on the thing type.
 
+## Plan work
+
+Creates planned work on the thing the rule fired for. Rules only. A rule never creates a second open planned work for the same thing while one is open.
+
+| Field | Meaning |
+| --- | --- |
+| **Title** | Required. The title of the planned work. |
+| **Checklist templates** | Optional. Up to 5 published templates; each becomes a required checklist on the work. |
+| **Due** | **Hours after the rule fires**, with **Hours after firing**, or **On a date and time**, with **Due date and time**. |
+| **Show in advance (hours)** | Optional. How long before it is due the work appears. Empty: at once. |
+| **Assignee (optional)** | Optional. |
+
+See [Set up a service plan](./checklists/service-plan.mdx#plan-work-from-a-rule).
+
 ## MQTT
 
 A command published to one device. Thing actions only. Works for devices connected with the provider **Nimbit**.
@@ -208,3 +222,4 @@ A refused run is not offered for retry on the canvas, because the same configura
 - [Rules, actions and reports](./rules-actions-reports.mdx)
 - [Call another system from a rule](./webhook-from-rule.mdx)
 - [Send a command to a device](./device-command.mdx)
+- [Act when a checklist is submitted](./checklists/on-submit.mdx)

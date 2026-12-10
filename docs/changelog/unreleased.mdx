@@ -52,6 +52,14 @@ This page lists changes merged since 0.12.5 (17 August 2026). They are not relea
 - Existing Catena-X connections show a warning that their policy vocabulary is not verified against a running connector.
 - People & access › API keys: the dataspace service account Nimbit manages shows **Managed by Nimbit** and can't be edited, given keys or deleted there.
 
+**Checklists and service plans**
+- Checklists: build a checklist template from scratch, from the library or from a manual, publish it as a version and assign it to thing types, places or things. Fill it in on a thing, in steps or as a list, with notes, photos and reference pictures, or let a contractor fill it in through a guest link. See [Checklists and service plans](../automate/checklists/index.mdx).
+- A submitted checklist is a signed record. It can file a PDF on the thing, open an incident, notify people, set a measure, plan work, call a webhook or email the PDF. Submissions can be compared, flagged, approved, voided or corrected.
+- Service plans on the thing type's **Service** tab plan work by counter, by calendar or as a daily check, with levels where a bigger service covers a smaller one and a forecast of the due day.
+- Planned work: plan a job on a thing, see open work by due date under **Automation › Checklists › Planned work**, assign several at once, and get push notifications. Walk one checklist over many things in a round.
+- Rules: the **Plan work** action, and the service plan state of a thing in conditions.
+- Dashboards: the **Checklist** widget.
+
 **Automation**
 - Webhook actions: a webhook with its own URL sends only to the origin saved in its URL and to the origins on its new **Allowed destinations** list, which you edit below the URL. Wildcards such as `*.example.com` are allowed on actions without credentials. A host from a placeholder needs at least one allowed destination. The action list shows **Review destinations** on an action that still needs one.
 - Webhook actions: a run IoT Breeze refuses before sending anything is logged as **Refused** (`BLOCKED` in the API), with the refused host and a reason code, its own color and its own filter chip. **Failed** stays for a target that answered with an error. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).

@@ -1,0 +1,112 @@
+---
+title: Checklisten-Felder, Status und Ergebnisse
+sidebar_label: Referenz
+sidebar_position: 8
+description: Die Feldtypen einer Checklisten-Vorlage, die Status von Vorlagen, Durchläufen, Runden und Plänen, die Events, die Checklisten senden, und ihre Grenzen.
+type: reference
+translated_from: 6a91a54e
+---
+
+Die Feldtypen, Status, Events und Grenzen von Checklisten und Wartungsplänen. Wie sie zusammenspielen, lesen Sie unter [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx).
+
+## Feldtypen {#field-types}
+
+Im Editor wählen Sie diese unter **Feld hinzufügen · ziehen oder klicken**.
+
+| Feldtyp | Erfasst | Nicht bestanden, wenn |
+| --- | --- | --- |
+| **Prüfpunkt (erledigt / nicht erledigt)** | **Erledigt** oder **Nicht erledigt** | **Nicht erledigt** |
+| **Bestanden / nicht bestanden** | **In Ordnung**, **Nicht in Ordnung** oder **N. z.** | **Nicht in Ordnung** |
+| **Einzelauswahl** | Eine Option | Die Option ist als **Befund** markiert |
+| **Mehrfachauswahl** | Mehrere Optionen | Eine gewählte Option ist als **Befund** markiert |
+| **Zahl** | Eine Zahl mit Einheit | Jenseits einer Befundgrenze |
+| **Zählerstand** | Einen Zählerwert, mit dem Live-Wert des gewählten Messwerts des Things | Jenseits einer Befundgrenze |
+| **Messwert** | Einen gemessenen Wert, mit dem Live-Wert des Things und **Live-Wert übernehmen** | Jenseits einer Befundgrenze |
+| **Text** | Freitext | Nie |
+| **Datum** | Ein Datum | Nie |
+| **Foto** | Ein oder mehrere Fotos | Nie |
+| **Unterschrift** | Eine gezeichnete Unterschrift mit **Name der unterzeichnenden Person** | Nie |
+| **Verwendete Teile** | Teile mit **Teilenummer**, **Beschreibung**, **Menge** und **Einheit** | Nie |
+| **Abschnitt** | Gruppiert Felder, optional einmal je Eintrag wiederholt | — |
+
+Eine Zahl oder ein Messwert jenseits einer Warngrenze zeigt eine Warnung. Mit **Warnung als Befund werten** gilt das Feld stattdessen als nicht bestanden.
+
+## Status von Vorlagen {#template-statuses}
+
+| Status | Bedeutung |
+| --- | --- |
+| **Entwurf** | Noch nicht veröffentlicht. Nichts kann ausgefüllt werden. |
+| **Veröffentlicht** | Mindestens eine Version ist veröffentlicht. Neue Durchläufe starten auf der neuesten. |
+| **Archiviert** | Keine neuen Durchläufe. Bestehende Durchläufe bleiben. |
+
+## Status und Ergebnisse von Durchläufen {#run-statuses-and-results}
+
+| Status | Bedeutung |
+| --- | --- |
+| **In Bearbeitung** | Ein Entwurf, der beim Ausfüllen gespeichert wird. |
+| **Wartet auf Freigabe** | Eingereicht, wartet darauf, dass jemand anderes ihn freigibt. |
+| **Abgeschickt** | Unterschrieben und endgültig. |
+| **Korrigiert** | Durch eine Korrektur ersetzt, auf die er verweist. |
+| **Ungültig** | Bleibt erhalten, zählt aber nicht mehr für die Einhaltung, das letzte Ergebnis oder eine tägliche Prüfung. |
+| **Verworfen** | Ein verworfener Entwurf. Bleibt erhalten, kann nicht eingereicht werden. |
+
+Das Ergebnis eines eingereichten Durchlaufs ist **Bestanden** oder **Nicht bestanden**. Er besteht nicht, wenn mindestens eine Antwort ein Befund ist oder wenn die Bewertung unter der Bestehensgrenze der Vorlage liegt.
+
+## Status von geplanter Arbeit und Wartungsplänen {#planned-work-and-service-plan-states}
+
+| Wo | Status |
+| --- | --- |
+| Seite **Geplante Arbeit** | **Überfällig**, **Diese Woche fällig**, **Später** |
+| Thing in einem Zähler- oder Kalenderplan | **Im Plan**, **Bald fällig**, **Überfällig**, **Noch nicht genug Daten** |
+| Ein Fälligkeitspunkt auf der Zeitachse des Plans | **Erledigt**, **Als Nächstes fällig**, **Geplant**, **Überfällig**, **Übersprungen** |
+| Thing in einer täglichen Prüfung, heute | **Offen**, **Erledigt**, **Versäumt**, **Nicht nötig**, **Heute keine Prüfung** |
+| Runde | **Offen**, **Erledigt**, **Abgebrochen** |
+
+Eine tägliche Prüfung, die bis zum nächsten Abgleich nicht erledigt ist, wird **Versäumt**. Mit einer **Nutzungs-Telemetrie (optional)**, die sich an diesem Tag nicht bewegt hat, wird sie stattdessen **Nicht nötig**.
+
+## Events {#events}
+
+| Event | Gesendet, wenn |
+| --- | --- |
+| `checklist.submitted` | Ein Durchlauf eingereicht wird, oder freigegeben, wenn die Vorlage eine Freigabe verlangt |
+| `checklist.failed` | Ein eingereichter Durchlauf nicht bestanden hat, zusätzlich zu `checklist.submitted` |
+| `checklist.overdue` | Geplante Arbeit ihr Fälligkeitsdatum plus Kulanz überschreitet. Einmal je geplanter Arbeit. |
+| `checklist.flagged` | Eine Antwort nach dem Einreichen als Befund markiert wird. Schweregrad Warnung. |
+
+Regeln und Vorfallsrichtlinien können darauf reagieren. Siehe [Events, Vorfälle und Benachrichtigungen](../../watch/events-incidents-notifications.mdx).
+
+## Wartungsplan-Status in Regeln {#service-plan-state-in-rules}
+
+Bei Things, deren Typ einen Zählerplan hat, können Regeln den Status des Plans als Tags des Events lesen. Jeder Wert ist Text.
+
+| Tag | Wert |
+| --- | --- |
+| `servicePlan.state` | `ok`, `due_soon`, `overdue` oder `no_data` |
+| `servicePlan.overdue` | `true` oder `false` |
+| `servicePlan.nextLevel` | Der Name der nächsten fälligen Stufe, etwa `1000 h service` |
+| `servicePlan.nextDuePoint` | Der Zählerwert, bei dem die nächste Wartung fällig ist |
+| `servicePlan.remaining` | Zählereinheiten bis zur nächsten Wartung; negativ, sobald sie überschritten ist |
+| `servicePlan.forecastDate` | Der prognostizierte Fälligkeitstag, `YYYY-MM-DD` in der Zeitzone des Tenants (Europe/Berlin, wenn keine eingestellt ist) |
+| `servicePlan.rate` | Zählereinheiten pro Tag |
+
+Vergleichen Sie mit `event.TagValue("servicePlan.state") == "overdue"`. Ein Wert, den der Plan nicht hat, etwa eine Prognose ohne genug Daten, fehlt. Prüfen Sie ihn daher mit `event.HasTag("servicePlan.forecastDate")`.
+
+## Grenzen {#limits}
+
+| Was | Grenze |
+| --- | --- |
+| Felder in einer Vorlage | 200 |
+| Referenzbilder und -dokumente je Feld | 10 |
+| Datei an einer Antwort | Fotos (JPEG, PNG, WebP, HEIC) oder PDFs, je 20 MB |
+| Zählerpläne je Thing-Typ | 1 |
+| Vorlaufzeit eines Plans | 0 bis 365 Tage; Standard 14 Tage, oder 10 % des Intervalls, wenn kürzer |
+| Kulanz eines Plans | 0 bis 3650 Tage |
+| Checklisten-Vorlagen in der Aktion **Arbeit planen** einer Regel | 5 |
+| Gastlink | Eine Einreichung, innerhalb von 7 Tagen |
+| CSV der verwendeten Teile | Die neuesten 10.000 Teile |
+| Webhook | Bis zu 5 Versuche; der Formatierer läuft höchstens 1 Sekunde, ohne Netzwerk |
+
+## Verwandte Seiten {#related}
+
+- [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx) · [Einen Wartungsplan einrichten](./service-plan.mdx)
+- [Einreichungen und Nachweise prüfen](./review-submissions.mdx)

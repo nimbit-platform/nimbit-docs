@@ -5,7 +5,7 @@ description: Der Vorfalls-Workflow, seine Schaltflächen, die nötigen Berechtig
 type: reference
 app:
   routes: ["/incidents", "/incidents/:id", "/alerting/incident-policies/:id", "/alerting/incident-settings"]
-translated_from: be26cb0
+translated_from: ea8697a3
 ---
 
 Vorfallszustände, Workflow-Schaltflächen, Richtlinieneinstellungen und mandantenweite Vorfallseinstellungen.
@@ -128,6 +128,8 @@ Ihre eigenen Namen über den fünf Kategorien. Automatisierungen und automatisch
 ### Lösungsgründe {#resolution-reasons}
 
 Die Gründe, aus denen eine Person beim Lösen wählt. Mindestens einer muss existieren, bevor jemand lösen kann. Ein Grund, der verwendet wird, lässt sich nicht löschen. Löst eine Richtlinie einen Vorfall, erfasst sie **Bedingung beendet** oder **Lösungs-Event**.
+
+Der Grund **Übersprungen** wird für Sie angelegt. Bei geplanter Arbeit löst er die Arbeit, obwohl eine erforderliche Checkliste nicht eingereicht ist, und verlangt eine Notiz mit dem Grund. Sie können ihn umbenennen. Siehe [Arbeit planen und verfolgen](../automate/checklists/planned-work.mdx#do-the-work).
 
 ### Benutzerdefinierte Felder {#custom-fields}
 

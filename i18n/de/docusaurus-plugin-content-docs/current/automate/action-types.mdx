@@ -14,7 +14,7 @@ Jeder Ort, der Aktionen ausführt, bietet eine andere Liste. Zuerst kommt die Li
 
 | Ort | Aktionstypen | Läuft |
 | --- | --- | --- |
-| **Regel**, Knoten **Aktionen** | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook**, **Ereignis**, **Telemetrien aktualisieren** | Wenn der Auslöser der Regel feuert |
+| **Regel**, Knoten **Aktionen** | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook**, **Ereignis**, **Telemetrien aktualisieren**, **Arbeit planen** | Wenn der Auslöser der Regel feuert |
 | **Event-Typ**, Tab **Aktionen** | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook** | Wenn ein Event dieses Typs entsteht, außer bei Events, die eine Episode beenden. Eine neue Aktion startet ausgeschaltet: Schalten Sie **Aktiv** ein. |
 | **Thing-Typ** oder **Thing**, Tab **Aktionen** | **Webhook**, **Azure C2D**, **MQTT** | Wenn eine Person, ein Dashboard oder die API sie auslöst |
 
@@ -148,6 +148,20 @@ Erzeugt ein Event. Nur in Regeln.
 
 Schreibt Werte in Messwerte des Thing-Typs. Nur in Regeln, und nur mit einem Knoten **Start**, der auf **Thing-Typ** steht. Sie geben ein JSON-Objekt ein, das Messwertnamen auf Werte abbildet. Die Messwerte müssen am Thing-Typ existieren.
 
+## Arbeit planen {#plan-work}
+
+Legt geplante Arbeit an dem Thing an, für das die Regel ausgelöst hat. Nur in Regeln. Eine Regel legt keine zweite offene geplante Arbeit für dasselbe Thing an, solange eine offen ist.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Titel** | Pflicht. Der Titel der geplanten Arbeit. |
+| **Checklisten-Vorlagen** | Optional. Bis zu 5 veröffentlichte Vorlagen; jede wird eine erforderliche Checkliste der Arbeit. |
+| **Fälligkeit** | **Stunden nach Auslösung der Regel** mit **Stunden nach Auslösung**, oder **Zu einem festen Zeitpunkt** mit **Fälligkeitsdatum und -uhrzeit**. |
+| **Vorlauf (Stunden)** | Optional. Wie lange vor der Fälligkeit die Arbeit erscheint. Leer: sofort. |
+| **Zugewiesen an (optional)** | Optional. |
+
+Siehe [Einen Wartungsplan einrichten](./checklists/service-plan.mdx#plan-work-from-a-rule).
+
 ## MQTT {#mqtt}
 
 Ein Befehl, der an ein Gerät veröffentlicht wird. Nur Thing-Aktionen. Funktioniert für Geräte, die mit dem Konnektor **Nimbit** verbunden sind.
@@ -209,3 +223,4 @@ Ein abgelehnter Lauf wird im Canvas nicht zum erneuten Versuch angeboten, weil d
 - [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)
 - [Aus einer Regel ein anderes System aufrufen](./webhook-from-rule.mdx)
 - [Einen Befehl an ein Gerät senden](./device-command.mdx)
+- [Handeln, wenn eine Checkliste eingereicht wird](./checklists/on-submit.mdx)

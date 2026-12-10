@@ -1,0 +1,93 @@
+---
+title: Arbeit planen und verfolgen
+sidebar_label: Geplante Arbeit und Runden
+sidebar_position: 7
+description: Planen Sie einen Auftrag an einem Thing, sehen Sie offene geplante Arbeit nach Fälligkeit, weisen Sie sie zu, lassen Sie sich bei Fälligkeit benachrichtigen, und arbeiten Sie eine Checkliste in einer Runde an vielen Things ab.
+type: how-to
+app:
+  routes: ["/automation/checklists/planned", "/automation/checklists/rounds", "/automation/checklists/rounds/:id"]
+translated_from: 4ff70640
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Planen Sie einen Auftrag an einem Thing von Hand, behalten Sie alle offene geplante Arbeit im Blick, und arbeiten Sie dieselbe Checkliste in einer Runde an mehreren Things ab. Woher geplante Arbeit kommt, lesen Sie unter [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx#planned-work).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Um Arbeit zu planen und geplante Arbeit zu sehen, brauchen Sie die Berechtigung, Vorfälle anzulegen und zu lesen. Um sie zuzuweisen, brauchen Sie außerdem die Berechtigung, Vorfälle zu bearbeiten.
+- Um eine Runde zu starten und ihre Checklisten auszufüllen, brauchen Sie die Berechtigung, Checklisten zu starten.
+
+## Arbeit von Hand planen {#plan-work-by-hand}
+
+1. Öffnen Sie das Thing und wählen Sie **⋯** in seinem Kopfbereich, dann **Arbeit planen**. Oder wählen Sie unter **Vorfälle** **Arbeit planen** und wählen Sie das **Thing**.
+2. Geben Sie einen **Titel** ein und wählen Sie, wann die Arbeit **Fällig** ist.
+3. Wählen Sie optional eine Person unter **Zuständig** und eine **Checkliste**. Die Checkliste wird für die Person angehängt, die die Arbeit ausführt.
+4. Wählen Sie **Arbeit planen**.
+
+Die Arbeit erscheint als geplante Arbeit am Thing. Wählen Sie unter **Vorfälle** als **Vorfallstyp** **Geplante Arbeiten**, um nur geplante Arbeit zu sehen.
+
+## Geplante Arbeit sehen und zuweisen {#see-and-assign-planned-work}
+
+Öffnen Sie **Automatisierung › Checklisten** und wählen Sie **Geplante Arbeit**. Die Seite listet offene geplante Arbeit nach Fälligkeit in drei Gruppen: **Überfällig**, **Diese Woche fällig** und **Später**. Jede Zeile zeigt die **Arbeit**, das **Thing**, wann sie **Fällig** ist, und wer **Zuständig** ist.
+
+So weisen Sie mehrere auf einmal zu:
+
+1. Haken Sie die Zeilen an, oder wählen Sie in einer Gruppe **Alle auswählen**.
+2. Wählen Sie **Ausgewählte zuweisen (n)**.
+3. Wählen Sie die Person und bestätigen Sie. Alle angehakten Einträge gehen an dieselbe Person. Lassen Sie das Feld leer, um die Zuweisung aufzuheben.
+
+<Screenshot
+  page="automate/checklists/planned-work"
+  id="01-planned"
+  route="/automation/checklists/planned"
+  state="Planned work page with two overdue rows, three rows due this week and some later, two rows checked and Assign selected (2) shown"
+  alt="Die Seite Geplante Arbeit mit Arbeit nach Fälligkeit gruppiert und zwei zum Zuweisen ausgewählten Zeilen"
+/>
+
+Auf der Startseite zeigt **Für Sie zu tun**, was **Überfällig**, **Heute fällig** und **Mir zugewiesen** ist, mit **Alle geplante Arbeit**, um die ganze Liste zu öffnen.
+
+## Die Arbeit erledigen {#do-the-work}
+
+Öffnen Sie die geplante Arbeit. Ihr Bereich **Checklisten** listet die angehängten Checklisten als **Erforderlich** oder **Optional**. Wählen Sie **Checkliste ausfüllen**, um eine auszufüllen. Siehe [Eine Checkliste ausfüllen](./fill-in.mdx).
+
+Sobald die letzte erforderliche Checkliste eingereicht ist und keine nicht bestanden hat, erledigt sich die Arbeit selbst. Hat ihr Wartungsplan **Beim Einreichen erledigen** ausgeschaltet, wechselt sie auf „in Bearbeitung“, und Sie erledigen sie.
+
+Solange eine erforderliche Checkliste nicht eingereicht ist, lässt sich die Arbeit nicht erledigen. Wird die Arbeit nicht gemacht, erledigen Sie sie mit dem Grund **Übersprungen** und schreiben Sie in die Notiz, warum. Der Plan geht weiter, und das Überspringen zählt gegen die Einhaltung.
+
+## Bei Fälligkeit benachrichtigt werden {#get-told-when-work-is-due}
+
+Geplante Arbeit ist überfällig, sobald ihr Fälligkeitsdatum plus die Kulanz des Plans vorbei ist. IoT Breeze sendet dann einmal das Event `checklist.overdue`, hebt den Schweregrad auf Warnung an, falls er niedriger war, und benachrichtigt die zuständige Person, die Beobachter und die Leser des Things.
+
+Um Push-Benachrichtigungen zu geplanter Arbeit zu bekommen, öffnen Sie Ihre Benutzereinstellungen und schalten Sie unter Benachrichtigungen **Geplante Arbeit** ein. Sie bekommen dann neue Arbeit, die Ihnen zugewiesen wird, um 07:00 Uhr in der Zeitzone des Tenants (Europe/Berlin, wenn keine eingestellt ist) eine Übersicht der heute fälligen Arbeit, und überfällige Arbeit.
+
+## Eine Runde abarbeiten {#walk-a-round}
+
+Eine Runde arbeitet eine Checkliste an mehreren Things nacheinander ab, zum Beispiel an jeder Pumpe in einer Halle.
+
+1. Öffnen Sie **Automatisierung › Checklisten**, wählen Sie **Runden**, dann **Neue Runde**.
+2. Geben Sie optional einen **Name** ein. Leer übernimmt die Runde den Namen der Checkliste.
+3. Wählen Sie die **Checkliste**.
+4. Wählen Sie unter **Abzuarbeitende Things**:
+   - **Alles an einem Ort**: jedes Thing, das Sie am **Ort** oder darunter sehen, nach Name.
+   - **Ausgewählte Things**: die **Things, in Reihenfolge**.
+5. Wählen Sie **Runde starten**.
+
+Die Runde listet jedes Thing mit seinem Stand: **Nicht begonnen**, ein Entwurf in Bearbeitung oder erledigt. Wählen Sie **Ausfüllen** beim nächsten Thing, oder **Fortsetzen** bei einem Entwurf. Nach dem Einreichen bringt Sie **Als Nächstes: \<Thing\>** weiter. Ein Thing, das gerade jemand anderes ausfüllt, zeigt **In Bearbeitung von \<Name\>**.
+
+Die Runde ist **Erledigt**, wenn jedes Thing erledigt ist. Um früher aufzuhören, wählen Sie **Runde abbrechen**. Bereits eingereichte Durchläufe bleiben, Entwürfe auch.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Arbeit, die Sie geplant haben, erscheint unter **Geplante Arbeit** in der Gruppe ihrer Fälligkeit. Die Liste einer Runde zeigt **n von m** erledigte Things.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Arbeit planen fehlt am Thing**: Ihnen fehlt die Berechtigung, Vorfälle anzulegen.
+- **„An diesem Ort siehst du kein Thing“**: Der Ort hat kein Thing, das Sie sehen. Wählen Sie einen anderen Ort, oder **Ausgewählte Things**.
+- **„Jemand anderes füllt das gerade aus“**: Eine andere Person hat einen Entwurf dieser Checkliste am Thing. Warten Sie darauf, oder machen Sie mit dem nächsten Thing weiter.
+
+## Verwandte Seiten {#related}
+
+- [Einen Wartungsplan einrichten](./service-plan.mdx) · [Eine Checkliste ausfüllen](./fill-in.mdx)
+- [Einen Vorfall bearbeiten](../../watch/work-an-incident.mdx)

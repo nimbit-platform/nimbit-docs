@@ -1,0 +1,111 @@
+---
+title: Checklisten, Wartungspläne und geplante Arbeit
+sidebar_label: So funktionieren Checklisten
+sidebar_position: 1
+description: Wie Checklisten-Vorlagen, Durchläufe, Befunde, Wartungspläne und geplante Arbeit in IoT Breeze zusammenhängen.
+type: concept
+translated_from: a6542f0
+---
+
+Eine Checkliste hält fest, dass eine Person ein Thing geprüft, gewartet oder kontrolliert hat, als unterschriebene Aufzeichnung, die sich danach nicht mehr ändern lässt. Ein Wartungsplan legt fest, wann diese Arbeit für jedes Thing eines Typs fällig ist, und legt rechtzeitig geplante Arbeit an. Zusammen ersetzen sie das Papierformular und die Tabelle mit Fälligkeiten.
+
+```mermaid
+flowchart LR
+  SP[Wartungsplan] -->|bald fällig| PW[Geplante Arbeit]
+  RU[Regel: Arbeit planen] --> PW
+  PW --> RN[Durchlauf einer Vorlage]
+  TH[Tab Checklisten des Things] --> RN
+  RN -->|einreichen| SUB[Einreichung]
+  SUB --> OUT[PDF, Events, Aktionen]
+  SUB -->|Befund| INC[Vorfall, Folgearbeit]
+  SUB -->|erledigt| SP
+```
+
+## Die Bestandteile {#the-parts}
+
+| Bestandteil | Was es ist |
+| --- | --- |
+| **Checklisten-Vorlage** | Das Formular: Felder in Abschnitten, mit Grenzwerten, die entscheiden, was als Befund zählt. Sie hat eine Kategorie (**Wartung**, **Inspektion**, **Bedienerprüfung** oder **Sicherheit**). Sie bearbeiten einen Entwurf und veröffentlichen ihn als nummerierte Version. |
+| **Zuweisung** | Welche Things eine Vorlage bekommen: jedes Thing eines Thing-Typs, die Things an einem Ort oder einzelne Things. Ein Thing kann eine Checkliste ausschalten, die es von seinem Typ bekommt. |
+| **Durchlauf** | Ein einzelnes Ausfüllen einer Vorlage an einem Thing. Er beginnt als Entwurf, der beim Ausfüllen laufend speichert, und wird zur Einreichung, wenn er eingereicht wird. |
+| **Einreichung** | Der eingereichte Durchlauf: unterschrieben, eingefroren und aufbewahrt. Sie hat ein Ergebnis, sendet Events, kann ein PDF am Thing ablegen und die Aktionen der Vorlage ausführen. |
+| **Befund** | Eine Antwort, die nicht bestanden hat: **Nicht in Ordnung**, eine Option, die als Befund zählt, ein Wert jenseits einer Befundgrenze. Ein Durchlauf mit einem Befund ist nicht bestanden. |
+| **Geplante Arbeit** | Ein Vorfall der Art **Geplante Arbeiten**, mit einem Fälligkeitsdatum und den Checklisten, die auszufüllen sind. Sie kommt aus einem Wartungsplan, einer Regel, einer Folgearbeit oder von einer Person. |
+| **Wartungsplan** | Liegt an einem Thing-Typ und gilt für jedes Thing dieses Typs. Er plant Arbeit nach einem Zähler, nach Kalender oder als tägliche Prüfung. |
+
+## Vorlagen und Versionen {#templates-and-versions}
+
+Sie ändern eine Vorlage in ihrem Entwurf. Beim Veröffentlichen wird der Entwurf zur nächsten Version, zum Beispiel Version 3. Neue Durchläufe starten mit der neuesten veröffentlichten Version. Ein bereits begonnener Durchlauf behält die Version, mit der er begonnen hat, und eine veröffentlichte Version ändert sich nie. So zeigt jede Einreichung genau die Fragen, die gestellt wurden. Jedes Feld behält seinen Schlüssel über alle Versionen, damit der Verlauf dieselbe Frage vergleicht.
+
+Das Archivieren einer Vorlage verhindert neue Durchläufe und nimmt sie aus der Liste jedes Things. Durchläufe und Einreichungen bleiben erhalten.
+
+## Durchläufe, Ergebnisse und Befunde {#runs-results-and-findings}
+
+Jede Antwort wird bei der Eingabe gegen die Grenzwerte ihres Felds geprüft. Eine Antwort jenseits einer Warngrenze zeigt eine **Warnung**, jenseits einer Befundgrenze ist sie ein **Befund**. Ein Feld kann so eingestellt sein, dass es eine Warnung als Befund wertet. Das Ergebnis des Durchlaufs folgt aus den Antworten:
+
+- **Bestanden**: kein Befund.
+- **Nicht bestanden**: mindestens ein Befund, oder eine Punktzahl unter der Bestehensgrenze der Vorlage.
+
+Eine Vorlage kann auch eine Freigabe verlangen: Ein eingereichter Durchlauf wartet dann als **Wartet auf Freigabe**, bis eine andere Person ihn freigibt, und nichts, was er auslöst, geschieht vorher. Alle Status finden Sie unter [Checklisten-Felder, Status und Ergebnisse](./reference.mdx).
+
+## Was eine Einreichung auslöst {#what-a-submission-sets-off}
+
+Jede Einreichung sendet das Event `checklist.submitted`, eine nicht bestandene zusätzlich `checklist.failed`. Regeln und Vorfallsrichtlinien können darauf reagieren. Darüber hinaus legt der Tab **Beim Absenden** der Vorlage fest, was sonst noch geschieht:
+
+- ein PDF der Aufzeichnung, abgelegt in den Dokumenten des Things;
+- Aktionen wie **Incident eröffnen**, **Benachrichtigen**, **Arbeit planen**, **Webhook** oder **PDF per E-Mail senden**.
+
+Eine neue Vorlage bringt eine Aktion mit: einen Vorfall eröffnen, wenn eine Einreichung nicht bestanden ist. Die Person, die ausfüllt, kann außerdem für jeden Befund Folgearbeit planen. Der Vorfall meldet den Fehler, die Folgearbeit plant die Behebung. Siehe [Handeln, wenn eine Checkliste eingereicht wird](./on-submit.mdx).
+
+## Geplante Arbeit {#planned-work}
+
+Geplante Arbeit ist ein Vorfall mit einem Fälligkeitsdatum. Sie erscheint unter **Vorfälle** auf der Seite **Geplante Arbeiten**, im Tab **Checklisten** des Things und auf der Startseite. Die angehängten Checklisten sind erforderlich oder optional. Solange eine erforderliche Checkliste nicht eingereicht ist, lässt sich die Arbeit nicht abschließen, außer Sie überspringen sie mit einer Begründung.
+
+Sobald geplante Arbeit ihr Fälligkeitsdatum plus die Kulanzzeit des Plans überschritten hat, ist sie überfällig: IoT Breeze sendet einmal das Event `checklist.overdue`, hebt den Schweregrad auf Warnung an, falls er niedriger war, und benachrichtigt die zugewiesene Person, die Beobachter und die Leser des Things.
+
+## Wartungspläne {#service-plans}
+
+Ein Wartungsplan liegt an einem Thing-Typ, in dessen Tab **Wartung**. Er gilt für jedes Thing des Typs, ohne Einstellungen je Thing. Ein Thing, das etwas anderes braucht, bekommt stattdessen eine Regel mit einer Aktion **Arbeit planen**.
+
+| Art | Plant Arbeit | Beispiel |
+| --- | --- | --- |
+| **Zähler** | Alle N Einheiten eines Zähler-Messwerts, optional auch alle N Monate, je nachdem, was zuerst eintritt | Kleine Wartung alle 500 h, große Wartung alle 1000 h |
+| **Kalender** | Alle N Tage, Wochen, Monate oder Jahre | Jährliche Sicherheitsprüfung |
+| **Tägliche Prüfung** | Eine Prüfung pro Tag an gewählten Wochentagen. Keine geplante Arbeit, nur eine Prüfung, die pro Tag fällig ist. | Staplerprüfung vor der Schicht |
+
+Ein Thing-Typ hat höchstens einen Zählerplan, und so viele Kalender- und Tagespläne, wie Sie brauchen.
+
+### Stufen: Die größere deckt die kleinere ab {#levels-bigger-covers-smaller}
+
+Ein Zähler- oder Kalenderplan hat eine oder mehrere Stufen, jede mit eigenem Intervall und eigener Checklisten-Vorlage. Die Stufe mit dem längeren Intervall ist die größere. Wo zwei Stufen am selben Punkt fällig werden, zum Beispiel bei 1000 h, wird nur die größere geplant, und ihre Einreichung erledigt beide.
+
+Die Fälligkeitspunkte stehen fest: Eine 500-h-Stufe ist bei 500, 1000, 1500 h und so weiter fällig. Eine verspätete Wartung verschiebt die späteren Fälligkeitspunkte nicht. Wird eine größere Wartung eingereicht, während frühere Punkte einer kleineren Stufe noch offen sind, bietet das Formular des Durchlaufs an, sie als durch die größere Wartung abgedeckt zu schließen.
+
+### Prognose {#forecast}
+
+Für einen Zählerplan liest IoT Breeze einmal am Tag den Zähler jedes Things und ermittelt, wie schnell er steigt. Die letzten 7 Tage zählen dabei stärker als die letzten 30. Aus dieser Rate sagt IoT Breeze den Tag voraus, an dem der nächste Fälligkeitspunkt erreicht wird, und legt die geplante Arbeit eine Vorlaufzeit vorher an. Erreicht der Zähler den Fälligkeitspunkt früher, wird die Arbeit sofort geplant. Nachdem die Arbeit angelegt ist, kann ihr Fälligkeitsdatum früher rücken, wenn die Maschine stärker läuft, aber nie später.
+
+Wenn die Checkliste einer Stufe eingereicht wird, gilt die Stufe beim aktuellen Zählerstand des Things als erledigt, nicht beim Wert, der ins Formular eingegeben wurde. So kann ein Tippfehler den Plan nicht aufhalten.
+
+## Die passende Art der Planung wählen {#choosing-how-to-plan-work}
+
+| Sie wollen | Verwenden Sie |
+| --- | --- |
+| Die gleiche Wartung für jedes Thing eines Typs | Einen [Wartungsplan](./service-plan.mdx) |
+| Arbeit, wenn eine Bedingung erfüllt ist, zum Beispiel Vibration über einem Grenzwert | Eine Regel mit einer Aktion **Arbeit planen**, siehe [Einen Wartungsplan einrichten](./service-plan.mdx#plan-work-from-a-rule) |
+| Einen Auftrag an einem Thing, jetzt | **Arbeit planen** am Thing, siehe [Arbeit planen und verfolgen](./planned-work.mdx) |
+| Die Behebung von etwas, das eine Checkliste gefunden hat | Eine Folgearbeit im Formular des Durchlaufs, siehe [Eine Checkliste ausfüllen](./fill-in.mdx) |
+| Die gleiche Prüfung an vielen Things in einem Gang | Eine Runde, siehe [Arbeit planen und verfolgen](./planned-work.mdx#walk-a-round) |
+
+## Grenzen {#limits}
+
+- Ein Thing-Typ hat höchstens einen Zählerplan.
+- Ein Wartungsplan hat keine Einstellungen je Thing.
+- Tägliche Prüfungen kennen keine Schichten: Für mehrere Prüfungen am Tag richten Sie mehrere Tagespläne ein.
+- Eine Einreichung lässt sich nicht ändern. Sie können eine Antwort nachträglich als Befund markieren, die Einreichung ungültig machen oder sie mit einer neuen korrigieren.
+
+## Verwandte Seiten {#related}
+
+- [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx) · [Einen Wartungsplan einrichten](./service-plan.mdx)
+- [Checklisten-Felder, Status und Ergebnisse](./reference.mdx)
+- [Events, Vorfälle und Benachrichtigungen](../../watch/events-incidents-notifications.mdx)

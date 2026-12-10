@@ -5,7 +5,7 @@ description: Ein Thing-Typ legt das Schema fest, Things sind die echten Geräte,
 type: concept
 app:
   routes: ["/devices/thing-types", "/devices/things", "/devices/interfaces"]
-translated_from: be26cb0
+translated_from: ea8697a3
 ---
 
 IoT Breeze trennt, was eine Art von Gerät ist, von den einzelnen Geräten. Ein **Thing-Typ** legt fest, welche Werte ein Gerät sendet und welche festen Angaben es hat. Ein **Thing** ist ein echtes Gerät, das einem Thing-Typ folgt. Ein **Interface** ist eine Menge von Feldern, die mehrere Thing-Typen teilen können, sodass ein Dashboard für alle funktioniert.
@@ -29,6 +29,7 @@ flowchart LR
 | **Interface** | Eine benannte, versionierte Menge von Feldern. Ein Thing-Typ, der es anhängt, erhält diese Felder. | **Geräte › Interfaces** |
 | **Messwert** | Ein Wert, den das Gerät über die Zeit sendet, etwa `temperature`. Ein **berechneter Messwert** wird beim Lesen mit einer Formel berechnet; siehe [Einen berechneten Messwert hinzufügen](./calculated-measures.mdx). | Schema eines Thing-Typs oder Interfaces |
 | **Eigenschaft** | Eine feste Angabe zum Gerät, etwa eine Seriennummer oder ein Nennvolumenstrom. | Schema eines Thing-Typs oder Interfaces |
+| **Wartungsplan** | Wann Wartung oder Prüfung für jedes Thing des Typs fällig ist, nach Zähler, Kalender oder als tägliche Prüfung. Siehe [Einen Wartungsplan einrichten](../automate/checklists/service-plan.mdx). | Tab **Wartung** eines Thing-Typs |
 
 Messwerte und Eigenschaften heißen zusammen Felder. Die vollständige Liste der Optionen steht unter [Messwert- und Eigenschaftstypen](./measure-types.mdx).
 

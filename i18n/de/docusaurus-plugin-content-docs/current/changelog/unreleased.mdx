@@ -53,6 +53,14 @@ Diese Seite listet Änderungen, die seit 0.12.5 (17. August 2026) zusammengefüh
 - Bestehende Catena-X-Verbindungen zeigen eine Warnung, dass ihr Richtlinienvokabular nicht gegen einen laufenden Connector geprüft ist.
 - Personen & Zugriff › API-Schlüssel: Das Dataspace-Dienstkonto, das Nimbit verwaltet, zeigt **Von Nimbit verwaltet** und lässt sich dort weder bearbeiten noch mit Schlüsseln versehen oder löschen.
 
+**Checklisten und Wartungspläne**
+- Checklisten: Erstellen Sie eine Checklisten-Vorlage von Grund auf, aus der Bibliothek oder aus einem Handbuch, veröffentlichen Sie sie als Version und weisen Sie sie Thing-Typen, Orten oder Things zu. Füllen Sie sie an einem Thing aus, in Schritten oder als Liste, mit Notizen, Fotos und Referenzbildern, oder lassen Sie eine Fremdfirma sie über einen Gastlink ausfüllen. Siehe [Checklisten und Wartungspläne](../automate/checklists/index.mdx).
+- Eine eingereichte Checkliste ist ein unterschriebener Nachweis. Sie kann ein PDF am Thing ablegen, einen Vorfall öffnen, Personen benachrichtigen, einen Messwert setzen, Arbeit planen, einen Webhook aufrufen oder das PDF per E-Mail senden. Einreichungen lassen sich vergleichen, markieren, freigeben, ungültig machen oder korrigieren.
+- Wartungspläne im Tab **Wartung** des Thing-Typs planen Arbeit nach Zähler, nach Kalender oder als tägliche Prüfung, mit Stufen, bei denen eine größere Wartung eine kleinere abdeckt, und einer Prognose des Fälligkeitstags.
+- Geplante Arbeit: Planen Sie einen Auftrag an einem Thing, sehen Sie offene Arbeit nach Fälligkeit unter **Automatisierung › Checklisten › Geplante Arbeit**, weisen Sie mehrere auf einmal zu und erhalten Sie Push-Benachrichtigungen. Gehen Sie eine Checkliste in einer Runde über viele Things durch.
+- Regeln: die Aktion **Arbeit planen** und der Stand des Wartungsplans eines Things in Bedingungen.
+- Dashboards: das Widget **Checkliste**.
+
 **Automatisierung**
 - Webhook-Aktionen: Ein Webhook mit eigener URL sendet nur an das in seiner URL gespeicherte Origin und an die Origins seiner neuen Liste **Erlaubte Ziele**, die Sie unterhalb der URL bearbeiten. Wildcards wie `*.example.com` sind bei Aktionen ohne Zugangsdaten erlaubt. Ein Host aus einem Platzhalter braucht mindestens ein erlaubtes Ziel. Die Aktionsliste zeigt **Ziele prüfen** bei einer Aktion, die noch eines braucht.
 - Webhook-Aktionen: Ein Lauf, den IoT Breeze ablehnt, bevor etwas gesendet wird, wird als **Abgelehnt** protokolliert (`BLOCKED` in der API), mit dem abgelehnten Host und einem Grundcode, eigener Farbe und eigenem Filter-Chip. **Fehlgeschlagen** bleibt für ein Ziel, das mit einem Fehler antwortete. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).

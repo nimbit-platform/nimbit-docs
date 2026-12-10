@@ -1,0 +1,131 @@
+---
+title: Handeln, wenn eine Checkliste eingereicht wird
+sidebar_label: Auf eine Einreichung reagieren
+sidebar_position: 3
+description: Legen Sie ein PDF ab, eröffnen Sie einen Vorfall, benachrichtigen Sie Personen, rufen Sie ein anderes System auf oder senden Sie das PDF per E-Mail, jedes Mal wenn eine Checkliste eingereicht wird.
+type: how-to
+app:
+  routes: ["/automation/checklists/:id", "/workspace/settings/checklist-pdf"]
+  primary: ["/workspace/settings/checklist-pdf"]
+translated_from: 6541e50
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Legen Sie fest, was nach dem Einreichen einer Checkliste passiert: das PDF am Thing und Aktionen wie ein Vorfall, eine Benachrichtigung, ein Webhook oder eine E-Mail. Wie das zusammenhängt, lesen Sie in [Checklisten, Wartungspläne und geplante Arbeit](./how-checklists-work.mdx#what-a-submission-sets-off).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen die Berechtigung, Checklisten-Vorlagen zu bearbeiten.
+- Für **PDF per E-Mail senden** müssen die Mail-Einstellungen des Tenants funktionieren. Für einen **Webhook** muss das empfangende System aus dem Internet über https erreichbar sein.
+
+Öffnen Sie **Automatisierung › Checklisten**, wählen Sie die Vorlage und öffnen Sie **Beim Absenden**. Diese Einstellungen gehören zur Vorlage, nicht zu einer Version: Eine Änderung gilt ohne Veröffentlichen für die nächste Einreichung.
+
+## Das Event {#the-event}
+
+**Ereignis** ist immer aktiv. Jede Einreichung sendet `checklist.submitted`, eine fehlgeschlagene zusätzlich `checklist.failed`. Regeln und Vorfallsrichtlinien können darauf reagieren. Siehe [Events, Vorfälle und Benachrichtigungen](../../watch/events-incidents-notifications.mdx).
+
+## Ein PDF am Thing ablegen {#file-a-pdf-on-the-thing}
+
+1. Lassen Sie unter **PDF** die Option **PDF am Ding ablegen** eingeschaltet. Jede Einreichung wird dann als PDF in den Dokumenten des Things gespeichert. Ist sie aus, wird kein PDF abgelegt. Es lässt sich aber weiterhin aus der Einreichung herunterladen.
+2. Wählen Sie, wie **Fotos** erscheinen: **Mit Zeitstempel**, **Klein, ohne Beschriftung** oder **Weglassen**.
+3. Geben Sie optional eine **Überschrift** ein. Sie ersetzt die kleine Überschrift über dem Namen der Checkliste.
+4. Wählen Sie, ob Sie **Anleitung jeder Frage drucken** und **Spalte mit Grenzwerten drucken** möchten.
+5. Wählen Sie **PDF-Einstellungen speichern**.
+
+Das PDF ist ein unterschriebener Nachweis: Sein Layout ist fest. Sein Aussehen wird einmal für den ganzen Tenant festgelegt, siehe [Das PDF mit Ihrem Branding versehen](#brand-the-pdf).
+
+## Eine Aktion hinzufügen {#add-an-action}
+
+Aktionen laufen der Reihe nach, wenn eine Einreichung zu ihrem Auslöser passt. Eine neue Vorlage hat bereits eine: **Incident eröffnen** bei **Fehlgeschlagene Einreichung**.
+
+1. Wählen Sie unter **Aktionen** für einen Auslöser **Aktion hinzufügen**:
+   - **Jede Einreichung**, bestanden oder nicht;
+   - **Fehlgeschlagene Einreichung**, wenn mindestens ein Feld fehlgeschlagen ist;
+   - **Ein Feld ist fehlgeschlagen**, wenn das gewählte **Feld** fehlgeschlagen ist.
+2. Wählen Sie den **Typ** und füllen Sie seine Einstellungen aus:
+
+   | Typ | Einstellungen |
+   | --- | --- |
+   | **Incident eröffnen** | **Schweregrad**, **Titel** (leer: „Checkliste fehlgeschlagen: \<Checkliste\>“), **Zuständig**. Ein Vorfall je Einreichung und Aktion. |
+   | **Messwert setzen** | **Messwert** (Schlüssel am Thing) und **Wert**, meist 0, um einen Zähler zurückzusetzen. |
+   | **Benachrichtigen** | **Empfänger**: **Diese Benutzer**, **Alle, die das Ding sehen können** oder **Die zuständige Person des eröffneten Incidents**; eine **Nachricht**. |
+   | **Ereignis senden** | Ein **Ereignistyp**, zusätzlich zu den beiden Events oben. |
+   | **Arbeit planen** | **Titel**, die **Checkliste für die Arbeit**, **Fällig in Tagen**, **Zuständig**. |
+   | **Webhook** | Siehe [Ein anderes System aufrufen](#call-another-system). |
+   | **PDF per E-Mail senden** | Siehe [Das PDF per E-Mail senden](#email-the-pdf). |
+
+3. Lassen Sie **Aktiviert** eingeschaltet und wählen Sie **Aktion speichern**.
+
+Ändern Sie die Reihenfolge der Aktionen mit den Pfeilen. Schalten Sie eine Aktion mit **Aktiviert** aus, statt sie zu löschen. Schlägt eine Aktion fehl, laufen die anderen trotzdem; der Fehler erscheint an der Einreichung.
+
+<Screenshot
+  page="automate/checklists/on-submit"
+  id="01-on-submit"
+  route="/automation/checklists/:id"
+  state="On submit tab of Pump inspection: Event Always on, PDF section with File a PDF on the thing on and Photos With time stamp, Actions grouped by trigger with Open an incident under Failed submission and a Webhook under Every submission"
+  alt="Der Tab „Beim Absenden“ mit dem Event, den PDF-Einstellungen und den nach Auslöser gruppierten Aktionen"
+/>
+
+## Ein anderes System aufrufen {#call-another-system}
+
+Eine Aktion **Webhook** sendet die Einreichung an eine URL.
+
+1. Geben Sie die **URL** (nur https; Adressen in privaten Netzen werden abgelehnt) und die **Methode** ein, POST oder PUT.
+2. Fügen Sie **Header** hinzu, zum Beispiel einen Authorization-Header. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Sie werden nur an die Adresse gesendet, für die sie gespeichert wurden: Geben Sie sie erneut ein, wenn Sie die Adresse ändern.
+3. Schreiben Sie optional einen **Formatierer**, der den Inhalt formt. Ohne Formatierer wird der Durchlauf als JSON gesendet. **Beispiel einfügen** gibt Ihnen diese Vorlage zum Anpassen:
+
+   ```js
+   export default function format(run, ctx) {
+     const failed = run.answers.filter((answer) => answer.failed);
+     return {
+       thing: run.thing.name,
+       result: run.result,
+       submittedAt: ctx.date(run.submittedAt, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+       findings: failed.map((answer) => ({ key: answer.key, note: answer.note })),
+       report: ctx.links.pdf,
+     };
+   }
+   ```
+
+   Geben Sie `null` zurück, um für eine Einreichung nichts zu senden. Der Formatierer läuft höchstens 1 Sekunde, ohne Netzwerkzugriff. `ctx.date` formatiert in der Zeitzone des Tenants (Europe/Berlin, wenn keine eingestellt ist), und `ctx.links.pdf` verweist auf die Einreichung in IoT Breeze, wo ihr PDF liegt.
+4. Wählen Sie **Vorschau**, um den Formatierer mit der letzten Einreichung auszuführen, oder mit einem Beispiel, solange es noch keine gibt.
+5. Wählen Sie **Aktion speichern** und dann **Test senden**, um einmal mit den gespeicherten Headern zu senden. Die Antwort erscheint darunter.
+
+Jede Zustellung wird bis zu 5-mal versucht, mit wachsenden Pausen dazwischen. Jeder Versuch trägt denselben Header `Idempotency-Key`, sodass der Empfänger Duplikate verwerfen kann. **Letzte Zustellungen** listet die letzten Sendungen mit Status, Versuchen und Antwort.
+
+## Das PDF per E-Mail senden {#email-the-pdf}
+
+Eine Aktion **PDF per E-Mail senden** verschickt das abgelegte PDF, sobald es am Thing liegt.
+
+1. Geben Sie **E-Mail-Adressen** ein, eine pro Zeile oder durch Kommas getrennt, und/oder wählen Sie **Alle mit diesen Rollen**. Inhaber der Rollen erhalten es, wenn sie beim Versand des PDFs eine E-Mail-Adresse haben.
+2. Wählen Sie **Aktion speichern**.
+
+Solange **PDF am Ding ablegen** aus ist, wird nichts gesendet. Eine Korrektur einer Einreichung sendet nichts.
+
+## Das PDF mit Ihrem Branding versehen {#brand-the-pdf}
+
+Tenant-Admins legen das Aussehen aller Checklisten-PDFs einmal fest:
+
+1. Öffnen Sie **Arbeitsbereich › Arbeitsbereich-Einstellungen** und wählen Sie unter **Branding der Checklisten-PDFs** die Option **Branding-Einstellungen öffnen**.
+2. Legen Sie das **Logo** fest: das Logo der Anmeldeseite, ein hochgeladenes Logo für Checklisten (PNG, JPEG oder SVG, bis 512 KB) oder keines.
+3. Legen Sie die **Akzentfarbe** fest. Sie braucht genug Kontrast für weiße Schrift; das Formular meldet, wenn sie zu hell ist.
+4. Geben Sie **Firmenname**, **Adressblock** und **Fußzeilentext** ein, und wählen Sie das **Papierformat**.
+5. Prüfen Sie die **Vorschau** und wählen Sie **Branding speichern**.
+
+Bereits abgelegte PDFs behalten ihr Aussehen. PDFs, die ab jetzt entstehen, nutzen die neuen Einstellungen.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Reichen Sie eine Checkliste an einem Thing ein und öffnen Sie dann die Einreichung. Ihre Liste **Aktionen beim Absenden** zeigt jede Aktion mit **Zugestellt**, **Übersprungen** oder **Nicht bestanden**, und das PDF erscheint in den Dokumenten des Things.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Ein Webhook zeigt Nicht bestanden**: Öffnen Sie die Einreichung und lesen Sie **Antwort oder Fehler**. Dort steht auch ein Fehler des Formatierers.
+- **Keine E-Mail kommt an**: Prüfen Sie, ob **PDF am Ding ablegen** eingeschaltet ist und die Mail-Einstellungen des Tenants funktionieren. Siehe [Eine Alarm-E-Mail kommt nie an](../../troubleshooting/email-not-arriving.mdx).
+- **Der Testversand meldet, dass nichts gesendet wurde**: Der Formatierer hat für diese Einreichung `null` zurückgegeben.
+
+## Verwandte Seiten {#related}
+
+- [Eine Checklisten-Vorlage erstellen](./build-a-template.mdx) · [Einreichungen und Nachweise prüfen](./review-submissions.mdx)
+- [Arbeit planen und verfolgen](./planned-work.mdx)

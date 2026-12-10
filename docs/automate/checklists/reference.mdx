@@ -1,0 +1,111 @@
+---
+title: Checklist fields, statuses and results
+sidebar_label: Reference
+sidebar_position: 8
+description: The field types of a checklist template, the statuses of templates, runs, rounds and plans, the events checklists send, and their limits.
+type: reference
+---
+
+The field types, statuses, events and limits of checklists and service plans. For how they fit together, read [Checklists, service plans and planned work](./how-checklists-work.mdx).
+
+## Field types
+
+In the builder, pick these under **Add a field · drag or click**.
+
+| Field type | Records | Fails when |
+| --- | --- | --- |
+| **Check (done / not done)** | **Done** or **Not done** | **Not done** |
+| **Pass / fail** | **OK**, **Not OK** or **N.A.** | **Not OK** |
+| **Single choice** | One option | The option is marked **Fails** |
+| **Multiple choice** | Several options | A chosen option is marked **Fails** |
+| **Number** | A number with a unit | Past a fail limit |
+| **Meter reading** | A counter value, with the thing's live value of the chosen measure | Past a fail limit |
+| **Reading** | A measured value, with the thing's live value and **Use live value** | Past a fail limit |
+| **Text** | Free text | Never |
+| **Date** | A date | Never |
+| **Photo** | One or more photos | Never |
+| **Signature** | A drawn signature with the **Name of the signer** | Never |
+| **Parts used** | Parts with **Part number**, **Description**, **Quantity** and **Unit** | Never |
+| **Section** | Groups fields, optionally repeated once per item | — |
+
+A number or reading past a warn limit shows a warning. With **Flag as finding when warned**, it fails instead.
+
+## Template statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Not published yet. Nothing can be filled in. |
+| **Published** | At least one version is published. New runs start on the newest one. |
+| **Archived** | No new runs. Existing runs stay. |
+
+## Run statuses and results
+
+| Status | Meaning |
+| --- | --- |
+| **In progress** | A draft, saved as it is filled in. |
+| **Awaiting approval** | Submitted, waiting for someone else to approve it. |
+| **Submitted** | Signed and final. |
+| **Corrected** | Replaced by a correction, which it links to. |
+| **Voided** | Kept on record, but no longer counted for compliance, the last result or a daily check. |
+| **Discarded** | A draft that was dropped. Kept on record, can't be submitted. |
+
+A submitted run's result is **Passed** or **Failed**. It fails when at least one answer is a finding, or when the score is below the template's pass score.
+
+## Planned work and service plan states
+
+| Where | States |
+| --- | --- |
+| **Planned work** page | **Overdue**, **Due this week**, **Later** |
+| Thing in a counter or calendar plan | **On track**, **Due soon**, **Overdue**, **Not enough data yet** |
+| A due point on the plan's timeline | **Done**, **Next due**, **Upcoming**, **Overdue**, **Skipped** |
+| Thing in a daily check, today | **Open**, **Done**, **Missed**, **Not needed**, **No check today** |
+| Round | **Open**, **Done**, **Cancelled** |
+
+A daily check that is not done by the next sweep becomes **Missed**. With a **Used measure (optional)** that didn't move that day, it becomes **Not needed** instead.
+
+## Events
+
+| Event | Sent when |
+| --- | --- |
+| `checklist.submitted` | A run is submitted, or approved if the template needs approval |
+| `checklist.failed` | A submitted run failed, in addition to `checklist.submitted` |
+| `checklist.overdue` | Planned work passes its due date plus grace. Once per planned work. |
+| `checklist.flagged` | An answer is flagged as a finding after submit. Severity warning. |
+
+Rules and incident policies can react to them. See [Events, incidents and notifications](../../watch/events-incidents-notifications.mdx).
+
+## Service plan state in rules
+
+On things whose type has a counter plan, rules can read the plan's state as tags of the event. Every value is text.
+
+| Tag | Value |
+| --- | --- |
+| `servicePlan.state` | `ok`, `due_soon`, `overdue` or `no_data` |
+| `servicePlan.overdue` | `true` or `false` |
+| `servicePlan.nextLevel` | The name of the next level due, such as `1000 h service` |
+| `servicePlan.nextDuePoint` | The counter value the next service is due at |
+| `servicePlan.remaining` | Counter units left until the next service; negative once it has passed |
+| `servicePlan.forecastDate` | The forecast due day, `YYYY-MM-DD` in the tenant's time zone (Europe/Berlin if none is set) |
+| `servicePlan.rate` | Counter units per day |
+
+Compare with `event.TagValue("servicePlan.state") == "overdue"`. A value the plan has none for, such as a forecast without enough data, is left out, so guard with `event.HasTag("servicePlan.forecastDate")`.
+
+## Limits
+
+| What | Limit |
+| --- | --- |
+| Fields in a template | 200 |
+| Reference pictures and documents per field | 10 |
+| File on an answer | Photos (JPEG, PNG, WebP, HEIC) or PDFs, 20 MB each |
+| Counter plans per thing type | 1 |
+| Lead time of a plan | 0 to 365 days; default 14 days, or 10 % of the interval if shorter |
+| Grace of a plan | 0 to 3650 days |
+| Checklist templates in a rule's **Plan work** action | 5 |
+| Guest link | One submission, within 7 days |
+| Parts used CSV | The newest 10,000 parts |
+| Webhook | Up to 5 tries; formatter runs at most 1 second, without network |
+
+## Related
+
+- [Build a checklist template](./build-a-template.mdx) · [Set up a service plan](./service-plan.mdx)
+- [Review submissions and records](./review-submissions.mdx)
