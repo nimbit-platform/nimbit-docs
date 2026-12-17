@@ -1,12 +1,12 @@
 ---
 title: Ein Dashboard auf Home zeigen
 sidebar_label: Dashboard auf Home
-description: Ein Dashboard ohne Thing auf Home zeigen, für alle oder nur für Sie.
+description: Ein Dashboard ohne Thing auf Home zeigen, für alle oder nur für Sie, und festlegen, welches Home zuerst öffnet.
 type: how-to
 sidebar_position: 5
 app:
-  routes: ["/dashboards/:id"]
-translated_from: 1579ffe
+  routes: ["/", "/dashboards/:id"]
+translated_from: b1588d9
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -30,11 +30,25 @@ Jeder Haken wird sofort gespeichert. Sie müssen nichts weiter speichern.
   page="visualize/home"
   id="01-show-on-home"
   route="/dashboards/:id"
-  state="Dashboard header with the Show on Home menu open, showing the checkboxes For everyone and Just for me"
+  state="Dashboard header with the Show on Home menu open, showing the checkboxes For everyone and Just for me (Set as default is a separate submenu of More on Home, not in this menu)"
   alt="Das Menü Auf der Startseite zeigen mit Für alle und Nur für mich"
 />
 
 Um es von Home zu nehmen, entfernen Sie den Haken.
+
+Ein Dashboard, das Sie auf Home anlegen oder dort mit **Kopiere Dashboard** kopieren, kommt sofort auf Home und öffnet sich. Die Kopie eines **Tenant-Dashboards** kommt auf die Startseite aller, die Kopie eines **Benutzer-Dashboards** auf Ihre. Keines wird zum Standard.
+
+## Festlegen, welches Dashboard Home öffnet {#choose-which-dashboard-home-opens}
+
+Home kann mehrere Dashboards enthalten; eines davon öffnet zuerst. Sein Stern in der Dashboard-Auswahl zeigt es.
+
+1. Öffnen Sie auf **Home** das Dashboard, das zuerst öffnen soll.
+2. Wählen Sie **Mehr** (⋮) **› Als Standard einstellen**.
+3. Setzen Sie den Haken bei **Für alle**, um es zum Standard auf der Startseite aller zu machen, oder bei **Nur für mich**, damit es nur für Sie öffnet.
+
+Die Startseite aller öffnet immer ein Dashboard, deshalb lässt sich **Für alle** nicht abwählen. Machen Sie stattdessen ein anderes Dashboard zum Standard für alle. Ihr eigener Standard hat Vorrang: Das Untermenü nennt dann, welches Ihrer Dashboards stattdessen für Sie öffnet. Ist das geöffnete Dashboard Ihr Standard, heißt das Untermenü **Standard-Dashboard**.
+
+**Für alle** wird nur für ein **Tenant-Dashboard** angeboten.
 
 ## Prüfen, ob es geklappt hat {#check-that-it-worked}
 
@@ -43,6 +57,7 @@ Die Schaltfläche zeigt **Für alle auf der Startseite** oder **Auf meiner Start
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
 - **Keine Schaltfläche Auf der Startseite zeigen**: Das Dashboard verlangt Interfaces, oder Ihre Rolle darf es nicht bearbeiten.
+- **Kein Eintrag Als Standard einstellen**: Das Dashboard liegt nicht auf Home, oder Ihre Rolle darf es nicht bearbeiten. **Als Standard einstellen** gibt es nur im Menü **Mehr** auf Home, nicht auf der eigenen Seite des Dashboards.
 - **Kein Haken bei Für alle**: Das Dashboard ist ein **Benutzer-Dashboard**. Ändern Sie es in den **Dashboard Einstellungen** zu einem **Tenant-Dashboard**.
 - **Die Karte Erste Schritte ist verschwunden**: Home blendet sie aus, solange ein Widget **Einrichtung** auf der Seite liegt.
 

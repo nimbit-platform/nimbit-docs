@@ -7,7 +7,7 @@ sidebar_position: 5
 app:
   routes: ["/monitor/canvas/:id"]
   tour: canvas-data
-translated_from: be26cb0
+translated_from: b1588d9
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -31,7 +31,7 @@ Lassen Sie Benutzer aus der Zeichnung heraus handeln: eine Pumpe starten, das De
    - **Keine**: nichts.
 4. Setzen Sie bei **Aktion ausführen** die Sicherungen, die Sie brauchen:
    - **Bestätigung**, einschließlich einer getippten Bestätigung für **Kritisches Anlagenteil**.
-   - **Nur aktiv, wenn** ein Live-Wert es erlaubt. Sonst ist die Schaltfläche deaktiviert und nennt den Grund. Dafür muss im Tab **Daten** ein Wert gebunden sein.
+   - **Nur aktiv, wenn** ein Live-Wert es erlaubt. Sonst ist die Schaltfläche deaktiviert und nennt den Grund. Dafür muss im Tab **Daten** ein Wert gebunden sein. Die Schaltfläche bleibt auch gesperrt, solange dieser Wert noch keinen Messwert hat, nicht aktuell ist oder eine schlechte oder unsichere Datenqualität hat.
    - **Erwartetes Ergebnis** und **Innerhalb**: Das Canvas wartet auf einen Wert, der bestätigt, dass die Aktion gewirkt hat, und meldet es, wenn nicht.
    - **Sperrzeit** zwischen zwei Ausführungen.
    - **Folge**: ein Hinweis, was beim Ausführen geschieht.
@@ -51,11 +51,18 @@ Lassen Sie Benutzer aus der Zeichnung heraus handeln: eine Pumpe starten, das De
 
 Öffnen Sie das Canvas als Betrachter, der das Thing bedienen darf, und wählen Sie das Element. Ein Bestätigungsdialog nennt die Aktion und das Thing. Nach Ihrer Bestätigung zeigt das Element das Ergebnis: **Von … bestätigt** mit dem Thing und der Zeit, oder **Gesendet**, wenn Sie kein erwartetes Ergebnis festgelegt haben und nichts zurückgemeldet wird.
 
+Verlangt Ihr Tenant vor von Hand ausgeführten Aktionen einen zweiten Faktor, zeigt IoT Breeze zuerst **Bestätigen Sie, dass Sie es sind**. Geben Sie einen Code ein oder nutzen Sie einen Passkey und wählen Sie das Element dann erneut; die Aktion wird nicht für Sie wiederholt. Welche Aktionen nachfragen, legen Sie unter [Anmeldesicherheit](../../administer/sign-in-security.mdx#ask-for-a-code-again-before-sensitive-actions) fest.
+
+Die Ausführung erscheint im Aktionsprotokoll des Things. Hat die Plattform eine Ausführung abgelehnt, bevor etwas gesendet wurde, etwa wegen der Sperrzeit, eines fehlenden zweiten Faktors, zu vieler Ausführungen oder einer Adresse, an die die Aktion nicht senden darf, steht sie dort als **Blockiert**, nicht als **Fehlgeschlagen**. **Fehlgeschlagen** heißt: Sie wurde gesendet und ging schief. Auf dem Canvas gilt eine blockierte Ausführung als nicht gesendet, und eine Wiederholung bringt dieselbe Antwort, bis die Ursache behoben ist.
+
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
 - **Bedienung ist für dieses Canvas ausgeschaltet**: Schalten Sie **Bedienung erlauben** in den **Canvas-Einstellungen** ein.
 - **Fehlerhaft: Aktion nicht gefunden**: Das Thing oder sein Typ hat diese Aktion nicht. Wählen Sie eine andere Aktion oder fügen Sie sie dem Thing-Typ hinzu.
 - **Sie dürfen … nicht bedienen**: Die eigenen Berechtigungen der Aktion entscheiden. Bitten Sie Ihren Administrator um die Rolle, die sie nennt.
+- **Zu viele Befehle in kurzer Zeit gesendet. Versuchen Sie es in … s erneut.**: In Ihrem Tenant, oder von Ihnen, wurden zu oft Aktionen von Hand ausgeführt. Das Element wartet die Zeit ab und bietet die Aktion dann wieder an.
+- **Datenqualität von … ist schlecht, daher gesperrt** (oder **ist unsicher**, **ist nicht aktuell**): Dem Wert unter **Nur aktiv, wenn** ist gerade nicht zu trauen. Prüfen Sie das Gerät oder seine Verbindung.
+- **Eine Webhook-Aktion wird blockiert**: Sie darf nur an den Ursprung ihrer URL und an die unter **Erlaubte Ziele** genannten Ursprünge senden. Siehe [Aus einer Regel ein anderes System aufrufen](../../automate/webhook-from-rule.mdx).
 - **Bedienung pausiert, solange ein vergangener Zeitraum angezeigt wird**: Schalten Sie die Kopfzeile auf einen Live-Zeitraum.
 - **Zum Bedienen die ganze Seite öffnen** oder **Canvas zum Bedienen öffnen**: Sie sind in einem Seitenpanel oder einer Einbettung. Öffnen Sie das Canvas selbst.
 - **Variablen setzen wird noch nicht unterstützt**: Der Ort, der das Canvas zeigt, unterstützt keine Variablen. {/* TODO(product): How does an editor create a canvas variable, and where is Set a variable supported? */}

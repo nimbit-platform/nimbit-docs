@@ -1,0 +1,66 @@
+---
+title: NimBit AI Änderungen für Sie vornehmen lassen
+sidebar_label: KI-Änderungen bestätigen
+description: NimBit AI schlägt Änderungen an Vorfällen und Canvases vor und wartet auf Sie. Lesen Sie, was geschehen würde, und bestätigen oder lehnen Sie ab.
+type: how-to
+app:
+  routes: ["/chat", "/monitor/canvas/:id"]
+translated_from: b1588d9
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+NimBit AI kann mehr als antworten: Bitten Sie es, einen Vorfall zu quittieren oder eine Pumpe auf einem Canvas zu ergänzen, und es bereitet die Änderung vor. Nichts wird geändert, bevor Sie bestätigen. Wie NimBit AI Ihre Daten liest, steht unter [Wie NimBit AI antwortet](./nimbit-ai-answers.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- NimBit AI ist für Ihren Tenant eingeschaltet. Siehe [Eine Frage zu Ihren Daten stellen](./ask.mdx).
+- Ihre Rolle darf die Änderung selbst vornehmen, zum Beispiel Vorfälle oder Canvases bearbeiten. NimBit AI arbeitet mit Ihren Berechtigungen.
+
+## Was NimBit AI vorschlagen kann {#what-nimbit-ai-can-propose}
+
+| Datensätze | Änderungen |
+| --- | --- |
+| Vorfälle | **Vorfall quittieren**, **Vorfall zuweisen**, **Vorfall kommentieren**, **Vorfall lösen**, **Vorfall schließen**, **Vorfall wieder öffnen**, **Vorfall beobachten**, **Vorfall nicht mehr beobachten** |
+| Canvases | **Canvas erstellen**, **Canvas bearbeiten** |
+
+## Im Chat bestätigen oder ablehnen {#confirm-or-decline-in-the-chat}
+
+1. Bitten Sie um die Änderung, zum Beispiel „Quittiere den Vorfall an Pump 7 und weise ihn mir zu“.
+2. NimBit AI antwortet mit einer Karte mit der Markierung **Wartet auf Ihre Bestätigung**. Sie sagt **Es wurde noch nichts geändert. Das würde geschehen:** und listet die Änderung auf, mit einer Risikoangabe wie **Geringes Risiko** und der verbleibenden Zeit, **Läuft ab in …**.
+3. Lesen Sie die Änderung. Manche Änderungen verlangen, dass Sie unter **Namen zur Bestätigung eingeben** einen Namen eintippen: Geben Sie ihn genau so ein, wie ihn die Anfrage schreibt.
+4. Wählen Sie **Bestätigen**, um die Änderung vorzunehmen, oder **Ablehnen**, um sie zu verwerfen.
+
+<Screenshot
+  page="knowledge/confirm-ai-changes"
+  id="01-proposal"
+  route="/chat"
+  state="Chat with a proposal card 'Acknowledge an incident' marked Needs your confirmation, the what-would-happen text, Low risk, Expires in, and the Confirm and Decline buttons"
+  alt="Eine Vorschlagskarte von NimBit AI mit Bestätigen und Ablehnen"
+/>
+
+Die Schrittzeile zeigt **Bittet um Ihre Bestätigung** und nach Ihrer Entscheidung **Ihre Entscheidung ausgeführt**. Eine Karte, über die Sie nicht rechtzeitig entschieden haben, zeigt **Abgelaufen**; eine, die eine neuere Frage ersetzt hat, zeigt **Ersetzt**. In beiden Fällen wurde nichts geändert: Fragen Sie erneut, wenn Sie die Änderung noch möchten.
+
+## Eine Canvas-Änderung ansehen {#preview-a-canvas-change}
+
+Bei **Canvas erstellen** und **Canvas bearbeiten** bietet die Karte **Auf dem Canvas ansehen**.
+
+1. Wählen Sie **Auf dem Canvas ansehen**. Der Canvas öffnet sich mit einem Banner, *Vorschlag von NimBit AI · N Änderungen*, und die vorgeschlagenen Elemente sind darauf eingezeichnet.
+2. Wählen Sie **Änderungen anzeigen** oder **Änderungen ausblenden**, um zu vergleichen.
+3. Wählen Sie **Genehmigen**, um die Änderung vorzunehmen, oder **Verwerfen**, um sie zu verwerfen. Beide senden dieselbe Entscheidung wie **Bestätigen** und **Ablehnen** im Chat.
+
+Die Vorschau gilt für den gespeicherten Canvas. Haben Sie ungespeicherte Änderungen, speichern Sie sie zuerst oder machen Sie sie rückgängig.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Die Karte zeigt **Entschieden**, und der Datensatz zeigt die Änderung: den Zustand oder die zugewiesene Person des Vorfalls oder den Canvas mit den neuen Elementen.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Dieses Canvas wurde geändert, seit NimBit AI die Änderungen vorbereitet hat**: Jemand hat den Canvas inzwischen gespeichert. Es wurde nichts geändert. Fragen Sie NimBit AI erneut.
+- **Für diese Änderung musst du einen Namen eingeben. Bestätige sie in NimBit AI.** oder **Öffne NimBit AI, um diese Änderung zu genehmigen oder abzulehnen.**: Das Banner auf dem Canvas kann diese Entscheidung nicht treffen. Entscheiden Sie auf der Karte im Chat.
+- **Auf Ihre Entscheidung kam keine Antwort**: Die Verbindung ist abgebrochen. Die Änderung wurde möglicherweise ausgeführt. Öffnen Sie den Chat erneut oder prüfen Sie den Datensatz, bevor Sie es noch einmal versuchen.
+
+## Siehe auch {#related}
+
+- [Eine Frage zu Ihren Daten stellen](./ask.mdx) · [Claude und andere KI-Assistenten anbinden](./connect-ai-assistants.mdx) · [Wie ein Canvas funktioniert](../visualize/canvas/how-canvas-works.mdx)

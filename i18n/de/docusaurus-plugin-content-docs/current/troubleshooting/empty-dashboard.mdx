@@ -5,7 +5,7 @@ sidebar_position: 3
 type: how-to
 app:
   routes: ["/dashboards", "/dashboards/:id"]
-translated_from: c8e4e12
+translated_from: b1588d9
 ---
 
 Finden Sie heraus, warum ein Dashboard oder eines seiner Widgets nichts zeigt. Wie ein Dashboard sein Thing und seine Zeit wählt, steht unter [Dashboards, Smart Dashboards und Zeit](../visualize/dashboards.mdx).
@@ -20,7 +20,9 @@ Finden Sie heraus, warum ein Dashboard oder eines seiner Widgets nichts zeigt. W
 
 ### 1. Zeitraum und Datenquelle {#1-time-range-and-data-source}
 
-Sehen Sie sich die Zeitleiste oben im Dashboard an.
+Sehen Sie sich die Zeitsteuerung des Dashboards an.
+
+- Es gibt keine: Der **Zeitraum** des Dashboards ist ausgeschaltet (**Dashboard Einstellungen › Anzeige-Einstellungen**). Dann behält jedes Widget seinen eigenen Zeitraum. Öffnen Sie die Einstellungen des leeren Widgets und prüfen Sie dessen Zeitraum.
 
 - Der Zeitraum ist zu kurz für ein Gerät, das selten meldet. Wählen Sie **Letzte 24 Stunden** oder mehr.
 - **Zeitreise** ist an und zeigt einen früheren Zeitpunkt. Wählen Sie **Live**.
@@ -58,6 +60,7 @@ Sie sehen ein Thing nur, wenn eine Gruppe, der Sie angehören, es mit **Read** e
 - In der Auswahl fehlt ein Thing, von dem Sie wissen, dass es existiert: Bitten Sie einen Administrator, Ihre Gruppenmitgliedschaften zu prüfen. Siehe [Benutzer, Gruppen und Rollen](../administer/access.mdx).
 - Ein Dashboard fehlt im Tab **Dashboard** eines Things: Es ist dem Thing oder seinem Thing-Typ nicht zugewiesen, oder es verlangt ein Interface, das der Thing-Typ nicht implementiert. Siehe [Ein Dashboard für jedes Thing einer Art bauen](../visualize/smart-dashboard.mdx#assign-the-dashboard).
 - Alle außer Ihnen sehen Daten: Vergleichen Sie Ihre Rolle und Gruppen mit deren.
+- Manche Teile bleiben leer, andere zeigen etwas: Ein Widget lässt weg, was Ihre Rolle nicht lesen darf. Anzahlen von Vorfällen brauchen die Berechtigung, Vorfälle zu lesen, und Details zu Thing-Typen die Berechtigung, Thing-Typen zu lesen. IoT Breeze fragt diese Daten gar nicht erst ab, deshalb gibt es keine Fehlermeldung.
 
 ### 6. Widget-Einstellungen {#6-widget-settings}
 

@@ -1,0 +1,116 @@
+---
+title: Claude und andere KI-Assistenten anbinden
+sidebar_label: KI-Assistenten anbinden (MCP)
+description: Lassen Sie Claude oder einen anderen MCP-Client Ihren Arbeitsbereich lesen und, wo Sie es erlauben, Dinge ändern, immer in Ihrem Namen und im Rahmen Ihrer Rolle.
+type: how-to
+app:
+  routes: ["/access/api-keys"]
+translated_from: 1bb6f27
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Binden Sie Claude oder einen anderen Assistenten, der das Model Context Protocol (MCP) spricht, an Ihren IoT-Breeze-Arbeitsbereich an. Der Assistent kann dann Things, Messwerte, Ereignisse, Vorfälle und den Knowledge Graph nachschlagen und, wenn Sie es erlauben, damit arbeiten. Er arbeitet immer in Ihrem Namen: Er sieht und tut nur, was Ihre Rolle erlaubt, und nur mit den Toolsets, die Sie beim Verbinden freigeben.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Ein Konto im Arbeitsbereich. Damit melden Sie sich beim Verbinden an.
+- MCP muss für den Arbeitsbereich erlaubt sein. Ein Admin des Arbeitsbereichs legt das in der **MCP-Richtlinie** fest, siehe [Für Admins des Arbeitsbereichs](#for-workspace-admins).
+- Der MCP-Endpunkt: die Adresse, unter der Sie IoT Breeze öffnen, gefolgt von `/mcp`, zum Beispiel `https://iot.example.com/mcp`. **Personen & Zugriff › API-Schlüssel › Verbundene Apps** zeigt ihn mit einer Kopier-Schaltfläche.
+
+## Claude im Web oder Claude Desktop verbinden {#connect-claude-on-the-web-or-claude-desktop}
+
+1. Öffnen Sie in Claude **Settings › Connectors** und wählen Sie **Add custom connector**.
+2. Fügen Sie den MCP-Endpunkt ein und fügen Sie ihn hinzu.
+3. Wählen Sie **Connect**. Ihr Browser öffnet IoT Breeze. Melden Sie sich an, falls Sie es noch nicht sind.
+4. Haken Sie auf dem Zustimmungsbildschirm die Toolsets an, die der Assistent nutzen darf, und stimmen Sie zu. Beginnen Sie mit den Toolsets, die lesen; nehmen Sie solche, die etwas ändern, erst dazu, wenn der Assistent etwas ändern soll.
+5. Schalten Sie den Connector in Claude für die Unterhaltung ein.
+
+Der Assistent weist sich bei der Anmeldung aus (OAuth), es gibt also keine Client-ID und kein Secret einzufügen. Der Name auf dem Zustimmungsbildschirm ist der, den sich der Client selbst gibt; stimmen Sie nur einer Verbindung zu, die Sie selbst begonnen haben.
+
+## Claude Code verbinden {#connect-claude-code}
+
+Fügen Sie den Server hinzu, mit Ihrem Endpunkt anstelle des Beispiels:
+
+```bash
+claude mcp add --transport http nimbit https://iot.example.com/mcp
+```
+
+Führen Sie in Claude Code `/mcp` aus, wählen Sie **nimbit** und melden Sie sich an. Der Zustimmungsbildschirm ist derselbe wie oben.
+
+<Screenshot
+  page="knowledge/connect-ai-assistants"
+  id="01-connected-apps"
+  route="/access/api-keys"
+  state="Connected apps tab: MCP for AI assistants card with Enabled for this workspace, the MCP endpoint with its copy button and the Claude setup hints; one connected app listed below"
+  alt="Der Tab Verbundene Apps mit dem MCP-Endpunkt"
+/>
+
+## Ein Skript oder einen Agenten ohne Browser verbinden {#connect-a-script-or-agent-without-a-browser}
+
+Skripte, CI-Jobs und Agenten, die keinen Browser öffnen können, nutzen statt einer Anmeldung einen API-Schlüssel.
+
+1. Legen Sie unter **Personen & Zugriff › API-Schlüssel** mit **Schlüssel erstellen** einen Schlüssel an. Die Vorgabe **KI-Assistent** gibt Lesezugriff; oder wählen Sie `mcp:*`-Scopes selbst. Siehe [Einen API-Schlüssel erstellen](../administer/api-key.mdx).
+2. Senden Sie den Schlüssel als Bearer-Token an den MCP-Endpunkt:
+
+```bash
+claude mcp add --transport http nimbit https://iot.example.com/mcp \
+  --header "Authorization: Bearer $NIMBIT_API_KEY"
+```
+
+Die `mcp:*`-Scopes des Schlüssels entscheiden, welche Tools der Assistent bekommt, so wie der Zustimmungsbildschirm bei einer Person. Geben Sie jeder Integration ihren eigenen Schlüssel und halten Sie Schlüssel aus der Versionsverwaltung heraus.
+
+## Toolsets {#toolsets}
+
+Ein Toolset ist eine Gruppe von Tools, die als ein `mcp:*`-Scope freigegeben wird. Ein Tool steht nur zur Verfügung, wenn sein Toolset freigegeben ist und Ihre Rolle auch erlaubt, was das Tool tut.
+
+| Toolset | Erlaubt dem Assistenten |
+| --- | --- |
+| `mcp:core` | Den Arbeitsbereich durchsuchen, seinen Namen und seine Zeitzone sowie Ihren eigenen Benutzer lesen. Immer freigegeben. |
+| `mcp:assets:read`, `mcp:telemetry:read` | Things, Thing-Typen, die Hierarchie, Dokumente und Verbindungsstatus lesen; Messwerte über die Zeit abfragen. |
+| `mcp:events:read`, `mcp:notifications:read`, `mcp:users:read` | Ereignisse, Vorfälle, fällige Arbeit, Ihre Benachrichtigungen und die Mitglieder des Arbeitsbereichs lesen. |
+| `mcp:knowledge:ask`, `mcp:knowledge:query` | Den Knowledge Graph fragen oder ihn abfragen und sein Schema lesen. |
+| `mcp:dashboards:read`, `mcp:canvases:read`, `mcp:reports:read`, `mcp:automation:read`, `mcp:checklists:read` | Dashboards, Canvases, Berichte, Regeln und Checklisten lesen. |
+| `mcp:operations:write` | Vorfälle anlegen, quittieren, zuweisen, kommentieren, lösen, schließen und wieder öffnen sowie Arbeit planen. |
+| `mcp:dashboards:write`, `mcp:canvases:write` | Smart-Dashboards und Canvases anlegen und ändern. |
+| `mcp:automation:write`, `mcp:automation:configure` | Regelentwürfe speichern, Regeln veröffentlichen, ein- und ausschalten; Ereignistypen, Ziele und Aktionen anlegen. |
+| `mcp:reports:write` | Berichte versenden. |
+| `mcp:schema:write`, `mcp:groups:write`, `mcp:incidents:configure`, `mcp:checklists:configure`, `mcp:checklists:write` | Das Modell (Interfaces, Thing-Typen, Things, Hierarchieknoten), Gruppen, Vorfallrichtlinien und Checklisten aufbauen. Nichts Veröffentlichtes wird gelöscht oder geändert. |
+| `mcp:maintenance:write` | Ihre eigene Sperre an Things setzen und entfernen. |
+| `mcp:branding:write` | Namen, Farben, Logos und Anmeldebild des Arbeitsbereichs ändern. Nur für Admins des Arbeitsbereichs. |
+
+Tools, die etwas ändern, verlangen einen genauen Namen oder eine ID, sagen, was sie geändert haben, und verlinken den Datensatz in IoT Breeze. Tools, die etwas überschreiben oder entfernen, sind so markiert, dass der Assistent Sie fragt, bevor er sie ausführt.
+
+## Skills {#skills}
+
+Der Endpunkt bietet außerdem Skills: kurze Anleitungen für Aufgaben, die mehrere Tools brauchen, etwa Vorfall-Triage, Schichtübergabe, eine Zustandsprüfung der Flotte, ein Dashboard bauen, eine Regel schreiben, Energie und Effizienz und ein Gerät einrichten. Sie kommen mit der Verbindung; es gibt nichts zu installieren. Ein Skill erscheint nur, wenn jedes Tool, das er braucht, in den freigegebenen Toolsets liegt; eine Verbindung nur zum Lesen bekommt also nur die lesenden Skills. Skills enthalten keine Daten des Arbeitsbereichs, und jeder Schritt, der etwas ändert, fragt Sie zuerst.
+
+Ob Ihr Assistent Skills lädt, hängt vom Assistenten ab. Claude Code lädt Skills von MCP-Servern; dort heißen sie etwa `nimbit:incident-triage`, und `/skills` listet sie auf. In anderen Clients funktionieren die Tools ohne die Skills.
+
+## Für Admins des Arbeitsbereichs {#for-workspace-admins}
+
+Mitglieder, deren Rolle API-Schlüssel verwalten darf, steuern MCP für den ganzen Arbeitsbereich. Öffnen Sie **Personen & Zugriff › API-Schlüssel**, gehen Sie zu **Verbundene Apps** und wählen Sie **MCP-Richtlinie**:
+
+- **MCP-Verbindungen zu diesem Arbeitsbereich erlauben** schaltet MCP ein oder aus. Solange es aus ist, können Assistenten sich nicht verbinden und ihren Zugriff nicht erneuern.
+- **Alle MCP-Toolsets erlauben** erlaubt jedes Toolset, auch später hinzugekommene. **Nur die ausgewählten Toolsets erlauben** beschränkt Mitglieder auf die angehakten Toolsets; `mcp:core` ist immer dabei.
+
+Mitglieder können nur die Toolsets freigeben, die die Richtlinie erlaubt. Details zu Schlüsseln und zur Schlüsselrichtlinie stehen unter [Einen API-Schlüssel erstellen](../administer/api-key.mdx).
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Fragen Sie den Assistenten „Welche Things sind offline?“. Er antwortet aus Ihrem Arbeitsbereich und verlinkt die Datensätze. Ihre Verbindung steht unter **Benutzereinstellungen › API-Schlüssel und verbundene Apps**.
+
+## Zugriff widerrufen {#revoke-access}
+
+Öffnen Sie **Benutzereinstellungen › API-Schlüssel und verbundene Apps** und widerrufen Sie die Verbindung oder den Schlüssel. Der Zugriff endet sofort; andere Verbindungen und Schlüssel funktionieren weiter.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Der Assistent zeigt keine IoT-Breeze-Tools**: Bei der Zustimmung wurde kein Toolset angehakt, oder die Richtlinie erlaubt keines. Verbinden Sie sich erneut und haken Sie Toolsets an.
+- **Ein erwartetes Tool fehlt**: Sein Toolset ist nicht freigegeben, oder Ihrer Rolle fehlt die Berechtigung, die das Tool braucht.
+- **Das Verbinden schlägt fehl oder der Zustimmungsbildschirm lehnt ab**: Ein Admin hat MCP für den Arbeitsbereich ausgeschaltet, oder die Richtlinie schließt die angeforderten Toolsets aus.
+- **Zu viele Anfragen**: Der Arbeitsbereich oder Sie haben das Anfragelimit erreicht. Warten Sie einen Moment und versuchen Sie es erneut.
+
+## Siehe auch {#related}
+
+- [Eine Frage zu Ihren Daten stellen](./ask.mdx) · [NimBit AI Änderungen für Sie vornehmen lassen](./confirm-ai-changes.mdx) · [Einen API-Schlüssel erstellen](../administer/api-key.mdx)

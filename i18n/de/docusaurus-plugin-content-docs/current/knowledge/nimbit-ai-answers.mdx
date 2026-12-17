@@ -5,7 +5,7 @@ type: concept
 app:
   routes: ["/chat"]
   tour: explore-and-ask
-translated_from: 0200b9f
+translated_from: b1588d9
 ---
 
 NimBit AI antwortet nicht aus Allgemeinwissen. Es schlägt in Ihrem Tenant nach, als Sie, und schreibt eine Antwort nur aus dem, was es gefunden hat. Manche Antworten brauchen gar kein KI-Modell. Die übrigen nutzen eines, aber eine Reihe von Prüfungen hält Zahlen, Einheiten und Quellenangaben zurück, die die Belege nicht stützen.
@@ -90,7 +90,7 @@ Die Frage und die von NimBit AI gesammelten Belege gehen an den Anbieter des Mod
 - Eine Frage, die die Belege nicht beantworten können, endet als **Ich habe keine passenden Daten gefunden.** oder **Das liegt außerhalb dessen, was ich aus Ihrem Graphen beantworten kann.**
 - Passt ein Name auf mehrere Datensätze, stellt NimBit AI eine Rückfrage statt zu raten.
 - Ein leeres Feld lässt sich nicht filtern. NimBit AI sagt **Nicht erfasst**.
-- Ein Dokument, das nicht indiziert ist, kann nicht gelesen werden. {/* TODO(product): which file types and maximum size does document indexing accept? The source page says PDF, Office, text, Markdown, CSV, HTML up to 50 MB; this is not confirmed in the service code. */}
+- NimBit AI liest PDF-, Office-, Text-, Markdown-, CSV- und HTML-Dateien bis 50 MB, und erst, wenn sie indexiert sind. Eine Datei anderen Typs oder anderer Größe oder in einem Ordner, dessen Indexierung in **Dateien** ausgeschaltet ist, zeigt auf dem Tab **Dokumente** des Datensatzes **Nicht indexiert**.
 - Die Qualität der Antworten folgt der Qualität Ihres Graphen. Siehe [Datenqualität](./data-health.mdx).
 
 ## Siehe auch {#related}

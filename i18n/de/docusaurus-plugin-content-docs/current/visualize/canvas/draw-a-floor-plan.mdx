@@ -8,7 +8,7 @@ app:
   routes: ["/monitor/canvas", "/monitor/canvas/:id"]
   primary: true
   tour: canvas-build
-translated_from: be26cb0
+translated_from: b1588d9
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -17,7 +17,7 @@ Starten Sie ein Canvas mit einem Grundriss oder einem Maschinenfoto und platzier
 
 ## Bevor Sie beginnen {#before-you-start}
 - Eine Rolle, die Canvases anlegen und aktualisieren darf. **Canvas** erscheint nur für solche Rollen im Menü.
-- Ein Planbild: PNG, JPG, SVG oder WebP, bis zu 20 MB. Exportieren Sie ein PDF zuerst als Bild.
+- Ein Planbild: PNG, JPG, SVG oder WebP oder eine Seite eines PDFs, bis zu 20 MB und höchstens 16.384 Pixel pro Seite und 64 Megapixel.
 - Die Interfaces, die Ihre Things umsetzen, wenn Sie ein Canvas für viele Things möchten.
 
 ## Schritte {#steps}
@@ -26,7 +26,7 @@ Starten Sie ein Canvas mit einem Grundriss oder einem Maschinenfoto und platzier
 2. Geben Sie einen Namen ein.
 3. Wählen Sie die Interfaces, die das Canvas liest. Mit Interfaces wählen Betrachter ein Kontext-Thing, und ein Canvas bedient jedes passende Thing. Ohne sie ist jedes Element an ein festes Thing gebunden.
 4. Wählen Sie unter **Ausgangspunkt** die Option **Aus Bild** und legen Sie das Canvas an. Der Editor öffnet sich.
-5. Legen Sie unter **Bild hinzufügen** Ihren Plan ab oder suchen Sie ihn. Lassen Sie **Als Hintergrund verwenden** aktiv, wenn der Plan hinter allem gesperrt sein soll.
+5. Legen Sie unter **Bild hinzufügen** Ihren Plan ab oder suchen Sie ihn. Wählen Sie bei einem PDF mit mehreren Seiten die Seite mit **Vorherige Seite** und **Nächste Seite**. Lassen Sie **Als Hintergrund verwenden** aktiv, wenn der Plan hinter allem gesperrt sein soll.
 6. Öffnen Sie links die Bibliothek **Elemente**. Klicken Sie ein Element an, um es hinzuzufügen, oder ziehen Sie es an eine Stelle im Plan. **Elemente und Symbole suchen** oder die Taste <kbd>A</kbd> findet eines nach Namen. Für Werte beginnen Sie im Abschnitt **Daten** mit **Wert**, **Gauge** oder **Füllstand**.
 7. Zeichnen Sie mit der Werkzeugleiste um den Plan herum: Formen, Zonen und Text. Drücken Sie <kbd>C</kbd>, um Anlagen mit Rohrleitungen zu verbinden. **Einrasten** und **Raster** richten Elemente aus. Fahren Sie über ein Werkzeug, um seine Taste zu sehen.
 8. Ordnen Sie an. Ziehen Sie zum Verschieben und klicken Sie mit Umschalt, um mehrere auszuwählen. Die Leiste über einer Auswahl richtet aus, verteilt, gruppiert, dupliziert und sperrt. Ein Rechtsklick bietet **In den Vordergrund**, **In den Hintergrund** und mehr. <kbd>Strg</kbd>+<kbd>Z</kbd> macht rückgängig.
@@ -48,7 +48,8 @@ Der Status neben den Schaltflächen lautet **Gespeichert**. Öffnen Sie das Canv
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
-- **Das Bild wird abgelehnt**: Es ist kein PNG, JPG, SVG oder WebP, oder es ist größer als 20 MB. Exportieren Sie es kleiner neu.
+- **Das Bild wird abgelehnt**: Es ist kein PNG, JPG, SVG, WebP oder PDF, es ist größer als 20 MB, oder es hat mehr als 16.384 Pixel an einer Seite oder 64 Megapixel. Exportieren Sie es kleiner neu.
+- **Ein SVG wird beim Speichern abgelehnt**: Es enthält Skripte oder lädt Inhalte von außerhalb der Datei. Exportieren Sie das SVG ohne sie neu.
 - **Jemand anderes hat in der Zwischenzeit gespeichert**: Die App meldet **Jemand anderes hat dieses Canvas gespeichert**. Neu laden verwirft Ihre ungespeicherten Änderungen. **Als Kopie speichern** behält Ihre Arbeit.
 - **Das Canvas ist zu groß zum Speichern**: Entfernen Sie Elemente oder teilen Sie es auf mehrere Canvases auf.
 - **Sie haben das Bild ersetzt und Elemente sitzen falsch**: Das neue Bild wird auf die alte Größe skaliert, und die Elemente bleiben an ihrem Platz. Weicht das Seitenverhältnis ab, warnt Sie die App. Prüfen Sie Elemente nahe den Rändern.
