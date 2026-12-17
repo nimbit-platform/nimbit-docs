@@ -1,0 +1,114 @@
+---
+title: Version, compare and test a rule
+sidebar_position: 3.5
+description: Edit a rule as a draft, publish it and choose the live version, compare two versions, and test a rule on stored and live readings.
+type: how-to
+app:
+  routes: ["/automation/rule-designer/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+A rule keeps running as it was published while you change it. Your changes are a draft until you publish them, and you decide which version is live. Before you publish, you can replay the rule on stored readings or try one reading.
+
+## Before you start
+
+- A rule, for example the one in [Alert when a value crosses a limit](./threshold-alert.mdx). Changing it needs permission to update rules. Without it, the rule opens read-only.
+- A desktop browser.
+
+## Read the status pill
+
+The pill next to the rule name says whether the rule checks readings:
+
+| Pill | Meaning |
+| --- | --- |
+| **Live** | This version checks every incoming reading and runs its actions when a condition holds. |
+| **Off** | A version is published, but no version checks the readings. |
+| **Not live yet** | This version was never published. |
+
+If another version is live, the header shows a link such as **Version 2 is live**. The version number shows only once a rule has more than one version.
+
+## Edit and publish
+
+1. Open the rule under **Automation › Rules**. If it shows **Edit**, select it.
+2. Change the cards. Each change is saved as a draft: the header shows **Saving…**, then **Saved** with the time. If it shows **Couldn't save**, select **Retry**. **Undo** and **Redo** step through your changes.
+3. Check the change count next to the save state, for example **3 changes**. Select it to see the changes to the published version. **View live** or **View published** shows the version as it runs.
+4. Select **Publish**. What happens next depends on what is live:
+   - This version is live: the changes go live at once.
+   - No version is live: **Turn it on too?** Select **Publish and turn on**, or **Publish only** to leave the rule off.
+   - Another version is live: **Make Version 3 live?** shows what is **Live now** and what runs **After**. **Compare on the canvas** shows the changes. Select **Publish and make live**, or **Publish only** to keep the live version running.
+
+To throw your draft away, open the arrow next to **Publish** and select **Discard draft…**. This cannot be undone.
+
+**Publish** stays disabled while the flow has problems, while the draft is saving, or when there is nothing to publish. Hover it to read why.
+
+## Switch versions and turn the rule off
+
+Select the status pill to open the version menu:
+
+- Select a version to open it. The live version is marked **Live**.
+- **Make Version 2 live** or **Make this version live** puts a published version live. The version that was live stops.
+- **Turn off…** stops the rule after you confirm: readings are no longer checked and no actions run until you select **Turn on**.
+- **Manage versions…** opens the **Version overview**. **Create version** starts a new version from the current draft, with a **Note** on what changes. The live version keeps running until you make the new one live. From the overview you can also edit a version's note, delete a version or **Switch version**.
+
+<Screenshot
+  page="automate/rule-versions-and-testing"
+  id="01-versions"
+  route="/automation/rule-designer/:id"
+  state="Rule with three versions, status pill open: version list with Version 2 marked Live, Compare with… submenu open"
+  alt="The version menu of a rule with the Compare with submenu"
+/>
+
+## Compare two versions
+
+1. Open the version menu and select **Compare with…**.
+2. Choose the other version.
+
+The canvas shows both versions with their changes marked and counted, for example **4 changes**. If nothing differs, it says **The two versions are the same.** Select **Compare with another version** to change the second version, or **Stop comparing** to go back. Comparing is read-only.
+
+## Test the rule
+
+The dock below the canvas has a **Test** tab. Select **Open the panel** if it is closed.
+
+### Replay stored readings
+
+Replay runs the rule as it is in the editor, draft included, on stored readings. Nothing is saved and no action runs.
+
+1. Under **Things**, choose up to 20 things.
+2. Under **Range**, choose **Last 24 h**, **Last 7 days** or **Custom**. A custom range can span at most 7 days and must start in the past.
+3. Select **Replay**.
+
+The result shows how often the rule **Would have run**, the share of readings that matched, and a table with the **Time**, the **Values read** and the **Trigger** of each run. If there were too many readings, only part of the range is replayed. Choose a shorter range or fewer things. After you change the rule, replay again.
+
+The replay goes by the time of each reading. A reading that arrived late or early can have run differently live.
+
+<Screenshot
+  page="automate/rule-versions-and-testing"
+  id="02-test-dock"
+  route="/automation/rule-designer/:id"
+  state="Test dock open after a replay of one thing over Last 24 h: Would have run 3 times, share of readings matched, runs table with Time, Values read, Trigger"
+  alt="The Test dock with the result of a replay"
+/>
+
+### Check the live rule
+
+**Live** checks a thing's latest reading against the published rule as it runs, with its real trend window and trigger state. Nothing changes.
+
+1. Choose a **Thing**.
+2. Select **Check against the published rule**.
+
+The result names the version it checked and what the condition and the trigger do on this reading, for example **The actions run.** or **Held back by the pause**. If the editor holds changes that are not published, they are not part of this check. A rule that is not published cannot be checked live. Use **Try a reading** on a **Condition** card instead. See [Rule conditions and functions](./conditions.mdx#try-a-reading).
+
+### Send a test of the actions
+
+On a **Trigger** card, select **Send a test of these actions**. **Send to me only** sends emails and notifications to you and leaves out webhooks, channel messages and device commands. **Send all** sends those too, so they reach other systems and people. Nothing is logged as a rule run.
+
+## See the errors of a rule
+
+If you may see pipeline errors, the dock also has the tab **Errors of this rule**, with a count. While the rule keeps failing, it shows **Rule failing** with the start time and how many runs failed. See [Pipeline errors](../watch/errors.mdx).
+
+## Related
+
+- [Alert when a value crosses a limit](./threshold-alert.mdx)
+- [A rule doesn't fire](../troubleshooting/rule-not-firing.mdx)
+- [Rules, actions and reports](./rules-actions-reports.mdx)

@@ -85,7 +85,7 @@ An action runs every time an event of the type is emitted, except for events tha
 
 The actions table shows **Type**, **Name**, **Users**, **Groups**, **Modified** and an **Active** switch. An action that is switched off does not run. A new action starts switched off, so turn on **Active** after you create it. When an action fails, the failure is recorded as its own event.
 
-Azure cloud-to-device and MQTT message actions belong to thing types. See [Action types](../automate/action-types.mdx).
+Azure cloud-to-device and MQTT actions belong to thing types, and a rule has its own **MQTT message** action. **Automation › Actions** lists the actions of every event type with their last result. See [Action types](../automate/action-types.mdx) and [Actions and destinations](../automate/actions.mdx).
 
 ## Event list filters
 
@@ -93,12 +93,23 @@ Azure cloud-to-device and MQTT message actions belong to thing types. See [Actio
 
 | Filter | Options |
 | --- | --- |
-| **Title** | Text in the event title |
+| **Title** | **Search events**: text in the event title, as you read it |
 | **Event Type** | One or more event types |
 | **Time range** | **Last 24 hours**, **Last 7 days**, **Last 30 Days**, **Last 90 Days**, **Last year** |
 | **Resource type** | What the event is about, for example Thing, Thing Type, Group, User |
 | **Severity** | One or more severities |
 | **Open episodes only** | Only alarms and outages that are still going on |
+
+The list reloads by itself when new events arrive. A search that would read too far back stops with **Search budget reached — narrow the time range or filters to search older events.**
+
+## Event titles
+
+IoT Breeze words an event's title when someone reads it, in that person's language. The title search works on these titles. For an event from a rule's **Event** action, it also finds the values filled into the title.
+
+Where the title leaves IoT Breeze, it is fixed:
+
+- **Email** and **Notification** actions use `{{event.title}}` in the workspace's default language.
+- **Webhook** and MQTT actions send the title as it was stored when the event was created.
 
 ## Related
 

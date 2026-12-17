@@ -1,0 +1,56 @@
+---
+title: OPC UA alarms
+sidebar_position: 8.6
+description: See the OPC UA alarms your Periscope gateways report, which are active and which still need acknowledging, and their history.
+type: how-to
+app:
+  routes: ["/monitor/alarms"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Monitoring › Alarms** lists the OPC UA alarms your gateways report from the machines behind them. You see which alarms are active, which still need acknowledging and when each changed. You acknowledge an alarm on the HMI or PLC, not in IoT Breeze.
+
+## Before you start
+
+- A Periscope gateway that reads OPC UA alarms. Alarms come from Periscope gateways only. See [Gateways](../gateways/index.mdx).
+- Permission to read events. Without it, **Alarms** is not in the menu.
+
+## Find an alarm
+
+1. Open **Monitoring › Alarms**. The list opens on **Active** alarms.
+2. Under **Alarm state**, choose **Active**, **Unacknowledged**, **Cleared** or all alarms.
+3. Choose the **Range**: 24 hours, 7 days (the default), 30 days or 90 days. Active alarms are shown whatever the range, up to 90 days back.
+4. Narrow the list by severity, thing and gateway.
+
+Each row shows the **Severity**, the **Alarm**, the **Thing**, the **Gateway**, the **State**, **Since** when it is in that state, and the **Acknowledgement**. A flag marks an alarm that is **Shelved**, **Suppressed** or **Out of service**. Shelved or suppressed alarms are held on the gateway and appear here once released.
+
+The same list, for one gateway, is on the gateway's **Alarms** tab.
+
+## Read an alarm
+
+Select a row to open the alarm.
+
+- **Timeline** shows when the alarm was activated, acknowledged, confirmed, cleared and updated, for example a change of severity or message.
+- **Details** shows the **Condition**, its **Source**, the **Condition class**, the **Gateway input**, **Held until**, whether it is **Retained**, the **Quality** and the OPC UA severity.
+- **All events of this alarm** opens its events under **Monitoring › Events**.
+
+A state of **Cleared (unobserved)** means the gateway found the alarm cleared after it reconnected. When exactly it cleared is not known.
+
+<Screenshot
+  page="watch/opc-ua-alarms"
+  id="01-alarm-sheet"
+  route="/monitor/alarms"
+  state="Alarms list on Active with the sheet of one unacknowledged alarm open: Timeline with Activated, Details with Condition and Gateway input, hint to acknowledge on the HMI or PLC"
+  alt="An OPC UA alarm opened with its timeline and details"
+/>
+
+## Act on an alarm
+
+Each change of an alarm is an event. An [incident policy](./incident-policy.mdx) can open an incident for these events, with **OPC UA alarms** as the source it matches, and resolve it when every alarm is off.
+
+## Related
+
+- [Events, incidents and notifications](./events-incidents-notifications.mdx)
+- [Set up an incident policy](./incident-policy.mdx)
+- [Event types](./event-types.mdx)

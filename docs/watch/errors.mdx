@@ -1,0 +1,85 @@
+---
+title: Pipeline errors
+sidebar_position: 8.5
+description: See the messages that failed on their way through IoT Breeze and the actions that could not be delivered, with a hint on how to fix each.
+type: how-to
+app:
+  routes: ["/monitor/errors"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Monitoring › Errors** lists messages that failed to parse, validate, transform or run through a rule, and actions or notifications that could not be delivered. Use it when data does not show up, a rule stays quiet or an alert never arrives. Errors are kept for 7 days.
+
+## Before you start
+
+- Permission to read rules, to monitor things or to create things. Without one of them, **Errors** is not in the menu.
+- To watch live messages, permission to read things.
+
+## Find an error
+
+1. Open **Monitoring › Errors**. The strip at the top counts the **Errors**, the **Rules failing** and the **Things affected** in the time window.
+2. Choose the **Time window**: **Last hour**, **Last 24 hours** (the default) or **Last 7 days**. Longer windows appear only if your installation keeps errors longer.
+3. Narrow the list with **Stage**, **Error code**, **Rule**, **Thing type** and **Things**, or search codes and messages.
+4. Select a row to open its details.
+
+Similar errors are folded into one row. Each row shows when it was **Last seen**, the **Stage**, the **Code**, the **Thing**, **What happened** and the **Count**.
+
+New errors appear at the top while you watch, for example **3 new errors**. Select **Show** to add them. **Pause** stops the list from changing while you read, and **Resume** starts it again.
+
+<Screenshot
+  page="watch/errors"
+  id="01-errors"
+  route="/monitor/errors"
+  state="Errors tab, Time window Last 24 hours, several errors of different stages, one row open with How to fix, First seen and Message that failed"
+  alt="The list of pipeline errors with one error opened"
+/>
+
+## Read the details
+
+An opened row shows:
+
+- **How to fix**: what the code means and what to do.
+- **First seen**: the first time in the window.
+- **Message that failed**: the message as IoT Breeze received it, cut at 4 KiB. **Copy JSON** copies it.
+- **Open rule** and **Open thing**: go to the rule or the thing the error came from.
+- **Watch this thing's messages**: follow the thing's messages live on the second tab.
+
+## Stages
+
+Each error comes from one stage of the pipeline:
+
+| Group | Stage | What it does |
+| --- | --- | --- |
+| Ingest | **Consumer**, **Enrich**, **Normalize**, **Validate** | Receives a message, matches it to a thing and checks it against the thing type. |
+| Process | **Transform**, **Rule** | Runs the thing type's transformation and the rules. |
+| Deliver | **Action**, **Notification**, **Output** | Runs actions, sends notifications and writes to outputs. |
+
+## Common codes
+
+| Code | What it means |
+| --- | --- |
+| **Unknown thing** | The message names a thing that does not exist. |
+| **Measure not in schema** | The message carries a measure the thing type does not have. |
+| **Measure value invalid** | A value does not fit the measure, for example text for a number. |
+| **Transformation failed**, **Transformation too slow** | The thing type's transformation failed or took too long. |
+| **Rule left out** | A rule has an error, such as a when clause that does not compile, and does not run. Fix it and publish again. |
+| **Rule failed** | A rule failed on this message. |
+| **Rules not evaluated** | Several rules of the thing kept failing, so its other rules were skipped. |
+| **Late reading ignored by rules** | The reading arrived too long after its own timestamp. It is stored, but no rule acted on it. |
+| **Rule actions skipped (late reading)** | The reading was too old by the time the actions were due. The event was still recorded. |
+| **Delivery rejected**, **Receiver failed**, **Delivery timed out**, **Receiver unreachable** | An action or notification could not be delivered. |
+| **Mail rejected** | The mail server refused an email. |
+| **Record given up** | A delivery failed too often and was given up. |
+
+For a code not listed here, open the row and read **How to fix**.
+
+## Watch a thing's messages
+
+**Messages of chosen things** streams the messages of up to 10 things live. Choose the things, or select **Watch this thing's messages** on an error. Use it to see whether a device sends at all, and what it sends.
+
+## Related
+
+- [A rule doesn't fire](../troubleshooting/rule-not-firing.mdx)
+- [An alert email never arrives](../troubleshooting/email-not-arriving.mdx)
+- [A device shows no signal](../troubleshooting/no-signal.mdx)

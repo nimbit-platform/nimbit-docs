@@ -77,6 +77,8 @@ const config: Config = {
           { from: "/docs/knowledge/ask-nimble-answers", to: "/docs/knowledge/nimbit-ai-answers" },
           { from: "/blog/ask-nimble", to: "/blog/nimbit-ai" },
           { from: "/blog/tags/ask-nimble", to: "/blog/tags/nimbit-ai" },
+          // Node-RED was removed from IoT Breeze (1.0).
+          { from: "/docs/automate/node-red", to: "/docs/automate" },
         ],
       },
     ],

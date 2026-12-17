@@ -1,0 +1,103 @@
+---
+title: Schedules and run log
+sidebar_position: 6.5
+description: Run a task on a schedule, such as an events digest or a nightly thing action, and see every run of every job.
+type: how-to
+app:
+  routes: ["/automation/schedules", "/automation/schedules/:id", "/automation/schedules/runs", "/automation/schedules/data-deletion"]
+  primary: ["/automation/schedules", "/automation/schedules/:id", "/automation/schedules/runs"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Automation › Schedules** runs tasks on a clock. Each task is a job: an events digest every morning, a nightly command to a thing, an offline things report. The page has three tabs: **Jobs**, **Run log** and **Data deletion**.
+
+## Before you start
+
+- Permission to read scheduled jobs, or to read data deletions. Without either, **Schedules** is not in the menu.
+- To create, change or run jobs, the matching permissions on scheduled jobs.
+
+## Read the jobs list
+
+The header counts the jobs and how many of your workspace's user jobs are used, for example **12 jobs · 3 of 10 user jobs**. Below it, a strip shows **Jobs**, **Enabled**, **Runs (24 h)**, **Running**, **Failed (24 h)**, **Next run** and **Last failure (24 h)**.
+
+Each row shows the **Name**, **Type**, **Schedule**, **Last run**, **Next run** and whether it is **Enabled**. Filter by **Category**, **Source** (**System** or **User**), **Enabled** and **Last status**. System jobs, such as **Action log cleanup**, **Notification cleanup** and **Report PDF**, are set up by IoT Breeze.
+
+<Screenshot
+  page="automate/schedules"
+  id="01-jobs"
+  route="/automation/schedules"
+  state="Jobs tab with the KPI strip and several system and user jobs, one paused, one with a failed last run"
+  alt="The list of scheduled jobs with the strip of figures above it"
+/>
+
+From the row menu:
+
+- **Run now** queues a run at once.
+- **Edit** opens the job.
+- **Pause** stops the schedule, and **Resume** starts it again.
+- **Delete** deletes the job and its run history. This cannot be undone.
+
+Select a job to open its page with its settings and its **Runs**. Each run shows its **Status**, **Trigger**, **Duration**, **Attempt**, **Error** and **Output**.
+
+## Create a job
+
+1. On **Jobs**, select **New job**.
+2. Choose the **Type**. You cannot change it later. Which types you can choose depends on your installation, for example:
+
+   | Type | What it does |
+   | --- | --- |
+   | **Events digest** | Sends a summary of the events of the last hours, by type and severity. |
+   | **Trigger action** | Runs an action, for example a nightly command to a thing. |
+   | **Offline things report** | Lists things that have been offline longer than a threshold. |
+   | **Anomaly scan** | Flags measures whose recent values deviate from their baseline. |
+   | **AI brief** | Writes a short brief on the state of the workspace with AI and delivers it. |
+   | **System snapshot** | Records the state of things, events, actions, jobs and reports. |
+
+3. Enter a **Name** and, if you like, a **Description**.
+4. Fill in the **Configuration** of the type, for example the recipients and the channels a result is delivered to.
+5. Under **Schedule**, choose the **Frequency**: **Every hour**, **Daily**, **Weekdays**, **Weekly**, **Monthly**, **Interval**, **Once** or **Custom cron**. Set the **Time**, **Weekday** or **Day of month** it asks for, and the **Time zone**. A **Custom cron** takes five fields: minute, hour, day of month, month, day of week. **Next runs** previews the coming runs.
+6. Under **Run options**, set the **Timeout**, the number of **Retries** and the **Retry delay**.
+7. Keep **Enabled** on, and select **Save**.
+
+A job runs at most once a minute. You cannot switch an existing job between a repeating schedule, an interval and a single run: create a new job for a different mode. Some types allow only one job per workspace.
+
+If the header shows that all user jobs are used, IoT Breeze says **This tenant has reached its limit of user jobs. Delete a job before you create another.**
+
+## Read the run log
+
+**Run log** lists the runs of every job, newest first. Each row shows when it **Started**, the **Job**, its **Category**, the **Trigger** (**Manual** or **Schedule**), the status, the **Duration** and the **Error**. Choose the range: **Last 24 hours**, **Last 7 days**, **Last 30 days** or **Any time**.
+
+| Status | Meaning |
+| --- | --- |
+| **Succeeded** | The run finished. |
+| **Succeeded with warnings** | The run finished, with a note. For example, a report PDF whose widgets could not load some data. |
+| **Failed** | The run failed. **Error** says why. |
+| **Running** | The run has started. |
+| **Timed out** | The run took longer than its **Timeout**. |
+
+<Screenshot
+  page="automate/schedules"
+  id="02-run-log"
+  route="/automation/schedules/runs"
+  state="Run log tab, range Last 7 days, runs of several jobs with Succeeded, Failed with an error and Running"
+  alt="The run log with runs of several jobs"
+/>
+
+## See data deletions
+
+**Data deletion** lists deletions of recorded data. A scheduled deletion can be cancelled until it starts. You schedule deletions in the workspace settings or on a thing or thing type. This tab needs the permission to read data deletions. See [Delete data](../administer/delete-data.mdx).
+
+<Screenshot
+  page="automate/schedules"
+  id="03-data-deletion"
+  route="/automation/schedules/data-deletion"
+  state="Data deletion tab with one scheduled and one finished deletion"
+  alt="The list of data deletions"
+/>
+
+## Related
+
+- [Actions and destinations](./actions.mdx)
+- [Email a weekly PDF report](./weekly-report.mdx)
+- [Rules, actions and reports](./rules-actions-reports.mdx)
