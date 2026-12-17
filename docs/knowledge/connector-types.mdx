@@ -50,7 +50,7 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | --- | --- |
 | **Service URL** | The service root, before the entity set. Add `?sap-client=<client>` if your system needs it. |
 | **Entity set** | The set to read. **Read service** lists them from `$metadata`. |
-| **Fields (`$select`)** | Comma-separated. Blank reads every field. |
+| **Fields to read** | Sent as `$select`. Comma-separated. Blank reads every field. |
 | **Filter (`$filter`)** | An OData filter. |
 | **Read changes by** | A last-changed field such as `LastChangeDateTime`. Blank reads the whole set each time. |
 | **Paging order** | Comma-separated fields. Blank orders pages by the entity key. |
