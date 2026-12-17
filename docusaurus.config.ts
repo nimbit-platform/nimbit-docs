@@ -4,13 +4,18 @@ import { themes as prismThemes } from "prism-react-renderer";
 import { EMBED_HEAD_SCRIPT } from "./src/lib/embed";
 
 const baseUrl = process.env.DOCUSAURUS_BASE_URL ?? "/nimbit/";
+// docs.nimbit.ai (the Cloudflare Worker, wrangler.jsonc) is the public site. Every other build,
+// such as the Bitbucket staging copy, asks search engines not to index it, so they don't list duplicates.
+const PUBLIC_URL = "https://docs.nimbit.ai";
+const url = process.env.DOCUSAURUS_URL ?? "https://cparsinnovationlab.bitbucket.io";
 
 const config: Config = {
   title: "NimBit Documentation",
   tagline: "Learn how NimBit builds its IoT solution.",
   favicon: "img/favicon.ico",
 
-  url: process.env.DOCUSAURUS_URL ?? "https://cparsinnovationlab.bitbucket.io",
+  url,
+  noIndex: url !== PUBLIC_URL,
   baseUrl,
 
   organizationName: "Nimbit GmbH",
@@ -141,6 +146,7 @@ const config: Config = {
       },
     },
     metadata: [
+      { name: "algolia-site-verification", content: "02506F17B1700C75" },
       {
         name: "Content-Security-Policy",
         content: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none';",
@@ -165,7 +171,7 @@ const config: Config = {
         hideable: false,
       },
     },
-    image: "img/docusaurus-social-card.jpg",
+    image: "img/social-card.png",
     navbar: {
       title: "",
       logo: {
