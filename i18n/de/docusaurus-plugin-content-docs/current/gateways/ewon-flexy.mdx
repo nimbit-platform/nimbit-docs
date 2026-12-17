@@ -5,7 +5,7 @@ type: how-to
 sidebar_position: 5
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -34,11 +34,13 @@ Die Topics, die Regel für die Client-ID, die Payload und die Limits unten sind 
    | `NIMBIT_MQTT_HOST`, `NIMBIT_MQTT_PORT` | Der Broker. |
    | `NIMBIT_MQTT_TLS` | `1`, wenn der Broker TLS verlangt, `0`, wenn nicht. |
    | `NIMBIT_MQTT_USERNAME`, `NIMBIT_MQTT_PASSWORD` | Die Gateway-Zugangsdaten. |
-   | `NIMBIT_MQTT_CLIENT_ID` | Das **Client-ID-Präfix**, `<tenant>:gateway:<gateway id>`. Sie können `:<suffix>` anhängen. |
+   | `NIMBIT_MQTT_CLIENT_ID` | Das **Client-ID-Präfix**, `<tenant>:gateway:<gateway id>`. Der Broker akzeptiert es auch mit `:out`, `:out2`, `:out3` oder `:ctl` dahinter, aber keine andere Client-ID. |
    | `NIMBIT_MQTT_TOPIC_PREFIX` | Das Präfix jedes Topics. |
    | `NIMBIT_MQTT_TELEMETRY_TOPIC` | Die Daten eines Things. Ersetzen Sie `<thing>` durch die ID oder Alternate-ID des Things. |
    | `NIMBIT_MQTT_BATCH_TOPIC` | Ein Array für mehrere Things. |
    | `NIMBIT_MQTT_STATUS_TOPIC` | Der eigene Zustand des Gateways. |
+   | `NIMBIT_MQTT_PRESENCE_TOPIC`, `NIMBIT_MQTT_WILL_PAYLOAD` | Topic und Payload des Last Will, den das Gerät beim Verbinden registriert. |
+   | `NIMBIT_MQTT_SESSION_MAX_AGE_S` | Wie lange der Broker eine Sitzung hält, höchstens 600 Sekunden. Verbinden Sie sich etwa eine Minute vorher sauber neu. Siehe [Über Neuverbindungen hinweg online bleiben](./mqtt-gateway.mdx#stay-online-across-reconnects). |
    | `NIMBIT_MQTT_GATEWAY_ID`, `NIMBIT_MQTT_TENANT` | Die IDs in den Topics. |
 
 4. Laden Sie das Programm auf das Gerät. Es soll sich mit MQTT 3.1.1 verbinden, mit QoS 1 und ohne Retain veröffentlichen und sich bei einem Verbindungsabbruch mit Back-off neu verbinden. Zeitgesteuert liest es die Tags, gruppiert sie nach Gerät und veröffentlicht sie. Alle 5 Minuten sendet es den Zustand des Gateways auf das Status-Topic. **Nicht verifiziert**: wie sich die BASIC-Befehle auf Ihrer Firmware verhalten.

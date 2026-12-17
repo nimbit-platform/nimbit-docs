@@ -5,7 +5,7 @@ sidebar_position: 4
 type: reference
 app:
   routes: ["/devices/things/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 Alles, was ein Gerät oder ein Gateway wissen muss, um sich mit dem IoT-Breeze-MQTT-Broker zu verbinden. Wie Sie eine Nachricht senden: [Daten über MQTT senden](./mqtt.mdx). Wie ein Gateway sendet: [Daten vieler Geräte über ein MQTT-Gateway senden](../gateways/mqtt-gateway.mdx).
@@ -62,13 +62,16 @@ Ein Gateway verbindet sich mit eigenen Zugangsdaten und sendet für die Things, 
 | --- | --- |
 | Benutzername | Die base64url-Kodierung von `<tenantId>/gateway:<gatewayId>`. |
 | Passwort | Das Passwort des Gateways oder ein Gateway-Token. Ein Gateway-Token gilt höchstens zehn Minuten. |
-| Client-ID | `<tenantId>:gateway:<gatewayId>`, optional mit `:<suffix>`. Gerätezugangsdaten können diese Form nicht annehmen. |
-| Sitzung | Endet nach höchstens zehn Minuten. Das Gateway verbindet sich mit denselben Zugangsdaten neu. So wird ein widerrufenes Gateway ausgesperrt. |
+| Client-ID | `<tenantId>:gateway:<gatewayId>` oder dahinter `:out`, `:out2`, `:out3` oder `:ctl`. Jede andere Client-ID wird abgelehnt, ein Gateway hält also höchstens fünf Verbindungen. Gerätezugangsdaten können diese Form nicht annehmen. |
+| Sitzung | Endet nach höchstens zehn Minuten (`sessionMaxAgeSeconds` in der Konfigurationsdatei des Gateways). Das Gateway verbindet sich vorher sauber mit denselben Zugangsdaten neu. So wird ein widerrufenes Gateway ausgesperrt. |
+| Last Will | Topic: das Presence-Topic unten. Payload `{"presence":"disconnected","things":["gateway-<gatewayId>"]}`, QoS 1, nicht retained. Das Gateway wird sofort offline, wenn seine Verbindung ohne sauberes Trennen abbricht. |
+| Transport | MQTT über TCP. Wo Ihr Betreiber es eingeschaltet hat, auch MQTT über WebSocket unter `wss://<host>/nats/mqtt`. Geräte- und Tenant-Zugangsdaten werden dort abgelehnt. |
 
 | Richtung | Topic | Bedeutung |
 | --- | --- | --- |
 | Publish | `tenant/<tenantId>/gateway/<gatewayId>/device/<thing>/telemetry` | Eine [Nachricht](./message-format.mdx) für ein Thing. `<thing>` ist die ID oder Alternate-ID des Things. |
 | Publish | `tenant/<tenantId>/gateway/<gatewayId>/telemetry` | Ein Gateway-Batch: ein JSON-Array von Nachrichten, die ihr Thing jeweils in `id` nennen. |
+| Publish | `tenant/<tenantId>/gateway/<gatewayId>/presence` | Der Last Will und Meldungen, dass Things hinter dem Gateway getrennt sind: `{"presence":"disconnected","things":[…]}`. |
 | Subscribe | `iot/tenant/<tenantId>/gateway/<gatewayId>/device/+/cmd/#` | Erlaubt, für Befehle an Things hinter dem Gateway. |
 | Subscribe | `iot/tenant/<tenantId>/gateway/<gatewayId>/device/+/error` | Erlaubt, für Hinweise auf abgelehnte Nachrichten. |
 

@@ -6,7 +6,7 @@ type: how-to
 sidebar_position: 4
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 import Tabs from "@theme/Tabs";
@@ -18,7 +18,7 @@ Verbinden Sie ein Gerät, das MQTT spricht, etwa einen eWON Flexy, mit einem Sat
 ## Voraussetzungen {#before-you-start}
 
 - Sie brauchen die Berechtigung **Gateway** (die eingebaute Rolle **Administrator** hat sie).
-- Das Gerät kann sich mit MQTT 3.1.1, Benutzername und Passwort und einer Client-ID Ihrer Wahl verbinden. Der Broker akzeptiert QoS 0 und 1, nicht 2.
+- Das Gerät kann sich mit MQTT 3.1.1, Benutzername und Passwort und einer Client-ID aus der festen Menge des Gateways verbinden. Es kann einen MQTT-Last-Will registrieren. Der Broker akzeptiert QoS 0 und 1, nicht 2.
 - Jedes Gerät hinter dem Gateway ist ein Thing Ihrer Organisation, oder Sie können es jetzt [registrieren](../model/register-thing.mdx). Sein Thing-Typ hat die Messwerte, die Sie senden werden.
 
 ## Das Gateway hinzufügen {#add-the-gateway}
@@ -45,11 +45,21 @@ Das Ergebnis listet diese Zeilen. Kopieren Sie sie vom Bildschirm, statt sie von
 | --- | --- |
 | **Host**, **Port**, **TLS** | Der Broker. **An (mqtts)** heißt, der Listener verlangt TLS. |
 | **Benutzername**, **Passwort** | Die Zugangsdaten. |
-| **Client-ID-Präfix** | `<tenant>:gateway:<gateway id>`. Verwenden Sie es als Client-ID oder hängen Sie `:<suffix>` an. Der Broker lehnt jede andere Client-ID ab. Zwei Verbindungen mit derselben Client-ID verdrängen sich gegenseitig. |
+| **Client-ID-Präfix** | `<tenant>:gateway:<gateway id>`. Verwenden Sie es als Client-ID oder hängen Sie `:out`, `:out2`, `:out3` oder `:ctl` an. Der Broker lehnt jede andere Client-ID ab, ein Gateway hält also höchstens fünf Verbindungen. Zwei Verbindungen mit derselben Client-ID verdrängen sich gegenseitig. |
 | **Topic-Präfix** | Jedes Topic, auf dem Sie veröffentlichen, beginnt damit. |
 | **Telemetrie-Topic** | Veröffentlichen Sie hier die Daten eines Things. |
 | **Batch-Topic** | Veröffentlichen Sie hier ein Array mit Daten mehrerer Things. |
 | **Status-Topic** | Veröffentlichen Sie hier den eigenen Zustand des Gateways. |
+
+Die Konfigurationsdatei enthält drei weitere Werte, die der Bildschirm nicht zeigt. Laden Sie sie ebenfalls auf das Gerät; siehe [Über Neuverbindungen hinweg online bleiben](#stay-online-across-reconnects).
+
+| In der Datei (`.env` / `.json`) | Wert |
+| --- | --- |
+| `NIMBIT_MQTT_PRESENCE_TOPIC` / `presenceTopic` | `tenant/<tenant>/gateway/<gateway id>/presence` |
+| `NIMBIT_MQTT_WILL_PAYLOAD` / `willPayload` | `{"presence":"disconnected","things":["gateway-<gateway id>"]}` |
+| `NIMBIT_MQTT_SESSION_MAX_AGE_S` / `sessionMaxAgeSeconds` | Wie lange der Broker eine Sitzung hält, höchstens 600 Sekunden. |
+
+Ihre Installation kann für Gateways auch MQTT über WebSocket anbieten, unter `wss://<host>/nats/mqtt`, für Standorte, die nach außen nur HTTPS erlauben. Es ist aus, bis Ihr Betreiber es einschaltet; fragen Sie ihn nach der Adresse. Geräte-Zugangsdaten können es nicht nutzen.
 
 ## Things dem Gateway zuordnen {#put-things-on-the-gateway}
 
@@ -118,6 +128,23 @@ Veröffentlichen Sie alle 5 Minuten den eigenen Zustand des Gateways auf dem **S
 
 Das Gateway wird mit der ersten Nachricht **Online** und nach drei ausgebliebenen **Offline** (15 Minuten).
 
+## Über Neuverbindungen hinweg online bleiben {#stay-online-across-reconnects}
+
+Der Broker beendet jede Gateway-Sitzung nach `NIMBIT_MQTT_SESSION_MAX_AGE_S`, höchstens nach 10 Minuten. So werden widerrufene Zugangsdaten abgeschnitten.
+
+1. Registrieren Sie beim Verbinden den Last Will: Topic `NIMBIT_MQTT_PRESENCE_TOPIC`, Payload `NIMBIT_MQTT_WILL_PAYLOAD`, QoS 1, nicht retained. Bricht die Verbindung ohne sauberes Trennen ab (Stromausfall, unterbrochene Leitung, ausgebliebenes Keep-alive), veröffentlicht der Broker ihn, und das Gateway wird sofort **Offline** statt nach 15 Minuten.
+2. Trennen Sie etwa eine Minute vor Ablauf der Sitzung sauber und verbinden Sie sich neu. Auch der Abbruch durch den Broker veröffentlicht den Last Will. Ein Gerät, das darauf wartet, ist daher alle 10 Minuten kurz offline. Schafft das Gerät die Erneuerung nicht rechtzeitig, senden Sie die Zustandsmeldung direkt nach jeder Neuverbindung.
+
+Das Gateway wird mit seiner nächsten Zustandsmeldung wieder **Online**. Eine „verbunden“-Meldung gibt es nicht.
+
+Verliert das Gerät einige seiner eigenen Geräte, kann es deren Things sofort als getrennt melden. Veröffentlichen Sie auf dem Presence-Topic:
+
+```json
+{ "presence": "disconnected", "things": ["pump-1", "tank-3"], "since": "2026-11-06T10:15:00Z" }
+```
+
+`things` enthält IDs oder alternative IDs, höchstens 1000. Jedes Thing geht offline, wenn es zu diesem Gateway gehört; Meldungen für andere Things werden abgelehnt und gezählt. `since` ist optional: wann das Gerät sie verloren hat, nach der Uhr, mit der es Werte stempelt. Ein Thing kommt dann nur mit Werten zurück, die nach `since` gemessen wurden; gepufferte Werte, die spät ankommen, holen es nicht zurück. Die Karte **Quellen und Verbindungsabbrüche** auf dem Tab **Zustand** zählt die Meldungen.
+
 ## Batch-Limits und Prüfungen {#batch-limits-and-checks}
 
 | Regel | Was passiert |
@@ -142,10 +169,11 @@ Ein fehlerhaftes Element stoppt die anderen nie. Die Elemente, die die Prüfung 
 
 ## Wenn es nicht klappt {#if-it-doesnt-work}
 
-- **Der Broker lehnt die Verbindung ab**: Prüfen Sie die Client-ID gegen das **Client-ID-Präfix** und ob Sie das Passwort vollständig kopiert haben. Verloren? Wählen Sie im Zeilenmenü **Neue Zugangsdaten**; die alten Zugangsdaten funktionieren für neue Verbindungen sofort nicht mehr.
+- **Der Broker lehnt die Verbindung ab**: Prüfen Sie die Client-ID: das **Client-ID-Präfix** allein oder mit `:out`, `:out2`, `:out3` oder `:ctl`. Prüfen Sie, ob Sie das Passwort vollständig kopiert haben. Verloren? Wählen Sie im Zeilenmenü **Neue Zugangsdaten**; die alten Zugangsdaten funktionieren für neue Verbindungen sofort nicht mehr.
 - **Eine Veröffentlichung wird bestätigt, aber nichts wird gespeichert**: Das Topic liegt außerhalb des **Topic-Präfix** des Gateways. Der Broker bestätigt eine QoS-1-Veröffentlichung, die er danach verwirft.
 - **Der Datenverkehr zeigt Verworfenes**: **Verworfen pro Minute** nennt die Gründe. Ordnen Sie sie der Tabelle oben zu. Die häufigsten sind `not_member` (ordnen Sie das Thing zu) und `unknown_thing` (legen Sie das Thing an oder korrigieren Sie den Namen seines Thing-Typs).
 - **Das Gateway bleibt Offline, obwohl Daten ankommen**: Nur seine eigene Zustandsmeldung setzt es auf online. Veröffentlichen Sie auf dem **Status-Topic**.
+- **Das Gateway ist alle 10 Minuten kurz Offline**: Der Broker beendet die Sitzung bei Ablauf und veröffentlicht den Last Will. Verbinden Sie sich vor `NIMBIT_MQTT_SESSION_MAX_AGE_S` sauber neu oder senden Sie die Zustandsmeldung direkt nach der Neuverbindung.
 
 ## Verwandte Seiten {#related}
 

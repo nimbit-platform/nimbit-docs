@@ -1,13 +1,13 @@
 ---
 title: Zustand und Datenverkehr von Gateways prüfen
 sidebar_label: Zustand und Datenverkehr
-description: Sehen, welche Gateways online sind, ob Daten fließen und warum Nachrichten verworfen werden – in der Gateway-Liste und im Tab „Zustand“ eines Gateways.
+description: Sehen, welche Gateways online sind, ob Daten fließen, wie voll ihre Puffer sind und warum Nachrichten verworfen werden – in der Liste und im Tab „Zustand“.
 type: how-to
 sidebar_position: 7
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
   primary: ["/devices/gateways/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -23,8 +23,8 @@ Finden Sie heraus, welche Gateways leben, ob sie Daten senden und was die Plattf
 
 1. Öffnen Sie **Geräte › Gateways**. Die Tabs **Alle**, **Online**, **Offline** und **Wartet auf Onboarding** grenzen die Liste ein und zeigen jeweils die Anzahl der Gateways. Die Liste aktualisiert sich alle 30 Sekunden.
 2. Wählen Sie **Offline**, um zu sehen, welche Gateways Sie zuerst ansehen sollten. Der Status zeigt, seit wann das Gateway in diesem Zustand ist.
-3. Öffnen Sie ein Gateway. Der Tab **Zustand** zeigt **Verbindung** und einen Link zum Gateway-Thing (**Gateway-Thing öffnen**), das den Verlauf der eigenen Messwerte des Gateways enthält.
-4. Lesen Sie die Karte **Datenverkehr**:
+3. Öffnen Sie ein Gateway. Die Leiste oben zeigt **Verbindung** mit dem Zeitpunkt seit wann, **Things dahinter** und **Registrierung**. Die Tabs sind **Zustand**, **Things**, **Bereich**, **Ereignisse** und **Zugriff & Schlüssel** (**Zugriff** bei einem MQTT-Gerät). Ein Periscope-Gateway hat zusätzlich **Alarme** und, wenn Sie seine Konfiguration lesen dürfen, **Konfiguration**.
+4. Auf dem Tab **Zustand** zeigt die erste Karte **Verbindung** und einen Link zum Gateway-Thing (**Gateway-Thing öffnen**), das den Verlauf der eigenen Messwerte des Gateways enthält. Lesen Sie die Karte **Datenverkehr**:
 
    | Zeile | Bedeutung |
    | --- | --- |
@@ -38,12 +38,39 @@ Finden Sie heraus, welche Gateways leben, ob sie Daten senden und was die Plattf
   page="gateways/fleet-health"
   id="01-traffic"
   route="/devices/gateways/:id"
-  state="Health tab of an online gateway with traffic values and one discard reason"
-  alt="Der Tab „Zustand“ mit „Verbindung“ und der Karte „Datenverkehr“"
+  state="Health tab of an online Periscope gateway: header KPI strip (Connectivity, Things behind it, Enrolment), the tab row with Alarms and Configuration, and the Traffic card with values per minute and one discard reason"
+  alt="Der Tab „Zustand“ mit der Kennzahlenleiste, „Verbindung“ und der Karte „Datenverkehr“"
 />
 
-5. Ist **Verworfen pro Minute** größer als null, lesen Sie den Grund daneben. Die Gründe stehen in der [Gateway-Referenz](./gateway-reference.mdx#discard-reasons). Verworfene Nachrichten werden gezählt, nicht einzeln aufgelistet.
-6. Öffnen Sie **Bereich**, um **Abgelehnte Anlagen** zu sehen: die Anzahl je Grund und wann die letzte stattfand. Der Tab **Ereignisse** listet jedes abgelehnte Anlegen eines Things und die Änderungen am Gateway.
+5. Lesen Sie die Karten darunter:
+
+   | Karte | Zeilen | Achten Sie auf |
+   | --- | --- | --- |
+   | **Quellen und Verbindungsabbrüche** | **Verbundene Quellen**, **Als getrennt gemeldete Things pro Minute**, **Abgelehnte Meldungen pro Minute** | Eine Quelle, die getrennt bleibt: Das Gateway meldet ihre Things sofort als getrennt, ein Thing kommt mit seinem nächsten Wert zurück. |
+   | **Stabilität** (Periscope) | **Unsaubere Beendigungen (24 Std.)**, **Letzte Beendigung**, **Schnelle Neustarts in Folge**, **Freier Speicher** | Unsaubere Beendigungen oder schnelle Neustarts in Rot. **Freier Speicher** wird unter 64 MiB gelb. |
+   | **Puffer** | **Puffer belegt**, **Ältester gepufferter Wert**, **Verworfen (24 Std.)**, **Abbau**, **Gemessen** | **Puffer belegt** ab 80 % oder **Ältester gepufferter Wert** ab einer Stunde erscheint rot: Die Box hält Daten, die sie nicht senden kann. **Wird bei der aktuellen Wiedergaberate nicht abgebaut** heißt, sie holt nicht von selbst auf. |
+
+   Ein Wert, der älter als 15 Minuten ist, erscheint grau mit **Nicht aktuell: Das Gateway hat sich seit über 15 Minuten nicht gemeldet.**
+
+<Screenshot
+  page="gateways/fleet-health"
+  id="02-buffer"
+  route="/devices/gateways/:id"
+  state="Health tab of a Periscope gateway scrolled to the Stability and Buffer cards, with Buffer used and Oldest buffered filled in"
+  alt="Die Karten „Stabilität“ und „Puffer“ eines Gateways"
+/>
+
+6. Ist **Verworfen pro Minute** größer als null, lesen Sie den Grund daneben. Die Gründe stehen in der [Gateway-Referenz](./gateway-reference.mdx#discard-reasons). Verworfene Nachrichten werden gezählt, nicht einzeln aufgelistet.
+7. Öffnen Sie **Bereich**, um **Abgelehnte Anlagen** zu sehen: die Anzahl je Grund und wann die letzte stattfand. Der Tab **Ereignisse** listet jedes abgelehnte Anlegen eines Things und die Änderungen am Gateway.
+8. Öffnen Sie bei einem Periscope-Gateway **Alarme** für die OPC-UA-Alarme, die die Box meldet. Der Tab zeigt, wie viele aktiv sind, mit einem roten Punkt, solange es welche gibt. Quittieren Sie einen Alarm am HMI oder an der SPS, nicht hier.
+
+<Screenshot
+  page="gateways/fleet-health"
+  id="03-alarms"
+  route="/devices/gateways/:id"
+  state="Alarms tab of a Periscope gateway with two active OPC UA alarms and one cleared"
+  alt="Der Tab „Alarme“ eines Gateways"
+/>
 
 Den Datenverkehr zählt die Plattform und schreibt ihn etwa jede Minute in das Gateway-Thing. Bei mehreren Ingest-Instanzen schreibt jede ihren eigenen Anteil, ein Wert kann also die Sicht einer einzelnen Instanz sein. Er setzt ein Gateway nie auf online. Das tut nur die eigene Zustandsmeldung des Gateways. Ein Gateway, das **Offline** ist, obwohl **Letzte Daten** aktuell ist, hat also einen angehaltenen Health-Reporter und schweigt nicht.
 
@@ -57,6 +84,7 @@ Ein gesundes Gateway ist **Online**, zeigt **Nachrichten pro Minute** über null
 - **Online, aber ein Thing zeigt keine Daten**: Sehen Sie sich die Verwerfungsgründe an. `not_member` heißt, das Thing ist diesem Gateway nicht zugeordnet (siehe [Die Things hinter einem Gateway verwalten](./things-behind-a-gateway.mdx)), `unknown_thing`, dass es oder sein Thing-Typ nicht existiert, `invalid`, dass die Nachricht die Validierung nicht bestanden hat, `identity_mismatch`, dass die Nachricht eine andere Organisation oder ein anderes Thing nennt als ihre Verbindung, `id_missing`, dass ein Batch-Element keine `id` hat.
 - **Offline, aber die Box läuft**: Ein Periscope-Gateway braucht einen laufenden Health-Reporter und einen gültigen Schlüssel; öffnen Sie **Zugriff & Schlüssel** für **Letzte Anmeldung**. Ein MQTT-Gerät muss alle 5 Minuten auf sein **Status-Topic** veröffentlichen.
 - **Wartet auf Onboarding**: Die Box hat sich noch nicht mit ihrem Code registriert, oder der Code ist abgelaufen. Siehe [Gateway hinzufügen](./add-a-gateway.mdx).
+- **Puffer belegt steigt weiter**: Die Box kann nicht schnell genug senden oder erreicht die Plattform nicht. Prüfen Sie ihre Ausgänge auf der Box, siehe [Periscope-Fehlerbehebung](./periscope/troubleshooting.mdx).
 - **Things sind aktiv, aber ein Wert fehlt**: Dem Thing-Typ fehlt möglicherweise der Messwert, daher hat die Plattform ihn verworfen. Prüfen Sie den Thing-Typ unter [Thing-Typen, Things und Interfaces](../model/things-and-types.mdx).
 
 ## Verwandte Seiten {#related}
