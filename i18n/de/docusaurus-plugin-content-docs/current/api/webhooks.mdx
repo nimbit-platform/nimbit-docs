@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 4
 app:
   routes: ["/alerting/notification-channels", "/devices/things/:id"]
-translated_from: ba298d1
+translated_from: 515fd96
 ---
 
 import Tabs from "@theme/Tabs";
@@ -87,10 +87,6 @@ Wird gesendet, wenn eine Vorfalls-Automatisierung den Kanal benachrichtigt.
 
 ## Webhook-Aktion {#webhook-action}
 
-:::note Als Nächstes
-Noch nicht veröffentlicht. Die folgenden Regeln zum Ziel gelten ab dem nächsten Release: siehe [Als Nächstes](../changelog/v1-0-0.mdx).
-:::
-
 Wird aufgerufen, wenn eine Regel, eine Vorfalls-Automatisierung oder ein Benutzer die Aktion auslöst. Siehe [Ein anderes System aus einer Regel aufrufen](../automate/webhook-from-rule.mdx).
 
 | Teil | Wert |
@@ -98,7 +94,7 @@ Wird aufgerufen, wenn eine Regel, eine Vorfalls-Automatisierung oder ein Benutze
 | Methode | `GET`, `POST`, `PUT`, `PATCH` oder `DELETE`, wie konfiguriert |
 | URL, Header, Body | Ihre Konfiguration, mit `{{placeholder}}`-Werten, die aus der Payload gefüllt werden. Jeder String wird für sich ausgefüllt. Platzhalter füllen Pfad und Abfrage, und den Host nur bei einer Aktion ohne Zugangsdaten, die erlaubte Origins auflistet. Die Felder der `Authorization` und Header mit Zugangsdaten werden genau so gesendet, wie gespeichert. |
 | Ziel | Das in der URL gespeicherte Origin und die Origins in `allowedOrigins` der Aktion, oder die Basis-URL der **Destination**, die die Aktion verwendet. Ein Lauf, der woandershin ginge, wird nicht gesendet und als `BLOCKED` protokolliert, bei einem nicht erlaubten Origin mit dem Code `ORIGIN_NOT_ALLOWED`. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send). |
-| Redirects | Ohne Zugangsdaten werden sie zum Origin verfolgt, bei dem die Anfrage begann, zum gespeicherten Origin oder zu einem aufgelisteten. Mit Zugangsdaten nur zum selben Origin. Jeder andere Redirect wird abgelehnt, und dorthin wird kein Body gesendet. |
+| Redirects | Werden bis zu 5-mal verfolgt, jeder Schritt wird geprüft. Ohne Zugangsdaten werden sie zum Origin verfolgt, bei dem die Anfrage begann, zum gespeicherten Origin oder zu einem aufgelisteten. Mit Zugangsdaten nur zum selben Origin. Jeder andere Redirect wird abgelehnt, und dorthin wird kein Body gesendet. Ein sechster Redirect lässt den Lauf mit `REDIRECT_LIMIT` (`422`) scheitern; er wird als **Fehlgeschlagen** protokolliert, weil die erste Anfrage schon gesendet war. Über eine **Destination** und bei einer Testanfrage wird kein Redirect verfolgt. |
 | Body | Wenn Sie **Inhalt** setzen, wird er wie geschrieben als Text gesendet, ohne `Content-Type`, außer Sie fügen einen unter **Headers** hinzu. Ohne ihn wird die Payload als JSON mit `Content-Type: application/json` gesendet. Kein Body bei `GET`. |
 | Signatur | Keine. Verwenden Sie stattdessen eine Autorisierungsmethode. |
 | Timeout | 30 Sekunden |
@@ -117,7 +113,7 @@ Wird aufgerufen, wenn eine Regel, eine Vorfalls-Automatisierung oder ein Benutze
 Eine Webhook-Aktion mit eigener URL trägt `allowedOrigins`, eine Liste von Einträgen `{ "origin": "https://api.example.com", "wildcard": true }`. `wildcard` ist nur bei einem Eintrag gesetzt, dessen Host `*.example.com` ist. OCB setzt `addedBy` und `addedAt` und ignoriert Werte, die Sie senden. Eine leere Liste bedeutet nur das in der URL gespeicherte Origin.
 
 - Eine Liste bei einer Aktion mit Zugangsdaten wird mit `400` abgelehnt.
-- Die Aktion anzulegen, das Origin ihrer URL zu ändern und die Liste zu ändern, braucht neben **Aktion** aktualisieren auch die Berechtigung **Destination** aktualisieren.
+- Die Aktion anzulegen, das Origin ihrer URL zu ändern und die Liste zu ändern, braucht neben **Aktion** aktualisieren auch die Berechtigung, Destinationen zu aktualisieren. Über eine Destination zu senden, braucht die Berechtigung „Ausführen“ für Destinationen.
 - Läuft ein selbst gehostetes OCB mit `WEBHOOK_DESTINATION_ENFORCEMENT=report`, kann die Antwort eines Anlegens oder Aktualisierens `warnings` zu einer Regel enthalten, die die Aktion verletzt.
 
 ### Payload nach Quelle {#payload-by-source}
@@ -131,6 +127,10 @@ Eine Webhook-Aktion mit eigener URL trägt `allowedOrigins`, eine Liste von Eint
 Verwenden Sie Felder in Platzhaltern, zum Beispiel `{{data.temperature}}` oder `{{incident.title}}`. Bei Vorfällen werden Werte als Inhalt eines JSON-Strings escaped.
 
 {/* TODO(product): List the fields of `data.ruleEvaluation` that a rule adds to the payload. */}
+
+## Checklisten-Webhook {#checklist-webhook}
+
+Ein Webhook, den eine Checkliste beim Einreichen ausführt, wird beim Speichern wie eine Webhook-Aktion geprüft, und erneut, wenn Sie seine URL ändern: Eine nicht erlaubte Adresse, etwa `localhost` oder eine private IP-Adresse, wird abgelehnt. Er sendet nur an das Origin seiner URL und folgt keinem Redirect. Eine abgelehnte Sendung wird mit denselben Codes wie bei einer Webhook-Aktion aufgezeichnet, zum Beispiel `TARGET_BLOCKED` oder `REDIRECT_BLOCKED`, und erscheint an der Einreichung unter **Antwort oder Fehler**. Siehe [Handeln, wenn eine Checkliste eingereicht wird](../automate/checklists/on-submit.mdx).
 
 ## Die Signatur prüfen {#verify-the-signature}
 

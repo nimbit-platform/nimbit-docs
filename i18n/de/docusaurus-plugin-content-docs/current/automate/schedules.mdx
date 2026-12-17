@@ -1,0 +1,104 @@
+---
+title: Zeitpläne und Ausführungsprotokoll
+sidebar_position: 6.5
+description: Führen Sie eine Aufgabe nach Zeitplan aus, etwa eine Event-Zusammenfassung oder eine nächtliche Thing-Aktion, und sehen Sie jeden Lauf jedes Jobs.
+type: how-to
+app:
+  routes: ["/automation/schedules", "/automation/schedules/:id", "/automation/schedules/runs", "/automation/schedules/data-deletion"]
+  primary: ["/automation/schedules", "/automation/schedules/:id", "/automation/schedules/runs"]
+translated_from: 515fd96
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Automatisierung › Zeitpläne** führt Aufgaben nach der Uhr aus. Jede Aufgabe ist ein Job: jeden Morgen eine Event-Zusammenfassung, nachts ein Befehl an ein Thing, ein Bericht über Things, die offline sind. Die Seite hat drei Tabs: **Jobs**, **Ausführungsprotokoll** und **Datenlöschung**.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Die Berechtigung, geplante Jobs zu lesen, oder die, Datenlöschungen zu lesen. Ohne eine davon fehlt **Zeitpläne** im Menü.
+- Um Jobs anzulegen, zu ändern oder auszuführen, die passenden Berechtigungen für geplante Jobs.
+
+## Die Jobliste lesen {#read-the-jobs-list}
+
+Die Kopfzeile zählt die Jobs und wie viele der Benutzer-Jobs Ihres Arbeitsbereichs belegt sind, zum Beispiel **12 Jobs · 3 von 10 Benutzer-Jobs**. Darunter zeigt eine Leiste **Jobs**, **Aktiv**, **Läufe (24 h)**, **Laufend**, **Fehlgeschlagen (24 h)**, **Nächster Lauf** und **Letzter Fehler (24 h)**.
+
+Jede Zeile zeigt **Name**, **Typ**, **Zeitplan**, **Letzter Lauf**, **Nächster Lauf** und ob der Job **Aktiv** ist. Filtern Sie nach **Kategorie**, **Quelle** (**System** oder **Benutzer**), **Aktiv** und **Letzter Status**. System-Jobs wie **Aktionsprotokoll-Bereinigung**, **Benachrichtigungsbereinigung** und **Report-PDF** richtet IoT Breeze selbst ein.
+
+<Screenshot
+  page="automate/schedules"
+  id="01-jobs"
+  route="/automation/schedules"
+  state="Jobs tab with the KPI strip and several system and user jobs, one paused, one with a failed last run"
+  alt="Die Liste der geplanten Jobs mit der Leiste von Kennzahlen darüber"
+/>
+
+Im Menü der Zeile:
+
+- **Jetzt ausführen** stellt sofort einen Lauf in die Warteschlange.
+- **Bearbeiten** öffnet den Job.
+- **Pausieren** hält den Zeitplan an, und **Fortsetzen** startet ihn wieder.
+- **Löschen** löscht den Job und seinen Laufverlauf. Das kann nicht rückgängig gemacht werden.
+
+Wählen Sie einen Job, um seine Seite mit seinen Einstellungen und seinen **Läufen** zu öffnen. Jeder Lauf zeigt **Status**, **Auslöser**, **Dauer**, **Versuch**, **Fehler** und **Ausgabe**.
+
+## Einen Job anlegen {#create-a-job}
+
+1. Wählen Sie unter **Jobs** **Neuer Job**.
+2. Wählen Sie den **Typ**. Sie können ihn später nicht ändern. Welche Typen Sie wählen können, hängt von Ihrer Installation ab, zum Beispiel:
+
+   | Typ | Was er tut |
+   | --- | --- |
+   | **Event-Zusammenfassung** | Sendet eine Zusammenfassung der Events der letzten Stunden, nach Typ und Schweregrad. |
+   | **Aktion auslösen** | Führt eine Aktion aus, zum Beispiel einen nächtlichen Befehl an ein Thing. |
+   | **Offline-Things-Report** | Listet Things, die länger als eine Schwelle offline sind. |
+   | **Anomalie-Scan** | Markiert Messwerte, deren jüngste Werte von ihrer Basislinie abweichen. |
+   | **KI-Briefing** | Schreibt mit KI eine kurze Übersicht über den Zustand des Arbeitsbereichs und stellt sie zu. |
+   | **System-Snapshot** | Hält den Zustand von Things, Events, Aktionen, Jobs und Berichten fest. |
+
+3. Geben Sie einen **Name** und bei Bedarf eine **Beschreibung** ein.
+4. Füllen Sie die **Konfiguration** des Typs aus, zum Beispiel die Empfänger und die Kanäle, an die ein Ergebnis geht.
+5. Wählen Sie unter **Zeitplan** die **Häufigkeit**: **Stündlich**, **Täglich**, **Werktags**, **Wöchentlich**, **Monatlich**, **Intervall**, **Einmalig** oder **Eigener Cron-Ausdruck**. Setzen Sie die **Uhrzeit**, den **Wochentag** oder den **Tag des Monats**, nach dem gefragt wird, und die **Zeitzone**. Ein **Eigener Cron-Ausdruck** hat fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag. **Nächste Läufe** zeigt die kommenden Läufe.
+6. Setzen Sie unter **Ausführungsoptionen** den **Timeout**, die Zahl der **Wiederholungen** und die **Wartezeit**.
+7. Lassen Sie **Aktiv** eingeschaltet und wählen Sie **Speichern**.
+
+Ein Job läuft höchstens einmal pro Minute. Einen bestehenden Job können Sie nicht zwischen einem wiederkehrenden Zeitplan, einem Intervall und einem einmaligen Lauf umstellen: Legen Sie für eine andere Art einen neuen Job an. Manche Typen erlauben nur einen Job pro Arbeitsbereich.
+
+Sind alle Benutzer-Jobs belegt, meldet IoT Breeze **Dieser Mandant hat sein Limit für Benutzer-Jobs erreicht. Löschen Sie einen Job, bevor Sie einen neuen erstellen.**
+
+## Das Ausführungsprotokoll lesen {#read-the-run-log}
+
+**Ausführungsprotokoll** listet die Läufe aller Jobs, die neuesten zuerst. Jede Zeile zeigt, wann er **Gestartet** wurde, den **Job**, seine **Kategorie**, den **Auslöser** (**Manuell** oder **Zeitplan**), den Status, die **Dauer** und den **Fehler**. Wählen Sie den Zeitraum: **Letzte 24 Stunden**, **Letzte 7 Tage**, **Letzte 30 Tage** oder **Beliebig**.
+
+| Status | Bedeutung |
+| --- | --- |
+| **Erfolgreich** | Der Lauf ist fertig. |
+| **Erfolgreich mit Warnungen** | Der Lauf ist fertig, mit einem Hinweis. Zum Beispiel ein Report-PDF, dessen Widgets einige Daten nicht laden konnten. |
+| **Fehlgeschlagen** | Der Lauf ist fehlgeschlagen. **Fehler** sagt, warum. |
+| **Läuft** | Der Lauf hat begonnen. |
+| **Zeitüberschreitung** | Der Lauf hat länger gedauert als sein **Timeout**. |
+
+<Screenshot
+  page="automate/schedules"
+  id="02-run-log"
+  route="/automation/schedules/runs"
+  state="Run log tab, range Last 7 days, runs of several jobs with Succeeded, Failed with an error and Running"
+  alt="Das Ausführungsprotokoll mit Läufen mehrerer Jobs"
+/>
+
+## Datenlöschungen sehen {#see-data-deletions}
+
+**Datenlöschung** listet Löschungen aufgezeichneter Daten. Eine geplante Löschung lässt sich abbrechen, bis sie beginnt. Sie planen Löschungen in den Arbeitsbereich-Einstellungen oder an einem Thing oder Thing-Typ. Dieser Tab braucht die Berechtigung, Datenlöschungen zu lesen. Siehe [Daten löschen](../administer/delete-data.mdx).
+
+<Screenshot
+  page="automate/schedules"
+  id="03-data-deletion"
+  route="/automation/schedules/data-deletion"
+  state="Data deletion tab with one scheduled and one finished deletion"
+  alt="Die Liste der Datenlöschungen"
+/>
+
+## Verwandte Seiten {#related}
+
+- [Aktionen und Destinationen](./actions.mdx)
+- [Einen wöchentlichen PDF-Bericht per E-Mail senden](./weekly-report.mdx)
+- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)

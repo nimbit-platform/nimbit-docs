@@ -97,20 +97,20 @@ A rule can only raise an event of an event type you choose, so create the type f
 1. Open **Alerting › Event types** and select **Create event type**.
 2. Enter the **Name** `Room too warm`, choose a **Group** you belong to, and leave **Display type** on **Default**. Save.
 3. Open **Automation › Rules** and select **Create rule**. Enter the **Name** `Room too warm` and save.
-4. Select the rule name to open it. On the **Start** node, choose **Thing type** and select `Room sensor`.
-5. Select **+** and add a **Condition**. On the **Simple** tab, set **Measure** `temperature`, **Operator** **Greater than** and the value `28`.
-6. Select **+** and add a **Toggle** trigger with **Direction** **In**. The rule fires when the room becomes too warm, not on every reading above 28.
-7. Select **+** and add an **Event** action. Enter a **Name**, the **Title** `Room too warm`, the **Event Type** `Room too warm` and **Severity** **Warning**.
-8. Check that the validity icon next to the rule name is green. Select **Publish**, then **Activate**.
+4. Select the rule name to open it. Select the **Targets** card, choose **Thing type** and select `Room sensor`.
+5. Select **+** on the **Targets** card and choose **Condition**. Choose the measure `temperature`, keep **Now**, choose **is above** and enter `28`.
+6. Select **+** on the **Condition** card and choose **Trigger**. Open **More ways to run**, choose **When it starts and when it ends** and set **Run on** to **Start**. The rule runs when the room becomes too warm, not on every reading above 28.
+7. Select **+** on the **Trigger** card and choose **Event**. Choose the **Event type** `Room too warm`, set **Severity** to **Warning** and enter the **Title** `Room too warm`.
+8. Select **Publish**, then **Publish and turn on**. If **Publish** is disabled, select the problems button next to it to see what is missing.
 
-The rule is **Active** in the list.
+The header shows **Live**, and the rule is **Active** in the list.
 
 <Screenshot
   page="get-started/quickstart"
   id="04-rule"
   route="/automation/rule-designer/:id"
-  state="Finished rule Room too warm: Start (Room sensor), Condition temperature greater than 28, Toggle In, Event action; rule Active"
-  alt="The finished rule with Start, Condition, Toggle and Event nodes"
+  state="Finished rule Room too warm, header pill Live: Targets (Thing type Room sensor), Condition temperature is above 28, Trigger When it starts to hold, Event card"
+  alt="The finished rule with Targets, Condition, Trigger and Event cards"
 />
 
 ## 6. See the event

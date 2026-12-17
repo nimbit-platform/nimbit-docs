@@ -13,31 +13,44 @@ Each place that runs actions offers a different list. The list per place comes f
 
 | Place | Action types | Runs |
 | --- | --- | --- |
-| **Rule**, **Actions** node | **Notification**, **Notification channel**, **Email**, **Webhook**, **Event**, **Update Measures**, **Plan work** | When the rule's trigger fires |
+| **Rule**, after a **Trigger** card | **Notification**, **Notification channel**, **Email**, **Webhook**, **Event**, **Plan work**, **Update Measures**, **MQTT message** | When the rule's trigger runs |
 | **Event type**, **Actions** tab | **Notification**, **Notification channel**, **Email**, **Webhook** | When an event of that type is created, except events that close an episode. A new action starts switched off: turn on **Active**. |
 | **Thing type** or **thing**, **Actions** tab | **Webhook**, **Azure C2D**, **MQTT** | When a person, a dashboard or the API fires it |
 
-**Update Measures** is available only when the rule's **Start** node uses **Thing type**. Severity is one of **Information**, **Warning**, **Error** or **Critical**.
+A rule needs at least one **Event** action. **Update Measures** is available only when the rule's **Targets** card uses **Thing type**. Severity is one of **Information**, **Warning**, **Error** or **Critical**.
+
+Every action, wherever it lives, is listed under **Automation › Actions** with its last result. See [Actions and destinations](./actions.mdx).
+
+## Remind and combine in rules {#remind}
+
+On a rule's **Email**, **Notification** and **Channel message** actions, two more options appear:
+
+- **While it still holds, remind**: while the rule's condition stays true, the action repeats at most this often. When the condition ends and holds again, it acts at once. Choose **Every 30 min**, **Every 1 h** (the default), **Every 4 h**, **Every 12 h**, **Every 24 h** or **Never (once per occurrence)**. Acknowledging the alert stops its reminders.
+- **Combine things that fire within 30 s into one message**: things that fire close together get one message instead of one each. Not offered for an email with a mail template.
+
+A run that these options hold back shows the last result **Held** under **Automation › Actions**.
 
 ## Notification
 
-An in-app notification to users and groups. Used in rules and on event types.
+An in-app notification to people and groups. Used in rules and on event types.
 
 | Field | Meaning |
 | --- | --- |
-| **Subject** | Required. |
+| **To** | At least one person or group. |
 | **Severity** | Required. |
+| **Subject** | Required. |
 | **Message** | Required. |
-| **Users and groups** | At least one user or group. |
+
+A notification goes only to recipients who may see the thing it is about. A person or group member without read access to the thing gets nothing.
 
 ## Notification channel
 
-A message to one or more [notification channels](../watch/alert-channels.mdx) such as Slack, Teams, a webhook receiver or ntfy. Used in rules and on event types.
+A message to one or more [notification channels](../watch/alert-channels.mdx) such as Slack, Teams, a webhook receiver or ntfy. Used in rules and on event types. On the rule canvas, its card reads **Channel message**.
 
 | Field | Meaning |
 | --- | --- |
-| **Notification channel** | Required. Pick one or more. A channel that is turned off is marked in the list. |
-| **Subject**, **Message**, **Severity** | Optional. |
+| **Send to** | Required. Pick one or more channels. A channel that is turned off is marked **Turned off**. **Manage channels** opens the channel list. |
+| **Title**, **Message** | The text of the message. |
 
 ## Email
 
@@ -45,13 +58,15 @@ An email to users, groups or external addresses. Used in rules and on event type
 
 | Field | Meaning |
 | --- | --- |
-| Format | **Plain** or **Mail template**. |
-| **Subject**, **Body** | Required for **Plain**. |
+| **To** | At least one person, group or email address. |
+| **Cc, Bcc, From** | Optional. Select it to show the fields. |
+| **Content** | **Write** or **Mail template**. |
+| **Subject**, **Message** | Required for **Write**. |
 | **Mail template** | Required for **Mail template**. See [Mail templates and placeholders](../watch/mail-templates.mdx). |
-| **From**, **CC**, **BCC** | Optional. |
-| Recipients | At least one user, group or external address. |
 
-**Subject** and **Body** accept placeholders in double curly braces. Placeholders do not apply when you choose a mail template.
+**Subject** and **Message** accept values from **Insert value**. They do not apply when you choose a mail template. **Preview** shows the email with sample values.
+
+Emails from rules are limited per workspace and minute. See [An alert email never arrives](../troubleshooting/email-not-arriving.mdx).
 
 {/* TODO(product): Which placeholder names are available in a rule's Email, Notification and Webhook actions (for example the measure value that met the condition)? The executors render them from the trigger payload, which for a rule fire is `{ data, referenceId }`, but the fields are not documented in the app. */}
 
@@ -61,11 +76,14 @@ An HTTP request to another system. Used in rules and on event types, and as a th
 
 | Field | Meaning |
 | --- | --- |
-| **Method** | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. |
-| **URL** | The address to call. |
+| **Send to** | **Its own URL**, or a destination. With a destination you enter only the path after its base URL. |
+| Method | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. |
+| URL | The address to call, with **Its own URL**. **Sent as** shows it as it will be sent. |
 | **Body** | Required for `POST`, `PUT` and `PATCH`. |
 | **Headers** | Key and value pairs. Keys must be unique, and a key needs a value. |
-| **Authorization type** | See the next table. |
+| **Authorization** | With **Its own URL** only. See the next table. A destination brings its own login. |
+
+**Send test request** sends the request once and shows the status and the answer time. The receiver acts on it like on a real request.
 
 | Authorization type | Fields |
 | --- | --- |
@@ -79,10 +97,6 @@ OAuth2 grant types: **Client credentials** (**Client id**, **Client Secret**), *
 
 ### Where a webhook can send {#where-a-webhook-can-send}
 
-:::note Coming next
-Not released yet. These rules apply from the next release: see [Coming next](../changelog/v1-0-0.mdx).
-:::
-
 A webhook with its own **URL** may send to the origin saved in that URL (scheme, host and port) and to the origins on its **Allowed destinations** list, and nowhere else. With an empty list, only the saved origin is allowed. IoT Breeze checks this when you save or test the action and again on every run, before anything is sent.
 
 | In the action | What IoT Breeze does |
@@ -94,7 +108,7 @@ A webhook with its own **URL** may send to the origin saved in that URL (scheme,
 | A placeholder in the name of a header | Refused when you save. |
 | The **Authorization** fields and headers that carry credentials, such as `Authorization` or an API key header | Sent exactly as saved, never filled from the payload. A placeholder in the value of such a header is refused when you save. |
 | An action with credentials | Sends only to the origin of its **URL**, and the OAuth2 **Token endpoint** must be fixed. A list of allowed destinations is refused. |
-| A redirect from the target | Without credentials: followed to the origin the request started at, the saved origin or a listed one. With credentials: same origin only. Any other redirect is refused and nothing is sent there. |
+| A redirect from the target | Followed up to 5 times, and each hop is checked. Without credentials: followed to the origin the request started at, the saved origin or a listed one. With credentials: same origin only. Any other redirect is refused and nothing is sent there. A webhook through a destination and a test request follow no redirect. |
 
 Each text field is filled in on its own, so a placeholder value can change only the text it sits in. A template that does not parse, such as an unclosed section, is refused: nothing is sent and the run is not retried.
 
@@ -107,7 +121,7 @@ The **Allowed destinations** section sits below the **URL** in the action editor
 
 Below the list, the editor shows where the preview values would send, as **Allowed** or **Would be blocked**.
 
-Creating a webhook with its own URL, changing the origin of its URL and changing the list all need the Destination update permission: see [Roles and permissions](../administer/roles.mdx). Without it, the section is read-only and the origin of the URL is locked, but you can still change the path, query, method, headers and body. A **Modeler** therefore cannot create or retarget such a webhook, and can send through a Destination instead.
+Creating a webhook with its own URL, changing the origin of its URL and changing the list all need the permission to update destinations: see [Roles and permissions](../administer/roles.mdx). Without it, the section is read-only and the origin of the URL is locked, but you can still change the path, query, method, headers and body. A **Modeler** therefore cannot create or retarget such a webhook, and can send through a Destination instead.
 
 A webhook step in a rule sends only to the origin of its URL and has no list. To send to several origins, use a webhook action on an event type or thing type, or a Destination.
 
@@ -123,7 +137,9 @@ A **Destination** is a saved target with a base URL. The request always goes to 
 | Several targets, with credentials | One **Destination** for each target |
 | A base address with a path that changes per run | A **Destination** with the path in the action |
 
-Using a Destination needs the Destination permission. Create one under **Automation › Actions › Destinations** with **New destination**, then pick it in the webhook action under **Send to**.
+Sending through a destination, or changing where such an action sends, needs the Execute permission for destinations. Create one under **Automation › Actions › Destinations** with **New destination**, then pick it in the webhook action under **Send to**. See [Actions and destinations](./actions.mdx).
+
+An action that keeps its own credentials shows **This step keeps its own credentials**. **Move to destination** in the editor, or **Move to a destination…** in the action list, moves the login into a destination, where it is kept once, encrypted. In a rule, only the draft changes: the running rule keeps its credentials until you publish.
 
 When a run breaks these rules, nothing is sent and the run is logged as **BLOCKED**. See [Log](#log).
 
@@ -145,7 +161,19 @@ Creates an event. Rules only.
 
 ## Update Measures
 
-Writes values to measures of the thing type. Rules only, and only with a **Start** node set to **Thing type**. You enter a JSON object that maps measure names to values. The measures must exist on the thing type.
+Writes values to measures of the thing type. Rules only, and only when the **Targets** card uses **Thing type**. Choose a measure and the value to **Set** it to, and **Add measure** for more. **Edit as JSON** shows the same as a JSON object that maps measure names to values. The measures must exist on the thing type.
+
+## MQTT message
+
+A command to the thing the rule ran for, on its command topic. Rules only.
+
+| Field | Meaning |
+| --- | --- |
+| **Sub-topic** | Optional. Appended to `iot/tenant/<tenant>/device/<device>/cmd/`. Letters, digits, `_` and `-`, separated by `/`. Placeholders allowed. |
+| **Message format** | **JSON** or **Text**. |
+| **Payload** | The message. |
+
+The same rules as for the thing action [MQTT](#mqtt) apply.
 
 ## Plan work
 
@@ -195,7 +223,7 @@ On a thing page a toggle action shows **Turn on** or **Turn off** and the state 
 | **Active** | A switch on the thing type's action list. An inactive action cannot be fired. Webhook actions are created inactive. MQTT and Azure C2D actions are created active. |
 | **Inherited** | On a thing, marks an action defined on its thing type. Change it there. |
 
-Open **Log** on the **Actions** tab to see every run, with **When**, status and where it came from.
+Open **Log** on the **Actions** tab to see every run, with **When**, status and where it came from. **Automation › Actions** shows the last result of every action in one list.
 
 ### Log {#log}
 
@@ -214,6 +242,7 @@ Open a refused run to see the refused host and the reason. A refused run has one
 | `TARGET_BLOCKED` | The address is not allowed, for example `localhost` or a private IP address. |
 | `INVALID_URL` | The URL is not a valid URL, or an OAuth2 action has no **Token endpoint**. |
 | `REDIRECT_BLOCKED` | The target redirected to an origin that is not allowed. Logged as **Failed**. |
+| `REDIRECT_LIMIT` | The target redirected more than 5 times. Logged as **Failed**, because the first request had been sent. |
 
 A refused run is not offered for retry on the canvas, because the same configuration is refused again.
 

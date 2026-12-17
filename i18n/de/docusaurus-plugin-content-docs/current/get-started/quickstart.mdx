@@ -7,7 +7,7 @@ type: tutorial
 app:
   routes: ["/devices/thing-types", "/devices/things", "/dashboards", "/automation/rule-designer"]
   tour: getting-started
-translated_from: caccca8
+translated_from: 515fd96
 ---
 
 import TourLink from "@site/src/components/TourLink";
@@ -98,20 +98,20 @@ Eine Regel kann nur ein Event eines Event-Typs auslösen, den Sie auswählen. Le
 1. Öffnen Sie **Alarmierung › Ereignistypen** und wählen Sie **Ereignistyp erstellen**.
 2. Geben Sie als **Name** `Room too warm` ein, wählen Sie eine **Gruppe**, der Sie angehören, und lassen Sie **Anzeigetyp** auf **Standard**. Speichern Sie.
 3. Öffnen Sie **Automatisierung › Regeln** und wählen Sie **Regel erstellen**. Geben Sie als **Name** `Room too warm` ein und speichern Sie.
-4. Wählen Sie den Namen der Regel, um sie zu öffnen. Wählen Sie im Knoten **Start** die Option **Thing-Typ** und dann `Room sensor`.
-5. Wählen Sie **+** und fügen Sie eine **Bedingung** hinzu. Setzen Sie im Tab **Einfach** **Telemetrie** auf `temperature`, **Operator** auf **Größer als** und den Wert auf `28`.
-6. Wählen Sie **+** und fügen Sie einen Trigger **Umschalten** mit der **Richtung** **Innerhalb** hinzu. Die Regel feuert, wenn der Raum zu warm wird, nicht bei jedem Messwert über 28.
-7. Wählen Sie **+** und fügen Sie eine Aktion **Ereignis** hinzu. Geben Sie einen **Name** ein, als **Titel** `Room too warm`, als **Event Typ** `Room too warm` und als **Schweregrad** **Warnung**.
-8. Prüfen Sie, dass das Gültigkeitssymbol neben dem Regelnamen grün ist. Wählen Sie **Veröffentlichen** und dann **Aktivieren**.
+4. Wählen Sie den Namen der Regel, um sie zu öffnen. Wählen Sie die Karte **Ziele**, dann die Option **Thing-Typ** und `Room sensor`.
+5. Wählen Sie **+** an der Karte **Ziele** und dann **Bedingung**. Wählen Sie den Messwert `temperature`, lassen Sie **Jetzt** stehen, wählen Sie **ist über** und geben Sie `28` ein.
+6. Wählen Sie **+** an der Karte **Bedingung** und dann **Auslöser**. Öffnen Sie **Weitere Ausführungsarten**, wählen Sie **Wenn sie beginnt und wenn sie endet** und setzen Sie **Ausführen bei** auf **Beginn**. Die Regel läuft, wenn der Raum zu warm wird, nicht bei jedem Messwert über 28.
+7. Wählen Sie **+** an der Karte **Auslöser** und dann **Ereignis**. Wählen Sie als **Ereignistyp** `Room too warm`, setzen Sie **Schweregrad** auf **Warnung** und geben Sie als **Titel** `Room too warm` ein.
+8. Wählen Sie **Veröffentlichen** und dann **Veröffentlichen und einschalten**. Ist **Veröffentlichen** deaktiviert, wählen Sie die Schaltfläche mit den Problemen daneben, um zu sehen, was fehlt.
 
-Die Regel steht in der Liste als **Aktiv**.
+Die Kopfzeile zeigt **Live**, und die Regel steht in der Liste als **Aktiv**.
 
 <Screenshot
   page="get-started/quickstart"
   id="04-rule"
   route="/automation/rule-designer/:id"
-  state="Finished rule Room too warm: Start (Room sensor), Condition temperature greater than 28, Toggle In, Event action; rule Active"
-  alt="Die fertige Regel mit den Knoten Start, Bedingung, Umschalten und Ereignis"
+  state="Finished rule Room too warm, header pill Live: Targets (Thing type Room sensor), Condition temperature is above 28, Trigger When it starts to hold, Event card"
+  alt="Die fertige Regel mit den Karten Ziele, Bedingung, Auslöser und Ereignis"
 />
 
 ## 6. Das Event ansehen {#6-see-the-event}

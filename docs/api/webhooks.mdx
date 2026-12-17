@@ -86,10 +86,6 @@ Sent when an incident automation notifies the channel.
 
 ## Webhook action
 
-:::note Coming next
-Not released yet. The destination rules below apply from the next release: see [Coming next](../changelog/v1-0-0.mdx).
-:::
-
 Called when a rule, an incident automation or a user fires the action. See [Call another system from a rule](../automate/webhook-from-rule.mdx).
 
 | Part | Value |
@@ -97,7 +93,7 @@ Called when a rule, an incident automation or a user fires the action. See [Call
 | Method | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`, as configured |
 | URL, headers, body | Your configuration, with `{{placeholder}}` values filled from the payload. Each string is filled in on its own. Placeholders fill the path and query, and the host only on an action without credentials that lists allowed origins. The `Authorization` fields and credential headers are sent exactly as saved. |
 | Target | The origin saved in the URL and the origins in the action's `allowedOrigins`, or the base URL of the **Destination** the action uses. A run that would go elsewhere is not sent and is logged as `BLOCKED`, with the code `ORIGIN_NOT_ALLOWED` for an origin that is not allowed. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send). |
-| Redirects | Without credentials, followed to the origin the request started at, the saved origin or a listed one. With credentials, the same origin only. Any other redirect is refused, and no body is sent there. |
+| Redirects | Followed up to 5 times, each hop checked. Without credentials, followed to the origin the request started at, the saved origin or a listed one. With credentials, the same origin only. Any other redirect is refused, and no body is sent there. A sixth redirect fails the run with `REDIRECT_LIMIT` (`422`); it is logged as **Failed**, because the first request had been sent. Through a **Destination**, and for a test request, no redirect is followed. |
 | Body | If you set **Body**, it is sent as written, as text, with no `Content-Type` unless you add one under **Headers**. Without it, the payload is sent as JSON with `Content-Type: application/json`. No body for `GET`. |
 | Signature | None. Use an authorization method instead. |
 | Timeout | 30 seconds |
@@ -116,7 +112,7 @@ Called when a rule, an incident automation or a user fires the action. See [Call
 A webhook action with its own URL carries `allowedOrigins`, a list of entries `{ "origin": "https://api.example.com", "wildcard": true }`. `wildcard` is set only for an entry whose host is `*.example.com`. OCB sets `addedBy` and `addedAt` and ignores any you send. An empty list means the origin saved in the URL only.
 
 - A list on an action with credentials is refused with `400`.
-- Creating the action, changing the origin of its URL and changing the list need the **Destination** update permission as well as **Action** update.
+- Creating the action, changing the origin of its URL and changing the list need the permission to update destinations as well as **Action** update. Sending through a destination needs the Execute permission for destinations.
 - When a self-hosted OCB runs with `WEBHOOK_DESTINATION_ENFORCEMENT=report`, the response of a create or update can carry `warnings` for a rule the action breaks.
 
 ### Payload by source
@@ -130,6 +126,10 @@ A webhook action with its own URL carries `allowedOrigins`, a list of entries `{
 Use fields in placeholders, for example `{{data.temperature}}` or `{{incident.title}}`. For incidents, values are escaped as JSON string content.
 
 {/* TODO(product): List the fields of `data.ruleEvaluation` that a rule adds to the payload. */}
+
+## Checklist webhook
+
+A webhook that a checklist runs on submission is checked like a webhook action when you save it, and again when you change its URL: an address that is not allowed, such as `localhost` or a private IP address, is refused. It sends to the origin of its URL only and follows no redirect. A refused send is recorded with the same codes as a webhook action, for example `TARGET_BLOCKED` or `REDIRECT_BLOCKED`, and shows on the submission under **Response or error**. See [Act when a checklist is submitted](../automate/checklists/on-submit.mdx).
 
 ## Verify the signature
 

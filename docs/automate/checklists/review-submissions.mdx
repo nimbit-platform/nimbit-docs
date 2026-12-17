@@ -73,6 +73,14 @@ A submission can't be edited. When it is wrong:
 
 A correction doesn't complete a service level a second time, and a failing correction links to the incident its original opened instead of opening another.
 
+A correction also sorts out the follow-up work of the run it corrects, finding by finding:
+
+- A finding that still fails keeps its follow-up work. Open work takes the corrected title and assignee, and is linked to the correction.
+- A finding the correction took back has its follow-up work resolved with the reason "No action needed" and a note that names the correction.
+- Only a new finding creates new follow-up work.
+
+The notes go to the incident of the original run.
+
 ## See the parts used
 
 Open **Automation › Checklists** and select **Parts used**. It lists the parts entered on submitted checklists.

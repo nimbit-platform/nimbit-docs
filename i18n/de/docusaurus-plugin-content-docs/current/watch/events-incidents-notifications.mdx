@@ -5,7 +5,7 @@ description: Wie IoT Breeze aufzeichnet, was passiert ist, entscheidet, was eine
 type: concept
 app:
   routes: ["/monitor/events", "/incidents"]
-translated_from: ea8697a3
+translated_from: 515fd96
 ---
 
 Geht in Ihrer Anlage etwas schief, tut IoT Breeze drei getrennte Dinge: Es zeichnet auf, was passiert ist, entscheidet, ob sich eine Person darum kümmern muss, und informiert Personen. Weil diese Schritte getrennt bleiben, werden aus zwanzig gleichen Alarmen keine zwanzig Anrufe.
@@ -40,6 +40,14 @@ Events und Vorfälle erreichen Personen auf verschiedenen Wegen:
 - **Vorfälle** informieren bei jeder Änderung die zugewiesene Person und die Beobachter, in der App und per E-Mail. Über das, was jemand selbst getan hat, wird niemand informiert, und wer den Vorfall stummgeschaltet hat, wird übersprungen. Ein Vorfall erreicht einen Kanal nur über eine Automatisierung seiner Richtlinie, die einmal pro Zustandswechsel läuft.
 
 Die eigenen Filter eines Kanals (**Mindestschweregrad** und **Ereignistypen**) gelten für jede Nachricht, die an ihn geht, egal wie sie dorthin kam.
+
+## Events und Benachrichtigungen finden {#finding-events-and-notifications}
+
+**Überwachung › Events** lädt von selbst neu, wenn neue Events ankommen. Event-Titel werden in Ihrer Sprache formuliert, wenn Sie sie lesen, sodass zwei Personen mit verschiedenen Sprachen dasselbe Event in ihren eigenen Worten sehen. **Ereignisse suchen** durchsucht diese Titel. Bei Events aus der Aktion **Ereignis** einer Regel findet die Suche auch die Werte, die in den Titel eingesetzt wurden. Würde eine Suche zu weit zurückreichen, zeigt die Liste **Suchbudget erreicht — grenzen Sie den Zeitraum oder die Filter ein, um ältere Ereignisse zu durchsuchen.** Wählen Sie einen kürzeren **Zeitraum** oder mehr Filter.
+
+Ein Event, das eine Regel erzeugt hat, zeigt **Grund der Auslösung**: die Zeit des Messwerts, wann er ankam, die Uhr, die der Auslöser verwendet hat, die letzten Messwerte der Bedingung und den Zustand des Auslösers davor und danach.
+
+In-App-Benachrichtigungen liegen in der Glocke oben in IoT Breeze. Eine eigene Seite für Benachrichtigungen gibt es nicht. Ein Link auf Benachrichtigungen in einer E-Mail oder Kanalnachricht öffnet die Glocke, und jede Benachrichtigung verlinkt auf ihr Event und auf das Thing.
 
 ## Was wann passt {#choosing-between-them}
 
