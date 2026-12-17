@@ -1,0 +1,80 @@
+---
+title: Update Periscope safely
+sidebar_label: Updates and signed releases
+description: How Periscope releases are signed and delivered, how you check one before you install it, and what the updater will add.
+sidebar_position: 6.5
+type: concept
+app:
+  routes: ["/devices/gateways"]
+---
+
+Every Periscope release is signed, and a box runs exactly the release you checked: an image by its digest, or a binary by its SHA-256. Nothing on the box pulls a newer version by itself. In this release you update a box by hand: check the new release, then install it again with the install script. The steps are in [Upgrade a box](./upgrade.mdx).
+
+```mermaid
+flowchart LR
+  S[NimBit support] -->|one-time download link| R[Release: version, digest, hash]
+  R --> C[You check the signature and digest]
+  C --> I[install.sh with --digest or --sha256]
+  I --> B[Box runs exactly that release]
+```
+
+## What a release is
+
+| Part | What it is |
+| --- | --- |
+| Version | A release number such as `1.4.0`. It is a label only: a tag can move, so neither the box nor the install script trusts it. |
+| Image digest | `sha256:` and 64 hex digits. It names the container image for every architecture at once, and it can't change. The Quadlet unit, `docker run` and Compose all run the image by this digest. |
+| Binary and its SHA-256 | For a box without containers. The signed release document lists each binary with its hash and size. |
+| Signatures | The image is signed with cosign by NimBit's release build. The release document is signed with NimBit's release keys. |
+
+Periscope is not a free download. NimBit support delivers a release, and later its updates, through a one-time download link. A link is a delivery channel, not a proof: check the signature and the digest yourself before you install anything.
+
+## Check a release before you install it
+
+**An image.** Check its signature with cosign 3 or newer. Pin the identity of NimBit's release build at the version you install; an unpinned check passes for anything signed by anyone:
+
+```sh
+cosign verify <periscope-image>:v<version> \
+  --certificate-identity 'https://github.com/nimbit-platform/nimbit/.github/workflows/periscope-release-build.yml@refs/tags/v<version>' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The signature covers the digest. Compare the digest cosign reports with the one NimBit support gave you, and install by that digest. cosign 2 reports `no signatures found` for these images; use cosign 3.
+
+**A binary.** Compare its SHA-256 with the signed release document:
+
+```sh
+sha256sum periscope-linux-arm64
+```
+
+Pass the same hash to the install script with `--sha256`. It refuses a binary with another hash.
+
+## Why the box checks the digest, not the version
+
+The install script needs `--digest` for the container form and refuses a version alone. For the binary form it checks `--sha256` and that the binary reports exactly `--version`. A release directory under `/opt/periscope/releases/` is never overwritten with other bytes: a different binary needs a new version. So the box runs what you checked, and a moved tag can't change it.
+
+## Going back
+
+- **Binary form**: `/opt/periscope/previous` links to the release that ran before. Run the install script with that version to switch back; the release is still on the box.
+- **Container forms**: run the install script, `docker run` or Compose again with the previous digest. Keep the digests of the releases you ran.
+
+The state directory stays in place across an update and a downgrade. Back it up before an update all the same; see [What Periscope keeps on the box](./state-and-backup.mdx).
+
+## The updater: not usable yet
+
+Periscope has an updater, `periscope-updater`, that is meant to apply signed updates on the box: it checks a signed update instruction for this gateway, swaps to the new release, watches the agent's health for up to 10 minutes, and goes back to the previous release by itself if the agent isn't healthy. In this release you can't use it:
+
+- The install script doesn't install it.
+- It refuses every update instruction until a release is built with NimBit's root keys, which hasn't happened yet.
+- It doesn't fetch instructions from the platform. It only reads a file a person puts on the box.
+
+Until then, update by installing the checked release again, as above. IoT Breeze already shows rollouts and releases for gateways; boxes will apply a rollout once the updater is installed, with a later Periscope release.
+
+:::warning
+If someone set up the updater on a box (`periscope-updater init`), its own setting overrides the image of the Quadlet unit, and running the install script with a new digest changes nothing that runs. The script says so. Ask NimBit support before you update such a box.
+:::
+
+## Related
+
+- [Upgrade a box](./upgrade.mdx) · [Run Periscope in a container](./run-in-a-container.mdx) · [Run Periscope as a service](./run-as-a-service.mdx)
+- [Keep Periscope running](../keeping-it-alive.mdx)

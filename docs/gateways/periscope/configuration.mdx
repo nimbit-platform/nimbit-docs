@@ -31,6 +31,29 @@ Periscope reads one TOML file: `-config`, else `$PERISCOPE_CONFIG`, else `perisc
 | `dry_run` | `false` | Start dry: nothing is written to the platform and no output sends. The plan is kept in `plan.json`. |
 | `watch_config` | `true` | `serve`: reload when `periscope.toml` or the overlay changes. |
 | `health_interval` | `5m` | Gateway only: how often to send the health message, from `1m` to `5m`. A longer interval is refused: the gateway thing goes Offline after 15 minutes without a message, so it would flap. A change applies from the next message. |
+| `source_down_after` | `60s` | An input's source counts as `down` once it has failed this long, `10s` to `1h`. |
+| `source_down_polls` | `3` | And at least this many attempts in a row, `1` to `1000`. Until then the source is `reconnecting`. |
+| `source_rearm_after` | `60s` | Gateway only: a source must have been connected this long before its next outage reports its things disconnected again, `0s` to `1h`. |
+| `disconnect_events` | `true` | Gateway only: report the things of a source that is `down` as disconnected at once, instead of at their offline timeout. |
+| `allow_govarsel` | `false` | Accept the `REMOTE_CONFIG_URL` environment variable. Unsupported on gateways NimBit supplies, because its values are unsigned. Without this key a set `REMOTE_CONFIG_URL` is refused; with it the agent warns at every start. Only in `periscope.toml`. |
+
+### `[agent.watchdog]`
+
+How the agent keeps itself alive. The defaults restart nothing that is healthy. Every key is read at start; a change needs a restart. What each layer does is in [Keep Periscope running](./keeping-it-alive.mdx).
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `exit_on_hang` | `true` | End the process with exit status 75 when the pipeline loop stays stalled for `exit_after`, so the supervisor restarts it. `false` only reports. |
+| `stall_after` | `45s` | The pipeline loop hasn't iterated this long: the health check fails and the systemd keep-alives stop. `10s` to `1h`. |
+| `exit_after` | `5m` | A stall this long ends the process. At least `stall_after`. |
+| `disk_min_free_mb` | `64` | Below this free space on the state directory the agent reports a low disk and the queues stop growing. It never exits for it. `-1` turns the guard off. |
+| `memory_limit_mb` | `0` | `0`: the container's memory limit only tunes the agent. Above 0 (at least 32) the agent ends itself with exit status 76 after `memory_exit_after` over 95% of it. |
+| `memory_exit_after` | `2m` | How long the process may stay over 95% of `memory_limit_mb`. |
+| `plugin_stuck_after` | `2m` | A plugin call open this long makes the plugin stuck: it is reported in the health message and the log. Every plugin timeout must end 10 seconds before it. |
+| `plugin_recover_after` | `5m` | A plugin stuck this long is recovered: an input restarts in the process, an output ends the process with exit status 75. |
+| `boot_loop_after` | `3` | After this many quick restarts in a row, the next start waits before the pipeline starts. `-1` turns the guard off. |
+| `boot_loop_quick_run` | `2m` | A run shorter than this counts as a quick restart. |
+| `boot_loop_backoff_min`, `boot_loop_backoff_max` | `10s`, `5m` | The first wait, doubled for each further quick restart, and the longest wait. |
 
 The alternate ID of every thing starts with `agent.name`, or with the gateway's namespace on a gateway, and may include an input's own `mount`. Changing them creates new things and never renames old ones. Choose them before the first apply.
 
@@ -52,7 +75,10 @@ The connection to the platform. With a `url`, exactly one credential is required
 | `levels` | `[]` | Names for the placement elements, such as `["site", "area", "line"]`. Lowercase `a-z`, `0-9`, `_`. |
 | `features_ttl` | `10m` | How long the organization's features are cached. |
 | `provisioner` | `ocb` when `url` is set, else `file` | See the table below. |
-| `allow_insecure` | `false` | Accept `http://` to a host that isn't loopback for `url`, `[auth] url` and `[contexus] url`. Credentials then cross in cleartext. |
+| `allow_insecure` | `false` | Accept `http://` to a host that isn't loopback for `url`, `[auth] url`, `[contexus] url` and `[nbq] url`. Credentials then cross in cleartext. |
+| `ca` | empty | Your platform's CA bundle (PEM): the current root certificate and, ahead of a rotation, the next one. NimBit support or your platform administrator delivers it with the onboarding code. Required to onboard a gateway over `https://` and for MQTT over WebSocket. |
+
+With `ca` set, the box trusts only these roots for the platform, the identity directory, `tsflux`, `tsflux_stream`, `periscope verify` and the MQTT broker. An output's own `tls_ca` and `tls_insecure` are then refused; on a gateway `tls_insecure` is refused in any case. The agent reports the bundle's earliest expiry in the health message and warns from 90 days before it. A changed bundle applies without a restart.
 
 `gateway = true` means:
 
@@ -103,13 +129,48 @@ After applying, Periscope can post the placement of the applied things to Contex
 
 A Contexus failure never fails an apply.
 
+## `[nbq]`
+
+Where `periscope verify` asks nbq, the platform's query service, whether values arrived. It signs in with the `[ocb]` credential.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `url` | `ocb.url` + `/nbq` when `ocb.path_prefix` is set | nbq's base URL. `-nbq-url` overrides it. With `path_prefix = ""` there is no default: set `url`. |
+
+## `[suggest]`
+
+The Suggest step offers display names, units and data types for proposals from dictionaries built into the agent. It is off by default, and every key applies from the next run without a restart. See [Let Periscope suggest names and units](./suggest-names.mdx).
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `false` | Run the Suggest step after every discovery. |
+| `mode` | `dictionary` | `dictionary`: the built-in dictionaries only, nothing leaves the box. `model`: also ask the language model server in `[suggest.model]`, with names and paths only. |
+| `hints` | `off` | `ocb`: read your organization's thing types, measures and thing names from the platform at the start of a run. They stay on the box. |
+| `hints_max_types`, `hints_max_measures`, `hints_max_things` | `500`, `64`, `200` | The most thing types, measures per type and thing names kept. |
+| `hints_max_pages`, `hints_max_mb`, `hints_timeout` | `20`, `8`, `30s` | Limits on reading the hints. A run goes on without what wasn't read. |
+
+`[suggest.model]` names an OpenAI-compatible server you run yourself. Periscope ships and downloads no model.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `base_url` | `http://127.0.0.1:8080` | The server, without `/v1`. |
+| `model` | empty | The model name sent with each request. |
+| `api_key` | empty | Sent as a bearer token. A secret, masked everywhere. |
+| `allow_remote` | `false` | Accept a `base_url` that isn't loopback. Names and paths then leave the box. |
+| `allow_insecure` | `false` | Accept `http://` to a host that isn't loopback. |
+| `timeout`, `wall_clock` | `3m`, `15m` | The longest request and the longest pass. |
+| `batch_points`, `max_requests`, `max_tokens`, `max_output_tokens` | `25`, `60`, `200000`, `2048` | Limits per request and per pass. `max_output_tokens` must be at least `96 + 64 × batch_points`. |
+
 ## `[server]`
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `listen` | `127.0.0.1:8400`, or `PERISCOPE_LISTEN` | Probes, `/version`, the discovery and `/api/v1` API and the web UI. The image sets `0.0.0.0:8400`. Off loopback without `token` or `[server.auth]`, reads are open to the network and the agent warns. |
+| `listen` | `127.0.0.1:8400`, or `PERISCOPE_LISTEN` | Probes, `/version`, the discovery and `/api/v1` API and the web UI. The image keeps the loopback default. Off loopback, the agent refuses to start without `token` or `[server.auth]`, and without `[server.tls]`. |
 | `internal_listen` | `127.0.0.1:<listen port + 1>` | `/metrics` and `/debug/*`. |
-| `token` | empty | Bearer token for `/snapshot`, `/proposals` and `/api/v1/*`. Without it, reads are open and writes refused. |
+| `token` | empty | Bearer token for `/snapshot`, `/proposals` and `/api/v1/*`, and the web UI's sign-in without `[server.auth]`. At least 16 characters, for example from `openssl rand -base64 32`. Without it, writes are refused, and reads are open unless `[server.auth]` is set. |
+| `allow_insecure_listen` | `false` | Accept `listen` off loopback with neither `token` nor `[server.auth]`, on a closed network. Anyone who reaches the port reads the plant structure, logs and configuration. The agent warns at every start. |
+| `allow_plaintext_listen` | `false` | Accept `listen` off loopback without `[server.tls]`. The token and passwords then cross the network in plain HTTP. Only for a port that nothing but a proxy terminating TLS reaches. |
+| `probe_listen` | `127.0.0.1:<listen port + 2>` | With `[server.tls]` only: serves the health probes again over plain HTTP on loopback. |
 | `trusted_proxies` | `[]` | Reverse proxies whose `X-Forwarded-For` names the client. |
 | `ui` | `true` | Serve the web UI under `/ui`. |
 
@@ -147,9 +208,24 @@ Each plugin instance is a table in an array: `[[inputs.<name>]]`, `[[processors.
 
 A reload is validated first. A configuration that doesn't load never stops the agent: it keeps running on the last good one, logs the error and shows it on the **Overview**. Only the plugin instances whose settings changed restart. An output that restarts loses nothing, because its queue is closed and the new instance sends what it holds. A change under `[ocb]`, `gateway` included, restarts every output, which then asks for the credential that fits.
 
+### The remote layer
+
+On a gateway, the platform can hold an approved configuration version for the box. The agent asks for it at start and every 5 minutes and writes it to `state_dir/config.remote.toml`. It applies on top of `periscope.toml` and the overlay, and only for an allow-list of keys that tune how the box samples, never where it connects or what it may read: `agent.log_level` and `health_interval`, input intervals, OPC UA `subscribe` lists, MQTT `topics`, switching an input off, and the settings of `deadband`, `scale`, `filter` and `throttle`. An entry names an instance by its `alias`. A layer that breaks a local limit is refused as a whole, and the agent runs its local configuration. If the agent doesn't run well with a new layer, the next start puts the last good one back. {/* TODO(product): link the IoT Breeze page on reviewing and approving a gateway's configuration once it exists. */}
+
+`[remote_config]` sets the box's own limits on that layer. Only `periscope.toml` can set them.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `min_interval` | `1s` | The shortest `interval` or `publishing_interval` the layer may set. |
+| `min_sampling_interval` | `100ms` | The shortest OPC UA `sampling_interval` it may set. |
+| `max_subscribe_entries`, `max_topics_per_input` | `1000`, `100` | The most entries of an OPC UA `subscribe` or MQTT `topics` list. |
+| `allowed_node_roots`, `allowed_topic_prefixes` | `[]` | Browse paths and topic prefixes a remote list may name beyond the input's local list. Empty: only a subset of the local list. |
+
+### Keys that need a restart
+
 These keys apply only at the next start, and the **Overview** shows `restart required` until the file matches the running value:
 
-`agent.name`, `agent.state_dir`, `agent.log_level`, `agent.log_encoding`, `server.listen`, `server.internal_listen`, `server.token`, `server.ui`, `server.trusted_proxies`, `[server.auth]` and the paths in `[server.tls]`.
+`agent.name`, `agent.state_dir`, `agent.log_level`, `agent.log_encoding`, `[agent.watchdog]`, `server.listen`, `server.internal_listen`, `server.token`, `server.ui`, `server.trusted_proxies`, `[server.auth]` and the paths in `[server.tls]`.
 
 ## State directory
 
@@ -174,6 +250,9 @@ Everything the agent keeps is in `agent.state_dir`. Back it up: it holds the age
 | `spool/<output>/` | The disk spool of `tsflux` and `nimbit_mqtt`. | Loses values not sent yet. |
 | `opcua-<input>.crt`, `.key`, `.pin` | The OPC UA client certificate and the pinned server certificate. | Only if the server should trust a new one. |
 | `ui.db` | The UI's sessions and audit log. | Ends every session. |
+| `restarts.json` | Starts, quick restarts and how the last run ended. | Yes, with the agent stopped: the next start counts as a first start. |
+| `suggestions.json`, `suggest-feedback.jsonl` | The Suggest step's records and the log of decisions. | `periscope suggest purge` deletes the log. |
+| `config.remote.toml` | The platform's configuration layer, written by the agent only. | No: edit nothing here by hand. |
 
 ## Related
 

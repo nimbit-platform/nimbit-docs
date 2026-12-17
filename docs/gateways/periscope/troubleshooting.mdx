@@ -32,10 +32,18 @@ Find your symptom in the group that matches.
 - **`ocb: set exactly one credential`**: with `[ocb] url`, keep one of `gateway = true`, `email` or `token`.
 - **Overview shows `periscope.toml rejected: …; running the config from 10:42`**: the agent kept its last good configuration. Fix what the error names, then save again.
 - **Overview shows `restart required: …`**: a key changed that a running agent can't change. Restart the agent, or set the key back.
+- **`server.token is too short`**: the token needs at least 16 characters. Generate one with `openssl rand -base64 32`.
+- **`server.listen "…" is not loopback and neither server.token nor [server.auth] is set`**: a listener on the network would open the plant structure and logs to anyone. Set a token or `[server.auth]`, or listen on `127.0.0.1:8400`.
+- **`server.listen "…" is not loopback and [server.tls] is not set`**: the token and passwords would cross the network in plain HTTP. Add `[server.tls]` (empty: a self-signed certificate), or listen on loopback. `server.allow_plaintext_listen = true` only behind a proxy that terminates TLS.
+- **`REMOTE_CONFIG_URL` is refused**: its values are unsigned. Unset the variable.
+- **`tls_insecure is refused` or `tls_ca is refused with a pinned cell CA bundle`**: with `[ocb] ca`, the bundle is the only trust for the platform. Remove the output's `tls_ca` and `tls_insecure`.
+- **A thing type name is refused although it looks valid**: a name shaped like a UUID (`8-4-4-4-12` hex digits) is refused, because the platform finds a type by ID or name. Pick another name.
 
 ### The agent can't sign in or isn't connected
 
 - **`Not connected to Nimbit` banner on a gateway**: `[ocb] gateway = true` is set but the box isn't onboarded, so `state_dir/gateway.json` is missing. Run `periscope enroll -code ONB-…` with a new code.
+- **`this box has no pinned cell CA bundle`**: onboarding over `https://` needs `[ocb] ca`. Put your platform's CA bundle on the box and run it again; the code stays valid. See [Onboard a box](./deploy/onboard.mdx).
+- **`certificate signed by unknown authority` with `[ocb] ca` set**: a proxy on the site inspects TLS. Ask the site to exempt the platform's hosts from inspection.
 - **The onboarding code is refused**: it is unknown, used or expired. A code works once. Issue a new one in IoT Breeze: **New onboarding code**. If the identity directory or the platform was unreachable, the code wasn't used. If the platform answered after accepting it, the code is spent, so issue another.
 - **The box's state belongs to another organization**: use a state directory made for this organization, or start with an empty one.
 - **`Wrong or expired setup code`**: take the code printed at the latest start from `docker logs periscope`. Dashes, spaces and case don't matter.
@@ -82,6 +90,20 @@ Start with `periscope verify -since 5m`. Its `PROBLEM` column names the thing an
 - **A value is in the future, or nothing arrives from a local-time source**: the source sends local time without an offset. For MQTT, set `timezone`.
 - **On a gateway, data arrives but the gateway is Offline**: the health message goes through an output with a live path. A gateway with no `tsflux_stream`, `tsflux` or `nimbit_mqtt` output sends no health, and a queue that is replayed never counts. See [Outputs reference](./outputs.mdx#the-gateway-credential).
 - **Discards appear on the gateway's Health tab**: read the reason. See [Gateway reference](../gateway-reference.mdx).
+
+### The agent restarts, or the container is unhealthy
+
+Every start logs how the previous run ended (`last_exit_reason`), and the gateway's health message carries it. Background in [Keep Periscope running](./keeping-it-alive.mdx).
+
+- **`last_exit_reason=pipeline_hang`, exit status 75**: the pipeline loop stopped iterating for 5 minutes, or a plugin call stayed stuck. The log before the exit holds every goroutine's stack. Send it to NimBit support with the configuration.
+- **`last_exit_reason=memory_guard`, exit status 76**: the process stayed above 95% of `memory_limit_mb`. Raise the limit, or check whether a queue grows.
+- **`last_exit_reason=unknown`**: the run left no record: the kernel's out-of-memory killer, a power cut, or a supervisor that killed the stop at its timeout. Check `dmesg`, and give a container a stop timeout of 40 seconds.
+- **`boot loop: … backing off`**, and `quick_restarts` climbs: the agent restarted quickly three or more times in a row and now waits before it starts, up to 5 minutes. Fix the cause the earlier exit reasons point to. A restart by hand doesn't wait again.
+- **The container is `unhealthy` but still running**: the pipeline is stalled. The agent ends itself after `exit_after` (5 minutes) and the restart policy starts it again.
+- **`docker stop` takes the whole timeout and ends with exit 137**: the stop timeout is shorter than the 35 seconds the agent may need to drain. Use `--stop-timeout 40`.
+- **The unit stays `activating (start)` with `start failed, retrying in 2m30s: …`**: the configuration doesn't load or the state directory is locked. Fix what the status names.
+- **`Result: start-limit-hit`, the unit stays `failed`**: more than 30 starts in an hour. Fix the cause, then run `systemctl reset-failed periscope && systemctl start periscope`.
+- **`spool_dropped_values` above 0**: the platform was unreachable longer than the spool holds, or the disk ran low. Restore the connection, raise `buffer_bytes` where the disk allows, or free space on the state directory.
 
 ## Check that it worked
 
