@@ -4,8 +4,11 @@ description: How roles, group membership and organizations combine to decide wha
 type: concept
 sidebar_position: 2
 app:
-  routes: ["/access/users", "/access/groups", "/access/roles"]
+  routes: ["/access/users", "/access/users/:id", "/access/groups", "/access/roles"]
+  primary: ["/access/users/:id"]
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Two things decide what a person can do in IoT Breeze: their **roles** and their **groups**. Roles say what kinds of action they may take, such as editing things or creating dashboards. Groups say which things those actions apply to. A person needs both: a role without a group reaches nothing, and a group without a role gives no rights to act.
 
@@ -44,6 +47,34 @@ flowchart TD
 **Subgroups inherit.** A membership in a group applies to every group below it. A user in `Customer A` also reaches `Customer A / Berlin` and everything below it. A user in `Berlin` does not reach `Customer A`. If a user is a member at several levels of the same branch, the flags add up: **Update** on the parent and **Read** on a subgroup gives both on the subgroup. The group's **Users** tab marks such members **Inherited**.
 
 **Both checks must pass.** To change a thing, the user needs a role that allows updating things and **Update** on a group that contains it. To run a command on it, the role and the group both need to allow **Execute**.
+
+## Where you see a user
+
+**People & access › Users** lists the members of the tenant and the open invitations, with their roles and groups.
+
+<Screenshot
+  page="administer/access"
+  id="01-users"
+  route="/access/users"
+  state="Users list: several active members with roles and groups, one Pending and one Declined invitation"
+  alt="The users list with members and invitations"
+/>
+
+Select a user to open their page. It shows their **Roles** and **Groups**, when they joined and who added them, and marks the **Tenant owner**. Depending on your permissions, the header offers:
+
+| Button | Effect |
+| --- | --- |
+| Edit | Changes the user's name and roles. |
+| Delete | Removes the user from the tenant. Not offered for the tenant owner. |
+| **Reset second factor** | Removes the user's authenticator app and recovery codes and signs them out on every device. They sign in with their password next time and set up an authenticator app again if the tenant requires one. Their passkeys stay, and they are told by email. You enter a **Reason**, which is recorded. Shown only when the user has an authenticator app and you may remove users. You cannot reset your own; see [Your password, passkeys and second factor](./account-security.mdx). |
+
+<Screenshot
+  page="administer/access"
+  id="02-user-detail"
+  route="/access/users/:id"
+  state="A member's page: name and email, Roles and Groups sections with counts, the Edit, Delete and Reset second factor buttons in the header"
+  alt="A user's page with roles, groups and the Reset second factor button"
+/>
 
 ## Organizations
 

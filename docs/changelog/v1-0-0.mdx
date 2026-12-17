@@ -1,0 +1,59 @@
+---
+title: "1.0.0"
+description: "The first release of the new NimBit platform: IoT Breeze rebuilt from the ground up. Upcoming, not yet released."
+type: reference
+date: 2026-12-17
+sidebar_position: 1
+---
+
+{/* TODO(product): set the release date in `date` and the first line once v1.0.0 is tagged (latest candidate: v1.0.0-rc.6, 17 December 2026) */}
+
+:::info Upcoming release
+1.0.0 is not released yet. Release candidates are being tested; what ships can still change.
+:::
+
+NimBit 1.0 is a complete rewrite of the platform and of IoT Breeze. This page lists its main features in short. The changelog starts with this release: later releases list every change.
+
+## New
+
+**Automation**
+- Rule designer: build rules on a canvas, keep a draft next to the live version, compare versions, replay a rule against past data and make it live when it is ready.
+- Actions and destinations: one list of all actions in the tenant, with where each lives, what uses it and its last result. Destinations hold a target's base URL, sign-in and headers once, for many actions.
+- Webhooks send only to the addresses you allow. A send that IoT Breeze refuses is logged as **Refused**. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).
+- Schedules: run jobs by interval, by cron expression or once, run them now, and see every run in the run log. Data deletion jobs live here too.
+- [Checklists and service plans](../automate/checklists/index.mdx): build checklist templates, fill them in on a thing or through a guest link, and plan service by counter, by calendar or as a daily check.
+
+**Watch**
+- Pipeline errors: see where incoming data was dropped or changed, with an error code and how to fix it.
+- OPC UA alarms: alarms from your machines' OPC UA servers, one row per episode.
+
+**Devices and gateways**
+- [Periscope](../gateways/periscope/index.mdx), the edge agent: connects Modbus, OPC UA, S7, MQTT and HTTP sources, buffers data while offline and reports its health.
+- Review and approve a Periscope gateway's configuration in IoT Breeze.
+- Gateway rollouts: roll out a signed Periscope release in waves. Boxes apply a rollout once the updater ships with a later Periscope release; until then, update a box by hand.
+- Packs: install starter content from NimBit, update it when a new version comes out, and reset an item you changed to the version NimBit ships.
+
+**NimBit AI**
+- [Ask NimBit AI](../knowledge/ask.mdx) about your records, readings and documents, and check the sources behind each answer.
+- Connect Claude and other AI assistants to your tenant over MCP. Tenant admins set what they may do.
+
+**Analyze and share**
+- [Lake Connect](../analyze/index.mdx): read your stored telemetry, rollups, events and pipeline errors as Apache Iceberg tables from DuckDB, Spark, Trino and other tools.
+- [Product links](../share/product-links.mdx): a public page for a thing or thing type, with a QR code or Data Matrix label.
+- [Asset Administration Shell](../share/asset-administration-shell.mdx): publish things as read-only shells, and offer them in your own [dataspace connector](../share/dataspace-offers.mdx).
+
+**Visualize**
+- [Canvas](../visualize/canvas/index.mdx): draw your plant or machine, show live values on the drawing and operate equipment from it.
+- New widget picker, calculated series in charts, and ready-made dashboards.
+
+**Sign-in and access**
+- [Sign-in security](../administer/sign-in-security.mdx): require a second factor for every member, with an authenticator app or a passkey.
+- Passkeys: sign in without a password.
+- [Audit log](../administer/audit-log.mdx): who changed what, including roles, API keys and directory changes.
+
+## Breaking changes
+
+- The menu is regrouped, and pages moved to addresses that name their section, for example `/devices/things` and `/automation/schedules`. Old links and bookmarks return 404: update them.
+- A webhook action with its own URL sends only to the origin in its URL and to its **Allowed destinations**. An action whose host is a placeholder stops sending until you add the origins it may send to. See [Where a webhook can send](../automate/action-types.mdx#where-a-webhook-can-send).
+- A new or changed **Webhook URL** of a notification channel must use `https` and have no user name or password. Channels saved before keep working.
+- Self-hosted installations: the environment variable prefix `DIP_` of the telemetry ingest service is now `TSFLUX_`. Rename your settings before you upgrade.

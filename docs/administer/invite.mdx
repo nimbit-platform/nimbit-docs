@@ -7,6 +7,8 @@ app:
   routes: ["/access/users", "/access/users/:id"]
 ---
 
+import Screenshot from "@site/src/components/Screenshot";
+
 Invite one or more people by email and decide at once what they may do and see. For how roles and groups combine, see [Users, groups and roles](./access.mdx).
 
 ## Before you start
@@ -14,6 +16,7 @@ Invite one or more people by email and decide at once what they may do and see. 
 - You need the **Admin** role. **Manager** can change and remove users but not invite.
 - You can only give roles whose permissions you hold. A role you may not give is locked in the picker.
 - Create the [groups](./team-access.mdx) the person should be in, if they do not exist yet.
+- If your tenant asks for a second factor before sensitive actions, IoT Breeze may ask you to confirm it before the invitation form opens. See [Require a second factor](./sign-in-security.mdx).
 
 ## Steps
 
@@ -24,7 +27,15 @@ Invite one or more people by email and decide at once what they may do and see. 
 5. Optional: under **Things**, give access to single things the same way.
 6. Select **Send invitation**.
 
-IoT Breeze creates one invitation per address, each with its own link, and emails it.
+IoT Breeze creates one invitation per address, each with its own link, and emails it. If your installation sends no email, the dialog shows each link under **Invitation links** for you to copy and pass on.
+
+<Screenshot
+  page="administer/invite"
+  id="01-dialog"
+  route="/access/users"
+  state="Invite user form: two addresses under Emails, the Viewer role chosen, one group with Read on, Send invitation enabled"
+  alt="The invite form with addresses, a role and a group"
+/>
 
 :::warning Share links with care
 Anyone with a link can open the invitation until it expires. If a link reached the wrong person, select **Resend**: the old link stops working.
@@ -38,9 +49,9 @@ The list shows each address with the status **Pending**. When the person accepts
 
 | Status | Action in the status column |
 | --- | --- |
-| **Pending** or **Expired** | **Resend** sends a new link. The previous link stops working. |
+| **Pending** or **Expired** | **Resend** sends a new link. The previous link stops working. Where your installation sends no email, the button is **New invite link**: it shows the new link to copy. |
 | **Declined** | **Invite again** sends a fresh invitation. **Dismiss** removes it from the list. |
-| Any open invitation | Select it and delete it to revoke it. |
+| Any open invitation | Tick it and delete it to revoke it. You can tick several invitations and users at once: the confirmation names how many invitations are revoked and users deleted. |
 
 ## If it doesn't work
 
