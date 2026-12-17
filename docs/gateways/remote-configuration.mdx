@@ -1,0 +1,59 @@
+---
+title: Review and approve a gateway's configuration
+sidebar_label: Approve a gateway's configuration
+description: See the versions of a Periscope gateway's remote configuration, compare them key by key and approve one so the box applies it.
+type: how-to
+sidebar_position: 7.6
+app:
+  routes: ["/devices/gateways/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Tune how a Periscope box samples its sources from the platform, with a second person's approval. The box's own `periscope.toml` stays where it connects and what it may read; the platform only sets a small, allow-listed layer on top of it, the **remote layer**. Which keys it may set is in [Periscope configuration](./periscope/configuration.mdx).
+
+## Before you start
+
+- The gateway is a **Periscope** gateway. MQTT device gateways have no **Configuration** tab.
+- You need read permission on gateway configuration to see the tab, and execute permission to approve. By default only the **Admin** role has them.
+- A version exists. Versions are created through the API (`POST /gateways/{id}/config-versions`), or by the box when someone changes an allow-listed key on the box itself.
+
+## Review a version
+
+1. Open **Devices › Gateways**, open the gateway and select the **Configuration** tab.
+2. The list shows the versions newest first, with **Version**, **Source** (**Platform**, or **Box** for a change made on the box), **Status**, **Author**, **Created** and **Message**. The status is **Desired** for the version the box should run, **Approved** for an older approved one, and **Awaiting approval**. Select **Older versions** to load more.
+3. Select a version. Beside the list you see who wrote and approved it, the version it is **Based on**, and **Needs Periscope** with a version when it needs a newer box.
+4. Read **Changes**: each **Key** with its value **Before** and **After**, marked **Added**, **Changed** or **Removed**. Compare it **Against its base** or **Against the desired version**. **Remote layer (TOML)** shows the whole version with its **Hash**.
+
+<Screenshot
+  page="gateways/remote-configuration"
+  id="01-configuration"
+  route="/devices/gateways/:id"
+  state="Configuration tab of a Periscope gateway: a Box version Awaiting approval selected, with the Changes table showing one changed sampling interval"
+  alt="A gateway's configuration versions with the diff of a pending version"
+/>
+
+## Approve it
+
+1. With a version **Awaiting approval** selected, select **Approve**.
+2. Read the dialog and select **Approve**.
+
+The box applies the newest approved version at its next poll, within about 5 minutes. It keeps the version on trial for 2 minutes and rolls it back if the reload fails or an instance the version touches is stuck. Approving a **Box** version makes the box's local change the desired configuration. Approving a version older than one already approved changes nothing the box runs.
+
+You can't approve a version you wrote yourself: another person has to.
+
+## Check that it worked
+
+The version shows **Approved by** you with the date, and **Desired** in the list once it is the newest approved one.
+
+## If it doesn't work
+
+- **There is no Configuration tab**: the gateway is an MQTT device gateway, or you lack read permission on gateway configuration.
+- **Another person has to approve a version you wrote**: ask a colleague with approve permission.
+- **The version no longer passes the remote allow-list**: it sets a key the remote layer may not set. Create a new version without it.
+- **The box doesn't take the version**: it runs an older Periscope than **Needs Periscope** names, or the version broke a local limit and the box refused it. Check the box; see [Periscope troubleshooting](./periscope/troubleshooting.mdx).
+
+## Related
+
+- [Periscope configuration](./periscope/configuration.mdx) · [Check gateway health and traffic](./fleet-health.mdx)
+- [Gateway reference](./gateway-reference.mdx)

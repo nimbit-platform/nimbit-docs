@@ -1,0 +1,123 @@
+---
+title: Roll out a Periscope release in waves
+sidebar_label: Roll out a Periscope release
+description: Bring a signed Periscope release to your gateways wave by wave, starting with one canary box, and pause or abort when boxes fail.
+type: how-to
+sidebar_position: 7.5
+app:
+  routes: ["/devices/gateway-rollouts", "/devices/gateway-rollouts/:id", "/devices/gateway-rollouts/releases"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+A rollout brings one Periscope release to your Periscope gateways in waves. The first wave is a single canary box; the next wave opens only when enough boxes of the one before have committed the release and nothing failed beyond what you tolerate.
+
+:::info Boxes apply rollouts with a later Periscope release
+IoT Breeze plans and tracks rollouts today. A box applies a rollout once its updater is installed, which comes with a later Periscope release. Until then, update boxes by hand: [Update Periscope safely](./periscope/deploy/updates-and-signed-releases.mdx).
+:::
+
+## Before you start
+
+- You need read, create and update permission on gateway releases, and read permission on gateways. By default only the **Admin** role has them; **Devices › Gateway rollouts** is hidden from everyone else.
+- The release is imported. IoT Breeze imports signed Periscope releases every hour and checks their signatures; you can't upload one.
+- A gateway is in at most one running or paused rollout at a time.
+
+## Check the releases
+
+Open **Devices › Gateway rollouts** and select **Releases**. The list shows every imported release with its **Version**, **Channel** (`stable`, `beta` or `canary`), **Released**, **Imported**, **Security floor** (the lowest version a box may run once this release is in force), **Upgrades from** (the lowest version it upgrades from) and its status:
+
+- **Available**: it can be rolled out.
+- **Yanked**: NimBit withdrew it, with the date and reason. It can't be rolled out.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="03-releases"
+  route="/devices/gateway-rollouts/releases"
+  state="Releases list with three imported releases: two Available on the stable and beta channels, one Yanked with a reason"
+  alt="The list of imported Periscope releases"
+/>
+
+## Create a rollout
+
+1. Open **Devices › Gateway rollouts** and select **New rollout**.
+2. Fill in the form. It opens with the defaults, which suit most rollouts:
+
+   | Field | What to enter |
+   | --- | --- |
+   | **Release** | The version to roll out. Yanked releases aren't offered. |
+   | **Gateways** | All Periscope gateways, or **Chosen gateways** ticked one by one. |
+   | **Waves** | Comma separated, each reaching further: a number of boxes (`1`) or a percentage (`10%`). The last is `100%`. Default: `1, 10%, 100%`. |
+   | **Committed boxes needed per wave** | One number per wave: how many boxes must commit before the next wave opens. Empty means 1 for the canary and 5 after, at most the wave's size. |
+   | **Soak (minutes)** | How long a wave runs, after enough boxes committed, before the next opens. 0 to 10080 (a week). Default 60. |
+   | **Failures tolerated per wave (%)** | Failed boxes allowed in each wave after the canary. The canary tolerates none. Default 10. |
+   | **Security release** | Counts **Failed boxes tolerated** over the whole rollout instead of a percentage per wave. Default 2. |
+
+3. Select **Create draft**. The rollout opens as **Draft**. Nothing reaches a box yet.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="01-new-rollout"
+  route="/devices/gateway-rollouts"
+  state="New rollout drawer with a stable release chosen, All Periscope gateways, waves 1, 10%, 100%, soak 60 minutes and tolerance 10 %"
+  alt="The New rollout form"
+/>
+
+## Start it
+
+On the rollout's page, select **Start**, then confirm. The gateways and their waves are chosen now; pinned gateways and gateways whose updates are paused are skipped. The canary is targeted within a minute.
+
+IoT Breeze moves the rollout every minute. A wave opens after at least the needed number of boxes in the wave before committed and the soak passed within the tolerance. Otherwise the rollout pauses, and its page names the reason. A rollout of a release that is yanked meanwhile pauses too.
+
+## Follow it
+
+The rollout's page, **Rollout of** and the version, shows:
+
+- the status, and the reason while it is **Paused**;
+- **Gateways**, **Succeeded**, **Updating** and **Failed** at the top, and **Recalled** after an abort;
+- **Settings**: release, gateways, soak, **Tolerance**, when it started and finished;
+- **Waves**: each wave, **Canary** first, with how many committed of how many needed and how many failed;
+- **Gateways**: each gateway with its wave, its state and since when.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="02-rollout-detail"
+  route="/devices/gateway-rollouts/:id"
+  state="Running rollout: canary wave done with 1 of 1 committed, wave 2 updating, the gateway list with Succeeded, Updating and Waiting rows"
+  alt="A running rollout with its waves and gateways"
+/>
+
+A gateway's state:
+
+| State | Meaning |
+| --- | --- |
+| **Waiting** | Its wave hasn't opened. |
+| **Updating** | Told to install the release. |
+| **Succeeded** | Runs the release and committed it. |
+| **Rolled back**, **Failed**, **Timed out** | Count against the tolerance. **Timed out**: no answer within 24 hours, or not finished within 7 days. |
+| **Inconclusive** | Doesn't count against the tolerance, but doesn't count as committed either. |
+| **Skipped (pinned)**, **Skipped (updates paused)** | Left out when its wave opened. |
+| **Recalled** | Was still updating when the rollout was aborted. It stays on its version. |
+
+## Pause, resume or abort
+
+- **Pause**: no further gateway is targeted. Gateways already updating carry on. Add a **Reason** if you like; it is shown with the rollout.
+- **Resume**: the rollout carries on with the next wave. The failures that paused it don't pause it again.
+- **Abort**: the rollout ends for good. Gateways that haven't installed the release are recalled and stay on their version. Gateways that installed it keep it; nothing is downgraded.
+
+A **Draft** can be started or aborted, a **Running** rollout paused or aborted, a **Paused** one resumed or aborted. **Completed** and **Aborted** rollouts don't change.
+
+## Check that it worked
+
+The rollout turns **Completed** when its last wave settled. Each gateway's **Version** on its **Access & keys** tab shows the new release.
+
+## If it doesn't work
+
+- **No release can be rolled out**: none is imported yet, or all are yanked. Releases arrive within an hour of their publication.
+- **A chosen gateway is already in another running or paused rollout**: finish, or abort, the other rollout first.
+- **None of the chosen gateways can take this release**: the selection has no gateway the release applies to.
+- **The rollout stays Paused after Start**: a box failed beyond the tolerance, or a wave settled short of its needed commits. Look at the failed gateways, fix them, then **Resume**.
+
+## Related
+
+- [Update Periscope safely](./periscope/deploy/updates-and-signed-releases.mdx)
+- [Gateway reference](./gateway-reference.mdx#rollouts) · [Check gateway health and traffic](./fleet-health.mdx)

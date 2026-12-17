@@ -1,0 +1,78 @@
+---
+title: Pakete installieren und aktualisieren
+sidebar_label: Pakete
+description: Startinhalte von NimBit installieren, sehen, welche Elemente Sie geändert oder NimBit aktualisiert hat, ein Element auf die Version von NimBit zurücksetzen oder ein Paket deinstallieren.
+type: how-to
+sidebar_position: 6.8
+translated_from: 180f9d1
+app:
+  routes: ["/devices/packs"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Pakete sind Startinhalte von NimBit: Interfaces, Dashboards, Canvases und Mail-Vorlagen. Installierte Elemente gehören Ihrem Mandanten. Sie können sie frei bearbeiten und ein Element jederzeit auf die Version zurücksetzen, die NimBit ausliefert.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen Änderungsrecht auf den Mandanten (die eingebaute Rolle **Admin** hat es). Ohne es fehlt **Geräte › Pakete** im Menü.
+
+## Ein Paket installieren {#install-a-pack}
+
+1. Öffnen Sie **Geräte › Pakete**. Jede Karte zeigt ein Paket mit seiner **Version**, seinem Status und seinem Inhalt. Ein Paket mit **Jeder Mandant** ist in jedem Mandanten installiert und lässt sich nicht deinstallieren.
+2. Wählen Sie **Öffnen**, um die Elemente des Pakets nach Typ gruppiert zu sehen. **Inhaltstyp** grenzt die Liste ein. **Benötigt** nennt Pakete, die dieses braucht; sie werden mit ihm installiert.
+3. Wählen Sie **Installieren**.
+
+Jedes Element, das der Mandant noch nicht hat, wird in ihn geschrieben. Ein Element, das Sie früher gelöscht haben, bleibt gelöscht; setzen Sie es zurück, um es wiederzuholen.
+
+<Screenshot
+  page="model/packs"
+  id="01-packs"
+  route="/devices/packs"
+  state="Pack page with its items: one item Current, one Update available, one Edited with a Reset button"
+  alt="Die Elemente eines Pakets mit ihrem Zustand"
+/>
+
+## Den Zustand eines Elements lesen {#read-an-items-state}
+
+| Zustand | Bedeutung |
+| --- | --- |
+| **Aktuell** | Das Element ist so, wie NimBit es in dieser Version ausliefert. |
+| **Update verfügbar** | NimBit liefert eine neuere Version des Elements aus. |
+| **Bearbeitet** | Sie haben das Element geändert. Updates von NimBit lassen es unberührt. |
+| **Gelöscht** | Sie haben das Element aus dem Mandanten gelöscht. |
+| **Nicht installiert** | Der Mandant hat das Element nicht. |
+| **Elemente fehlen** | Ein Teil des Elements oder des Pakets wurde nie installiert. |
+
+Eine Paketkarte fasst ihre Elemente zusammen: **Installiert**, **Elemente fehlen** oder die Zustände, die Sie brauchen. Kommen zu einem Paket Elemente hinzu, fügt **Fehlende Elemente installieren** sie hinzu, ohne den Rest anzufassen.
+
+Layout und Bausteine einer Mail-Vorlage stehen bei der Vorlage, nicht eigenständig. Andere Vorlagen können sie mitnutzen.
+
+## Ein Element zurücksetzen {#reset-an-item}
+
+1. Wählen Sie auf der Paketseite bei einem Element mit **Bearbeitet** oder **Gelöscht** **Zurücksetzen**.
+2. Bestätigen Sie.
+
+Ein bearbeitetes Element wird durch die Version ersetzt, die NimBit ausliefert; Ihre Änderungen sind weg. Ein gelöschtes Element wird neu angelegt. Das Zurücksetzen einer Mail-Vorlage setzt auch ihre Bausteine zurück, die andere Vorlagen mitnutzen können. Das lässt sich nicht rückgängig machen.
+
+## Ein Paket deinstallieren {#uninstall-a-pack}
+
+1. Öffnen Sie das Paket und wählen Sie **Deinstallieren**.
+2. Bestätigen Sie.
+
+Der Inhalt des Pakets bleibt als Ihr eigener in Ihrem Mandanten und erhält keine Updates aus dem Paket mehr. Wenn Sie das Paket erneut installieren, entstehen neue Kopien.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Das Paket zeigt **Installiert**, und seine Elemente zeigen **Aktuell**. Die Elemente erscheinen dort, wo sie hingehören: Interfaces unter **Geräte › Interfaces**, Dashboards in der Dashboard-Liste.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Das Deinstallieren wird mit einer Liste abgelehnt**: Etwas nutzt den Inhalt des Pakets noch, etwa ein Thing-Typ oder ein Dashboard. Der Dialog nennt es. Ändern Sie es zuerst.
+- **Das Deinstallieren wird abgelehnt, weil ein anderes Paket es benötigt**: Deinstallieren Sie zuerst das andere Paket.
+- **Es gibt kein Deinstallieren**: Das Paket ist mit **Jeder Mandant** markiert oder nicht installiert.
+
+## Siehe auch {#related}
+
+- [Mitgelieferte Interfaces](./shipped-interfaces.mdx) · [Ein Interface für mehrere Thing-Typen wiederverwenden](./reuse-interface.mdx)
+- [Downloads](../downloads.mdx)

@@ -59,6 +59,40 @@ Next, create credentials on the thing's **Connections** tab: [Create and rotate 
 
 The thing appears in **Things**, in the **All** tab. Its **Device status** is **Unknown** until it sends its first message, then **Connected**. The thing page shows the thing's measures and properties on the **Schema** tab, taken from its thing type.
 
+To see the device's messages as they arrive, open the **Messages** bar at the bottom of the thing page. **Received** lists each message live from the moment you open it, with **Received**, **Source**, **Measures** and **Size**; expand a row for the record, or select **Copy JSON**. Use **Filter by measure** to narrow the list, and **Pause** to hold it while you read (**Resume** shows how many arrived meanwhile). **Errors** lists messages the platform refused for this thing, with **All errors of this thing** for the full list. An aggregate thing has no **Messages** bar.
+
+<Screenshot
+  page="model/register-thing"
+  id="01-messages-sheet"
+  route="/devices/things/:id"
+  state="Thing page of Meeting room 1 with the Messages sheet open at half height on Received, three live messages, one row expanded"
+  alt="The Messages sheet of a thing with live messages"
+/>
+
+## The thing page
+
+| Tab | Shows |
+| --- | --- |
+| **Overview** | Status, last signal, measures, events and errors at a glance. |
+| **Members** | An aggregate thing's member things, instead of the device tabs. |
+| **Dashboards**, **Schema**, **Documents** | The thing's dashboards, its measures and properties, and files. |
+| **Actions** | The actions you can run on the thing, and **Action logs**. |
+| **Events** | The thing's events, with its incidents as a second pane. |
+| **Connections** | How the device connects and its credentials. Needs update permission on the thing. |
+| **Users and Groups** | Who can see the thing. |
+| **Action history** | Every action run on the thing, newest first: **Time**, **User**, **Action**, **Origin** (rule, schedule, canvas, **Manual** or **Test send**), the value sent with the value before, the **Reason** given, and the **Outcome**. Needs read permission on actions; an aggregate thing has none. |
+| **Audit log** | Changes to the thing, for those who may read the audit log. |
+
+A tab with nothing in it is greyed out, and tabs that don't fit move into **More**.
+
+<Screenshot
+  page="model/register-thing"
+  id="02-action-history"
+  route="/devices/things/:id"
+  state="Action history tab of a thing with three rows: a rule action, a manual action with a reason, and a test send"
+  alt="The Action history tab of a thing"
+/>
+
 ## If it doesn't work
 
 - **The ID is rejected as taken**: a Thing Alternate ID is unique across the whole system, not only your tenant. Choose another or select **Generate**.

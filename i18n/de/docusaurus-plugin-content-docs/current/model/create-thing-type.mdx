@@ -6,7 +6,7 @@ type: how-to
 app:
   routes: ["/devices/thing-types", "/devices/thing-types/:id"]
   primary: true
-translated_from: ea8697a3
+translated_from: 180f9d1
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -36,6 +36,8 @@ Legen Sie die Werte fest, die eine Art von Gerät sendet, und die festen Angaben
 3. Wählen Sie **Speichern**. Die Seite des Thing-Typs öffnet sich mit **Veröffentlicht · v1**.
 4. Öffnen Sie **Schema** und wählen Sie im Bereich **Telemetrien** **Telemetrie hinzufügen**. Geben Sie den **Anzeigenamen** ein, prüfen Sie, dass der **Name** dem entspricht, was das Gerät sendet, wählen Sie den **Typ** und bei Zahlen die **Maßeinheit**. Speichern Sie. Wiederholen Sie das für jeden Wert. Für einen Wert, der aus anderen berechnet wird, wählen Sie stattdessen **Berechnete Telemetrie hinzufügen**; siehe [Einen berechneten Messwert hinzufügen](./calculated-measures.mdx).
 5. Wählen Sie im Bereich **Eigenschaften** für jede feste Angabe, etwa eine Seriennummer, **Eigenschaft erstellen**. Setzen Sie **Zeitreihenrelevant**, wenn Sie Telemetrie danach filtern oder gruppieren möchten.
+
+   Um viele Felder auf einmal hinzuzufügen oder zu ändern, wählen Sie auf dem Tab **Schema** **Als JSON bearbeiten**. Es listet nur die eigenen Einträge dieses Thing-Typs als JSON-Liste; geerbte Felder und die angehängter Interfaces bearbeiten Sie dort, wo sie definiert sind. **Speichern** schreibt Ihre Änderungen in den Entwurf.
 6. Prüfen Sie den Entwurf. Der Kopfbereich zeigt den Entwurf und die Zahl seiner Änderungen, zum Beispiel **Entwurf v2 · 2 Änderungen**. Wählen Sie in der Entwurfszeile **Mit v1 vergleichen**, um ihn zu prüfen.
 7. Wählen Sie im Kopfbereich **v2 veröffentlichen**, beschreiben Sie die Änderung in **Änderungsnotiz** und bestätigen Sie.
 

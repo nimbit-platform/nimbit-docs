@@ -5,7 +5,7 @@ description: Zugangsdaten für das Quickstart-Thing anlegen und mit mosquitto_pu
 type: tutorial
 app:
   routes: ["/devices/things/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -65,7 +65,7 @@ mosquitto_pub -h <mqtt-host> -p 1883 \
 
 Beginnt die **Gateway-URL** mit `mqtts://`, verwenden Sie Port 8883 und ergänzen Sie `--cafile` oder `--capath`, damit `mosquitto_pub` dem Zertifikat des Brokers vertraut.
 
-Der Befehl endet ohne Ausgabe. Öffnen Sie das Thing: **Letztes Signal** zeigt „vor einem Moment“, und **Live-Werte** zeigt `22.5`.
+Der Befehl endet ohne Ausgabe. Öffnen Sie das Thing: **Letztes Signal** zeigt „vor einem Moment“, und **Live-Werte** zeigt `22.5`. Öffnen Sie die Leiste **Nachrichten** unten auf der Thing-Seite, bevor Sie erneut veröffentlichen: **Empfangen** listet jede Nachricht live, **Fehler** die von der Plattform abgelehnten, mit dem Grund.
 
 ## 5. Die Grenze der Regel überschreiten {#5-cross-the-rules-limit}
 

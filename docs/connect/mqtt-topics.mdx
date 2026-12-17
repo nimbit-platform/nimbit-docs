@@ -61,13 +61,16 @@ A gateway connects with its own credential and sends for the things assigned to 
 | --- | --- |
 | Username | The base64url encoding of `<tenantId>/gateway:<gatewayId>`. |
 | Password | The gateway's password, or a gateway token. A gateway token lives at most ten minutes. |
-| Client ID | `<tenantId>:gateway:<gatewayId>`, optionally with `:<suffix>`. Device credentials can't take this form. |
-| Session | Ends after at most ten minutes. The gateway reconnects with the same credential. This is how a revoked gateway is cut off. |
+| Client ID | `<tenantId>:gateway:<gatewayId>`, or it followed by `:out`, `:out2`, `:out3` or `:ctl`. Any other client ID is refused, so a gateway holds at most five connections. Device credentials can't take this form. |
+| Session | Ends after at most ten minutes (`sessionMaxAgeSeconds` in the gateway's config file). The gateway reconnects cleanly before then with the same credential. This is how a revoked gateway is cut off. |
+| Last will | Topic: the presence topic below. Payload `{"presence":"disconnected","things":["gateway-<gatewayId>"]}`, QoS 1, not retained. The gateway turns offline at once when its connection drops without a clean disconnect. |
+| Transport | MQTT over TCP. Where your operator turned it on, also MQTT over WebSocket at `wss://<host>/nats/mqtt`. Device and tenant credentials are refused there. |
 
 | Direction | Topic | Meaning |
 | --- | --- | --- |
 | Publish | `tenant/<tenantId>/gateway/<gatewayId>/device/<thing>/telemetry` | One [message](./message-format.mdx) for one thing. `<thing>` is the thing's ID or alternate ID. |
 | Publish | `tenant/<tenantId>/gateway/<gatewayId>/telemetry` | A gateway batch: a JSON array of messages, each naming its thing in `id`. |
+| Publish | `tenant/<tenantId>/gateway/<gatewayId>/presence` | The last will, and reports that things behind the gateway are disconnected: `{"presence":"disconnected","things":[…]}`. |
 | Subscribe | `iot/tenant/<tenantId>/gateway/<gatewayId>/device/+/cmd/#` | Allowed, for commands to things behind the gateway. |
 | Subscribe | `iot/tenant/<tenantId>/gateway/<gatewayId>/device/+/error` | Allowed, for refusal notices. |
 

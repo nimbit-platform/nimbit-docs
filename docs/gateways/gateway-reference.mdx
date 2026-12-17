@@ -1,6 +1,6 @@
 ---
 title: Gateway reference
-description: Gateway types, fields, statuses, limits, health and traffic measures, discard reasons and refusal reasons for gateways in IoT Breeze.
+description: Gateway types, fields, statuses, limits, MQTT connection, health and traffic measures, discard and refusal reasons, and rollout states.
 type: reference
 sidebar_position: 9
 app:
@@ -52,6 +52,8 @@ Every gateway has one thing of its own, with the alternate ID `gateway-<id>`. It
 | Sign-in token of a Periscope box | 5 minutes |
 | Gateway token for HTTP and stream ingest | 10 minutes at most |
 | MQTT session of a gateway | 10 minutes at most |
+| MQTT connections of one gateway | 5, one per allowed client ID |
+| Things in one disconnect report | 1000 |
 | Onboarding code validity | 1 hour to 7 days |
 | Allowed thing types per gateway | 200 |
 | MQTT batch | 1 MiB, and 500 elements by default |
@@ -61,10 +63,15 @@ Every gateway has one thing of its own, with the alternate ID `gateway-<id>`. It
 
 | Item | Value |
 | --- | --- |
-| Client ID | `<tenant>:gateway:<gateway id>`, optionally followed by `:<suffix>` |
-| Protocol | MQTT 3.1.1 |
+| Client ID | `<tenant>:gateway:<gateway id>`, or it followed by `:out`, `:out2`, `:out3` or `:ctl`. Any other client ID is refused. |
+| Protocol | MQTT 3.1.1 over TCP. MQTT over WebSocket at `wss://<host>/nats/mqtt` only where your operator turned it on, and only for gateway credentials. |
 | QoS | 0 or 1 |
 | Topics | **Telemetry topic** for one thing, **Batch topic** for an array, **Status topic** for health. All under the **Topic prefix** |
+| Presence topic | `tenant/<tenant>/gateway/<gateway id>/presence`: the last will and disconnect reports |
+| Last will | Payload `{"presence":"disconnected","things":["gateway-<gateway id>"]}`, QoS 1, not retained |
+| Session cap | `sessionMaxAgeSeconds` in the config file, at most 600 seconds. The broker's cut publishes the will. |
+
+A disconnect report is `{"presence":"disconnected","things":[…],"since":"<RFC 3339>"}`: IDs or alternate IDs of the gateway's things, `since` optional. Reports for things of another gateway, or of none, are refused and counted.
 
 Batch element fields: `id` (required), `thingType`, `time`, `data`. Element and message rules are in [Message format](../connect/message-format.mdx), topics in [MQTT topics and client ID](../connect/mqtt-topics.mdx).
 
@@ -162,8 +169,46 @@ These codes come back in the `code` field of an API error.
 
 The **Events** tab shows changes to the gateway and its gateway thing, the directory's record of its keys and a pending onboarding code (**Key registered**, **Key used**, **Onboarding code pending**), and refused creates. The identity directory keeps no history of its own.
 
+## Rollouts
+
+Fields of a rollout; see [Roll out a Periscope release in waves](./rollouts.mdx).
+
+| Field | Values | Default |
+| --- | --- | --- |
+| **Release** | An imported release that is not yanked | The first available release of the stable channel |
+| **Gateways** | All Periscope gateways, or chosen ones (up to 1000) | All |
+| **Waves** | Up to 10, each a number of boxes (`1`) or a percentage (`10%`), each reaching further; the last is `100%` | `1, 10%, 100%` |
+| **Committed boxes needed per wave** | One whole number per wave | 1 for the canary, 5 after, at most the wave's size |
+| **Soak (minutes)** | 0 to 10080 | 60 |
+| **Failures tolerated per wave (%)** | 0 to 100, for waves after the canary. The canary tolerates none. | 10 |
+| **Failed boxes tolerated** | A count over the whole rollout, for a **Security release** | 2 |
+
+| Rollout state | Meaning |
+| --- | --- |
+| **Draft** | Created, not started. Can be started or aborted. |
+| **Running** | Waves open one after another. Can be paused or aborted. |
+| **Paused** | No further gateway is targeted. Paused by a person, or by failures beyond the tolerance. Can be resumed or aborted. |
+| **Completed** | Every wave is done. |
+| **Aborted** | Ended for good. |
+
+| Gateway state | Meaning |
+| --- | --- |
+| **Waiting** | Its wave hasn't opened yet. |
+| **Updating** | Told to install the release. |
+| **Succeeded** | Runs the release and committed it. |
+| **Rolled back**, **Failed**, **Timed out** | Count against the tolerance. **Timed out**: no acknowledgement within 24 hours, or not settled within 7 days. |
+| **Inconclusive** | Doesn't count against the tolerance, and doesn't count as committed either. |
+| **Skipped (pinned)**, **Skipped (updates paused)** | Left out when its wave opened. |
+| **Recalled** | Still updating when the rollout was aborted; it stays on its version. |
+
+| Release state | Meaning |
+| --- | --- |
+| **Available** | Can be rolled out. |
+| **Yanked** | Withdrawn by NimBit. Can't be rolled out, and a running rollout of it pauses. |
+
 ## Related
 
 - [Add a gateway](./add-a-gateway.mdx)
 - [Send data for many devices through one MQTT gateway](./mqtt-gateway.mdx)
 - [Check gateway health and traffic](./fleet-health.mdx)
+- [Roll out a Periscope release in waves](./rollouts.mdx) · [Review and approve a gateway's configuration](./remote-configuration.mdx)
