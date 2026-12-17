@@ -5,7 +5,7 @@ sidebar_position: 0
 type: landing
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 In diesem Bereich betreiben Sie Periscope im Produktivbetrieb auf einer Box und halten es gesund. Er beginnt dort, wo das [Tutorial für die ersten Schritte](../install.mdx) endet: Sie haben es einmal funktionieren sehen und installieren es nun an jedem Standort. Eine Box ist bereit, wenn ihr Gateway in IoT Breeze **Online** zeigt.
@@ -23,19 +23,22 @@ Der Weg umfasst fünf Schritte:
 
 1. [Fügen Sie in IoT Breeze ein Gateway hinzu](../../add-a-gateway.mdx) und kopieren Sie seinen Onboarding-Code.
 2. Prüfen Sie die Box anhand der [Voraussetzungen](./requirements.mdx).
-3. Installieren Sie Periscope [in einem Container](./run-in-a-container.mdx) oder [als Dienst](./run-as-a-service.mdx).
-4. [Richten Sie die Box](./onboard.mdx) mit dem Code ein.
+3. Prüfen Sie das Release vom NimBit-Support und installieren Sie es [in einem Container](./run-in-a-container.mdx) oder [als Dienst](./run-as-a-service.mdx).
+4. [Richten Sie die Box](./onboard.mdx) mit dem Code und dem CA-Bundle Ihrer Plattform ein.
 5. Warten Sie auf die erste Zustandsmeldung. Sie wird etwa 15 Sekunden gesendet, nachdem der Agent den Namespace seines Gateways kennt, und mit ihrem Eintreffen ist das Gateway **Online**.
 
 ## Verstehen {#understand}
 - [Was Periscope auf der Box aufbewahrt](./state-and-backup.mdx): die Dateien, die eine Box zum Gateway machen, und was zu sichern ist.
+- [Periscope sicher aktualisieren](./updates-and-signed-releases.mdx): signierte Releases, wie Sie eines prüfen, und der Updater.
+- [Periscope am Laufen halten](../keeping-it-alive.mdx): was den Agent neu startet und warum.
 - [Wie Gateways funktionieren](../../how-gateways-work.mdx): Namespace, Bereich und Zustand aus Sicht der Plattform.
 
 ## Umsetzen {#do}
 - [Periscope in einem Container betreiben](./run-in-a-container.mdx)
 - [Periscope als Dienst betreiben](./run-as-a-service.mdx)
 - [Eine Box mit einem Onboarding-Code einrichten](./onboard.mdx)
-- [Eine Box aktualisieren](./upgrade.mdx): was sich ändert und in welcher Reihenfolge.
+- [Eine Box aktualisieren](./upgrade.mdx): ein neueres, geprüftes Release installieren.
+- [Eine Box stilllegen oder übergeben](./decommission.mdx): sie aus IoT Breeze entfernen und ihre Daten löschen.
 - [Eine Box von einem Servicekonto auf ein Gateway umstellen](./move-to-a-gateway.mdx)
 - [Eine Box ersetzen](./replace-a-box.mdx)
 

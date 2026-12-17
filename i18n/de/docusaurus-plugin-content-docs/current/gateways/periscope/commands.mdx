@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 14
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 `periscope` ist ein Binary mit Unterbefehlen. In einer laufenden Installation erledigt `periscope serve` Erkennung, Anwenden und Streaming selbst. Die anderen Befehle richten ein, prüfen und beheben Probleme.
@@ -24,8 +24,12 @@ Jeder Befehl, der die Konfiguration liest, akzeptiert `-config`. Ohne das Flag i
 | `periscope verify` | Die Plattform fragen, ob jedes angewendete Thing Werte erhalten hat. |
 | `periscope enroll` | Als Gateway einrichten oder die Sitzung eines Servicekontos speichern. |
 | `periscope import telegraf-s7` | Eine Telegraf-S7-Adressliste als Vorschläge importieren. |
+| `periscope import telegraf-modbus` | Eine Telegraf-Modbus-Konfiguration in Registertabellen und Eingangstabellen umwandeln. |
+| `periscope import modicon` | Einen Variablenexport einer Schneider Modicon in eine Registertabelle umwandeln. |
 | `periscope export telegraf` | Das angewendete S7-Modell als Telegraf-Konfiguration zurückschreiben. |
 | `periscope opcua reset-pin` | Ein angeheftetes OPC-UA-Serverzertifikat vergessen. |
+| `periscope suggest` | Den Suggest-Schritt ausführen und über seine Vorschläge entscheiden. |
+| `periscope decommission` | Die Sitzung beenden und alle lokalen Daten und Einstellungen löschen. |
 | `periscope healthcheck` | Die Liveness des Agents prüfen, für einen Container-Healthcheck. |
 | `periscope sim` | Eine Testanlage starten: `sparkplug`, `uns` oder `modbus`. |
 | `periscope version` | Die Version ausgeben. |
@@ -59,25 +63,7 @@ Legt die bestätigten Vorschläge an, erst Thing-Typen, dann ihre Things, und ba
 
 ### Als systemd-Dienst betreiben {#run-as-a-systemd-service}
 
-Ohne Container kopieren Sie das Binary nach `/usr/local/bin/periscope` und installieren diese Unit als `/etc/systemd/system/periscope.service`:
-
-```ini
-[Unit]
-Description=Periscope edge connector
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-ExecStart=/usr/local/bin/periscope serve -config /etc/periscope/periscope.toml
-StateDirectory=periscope
-Restart=on-failure
-DynamicUser=yes
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Führen Sie vor dem ersten Start einmal `periscope enroll -config /etc/periscope/periscope.toml -code <code>` aus.
+Installieren Sie das Binary und seine Unit mit dem Installationsskript, wie unter [Periscope als Dienst betreiben](./deploy/run-as-a-service.mdx) beschrieben. Die Unit führt `/opt/periscope/current/periscope serve` aus.
 
 ## verify {#verify}
 
@@ -87,7 +73,7 @@ Fragt nbq, den Abfragedienst der Plattform, ob jedes angewendete Thing in einem 
 | --- | --- | --- |
 | `-config` | `$PERISCOPE_CONFIG`, sonst `periscope.toml` | Die Konfigurationsdatei. |
 | `-since` | `5m` | Das Fenster, in dem nach Werten gesucht wird. |
-| `-nbq-url` | `[ocb] url` + `/nbq` | Basis-URL von nbq, um den Proxy der Plattform zu umgehen. |
+| `-nbq-url` | `[nbq] url` | Basis-URL von nbq, um den Proxy der Plattform zu umgehen. |
 
 | Exit | Bedeutung |
 | --- | --- |
@@ -134,13 +120,75 @@ Exit 0 bei Erfolg, 1, wenn die Anmeldung oder die Datei fehlschlägt, und 2 bei 
 | `-o` | Standardausgabe | Die Konfiguration hierhin schreiben, und `config.json` daneben. |
 | `-config-out` | neben `-o` | `config.json` hierhin schreiben. |
 
+## import telegraf-modbus {#import-telegraf-modbus}
+
+`periscope import telegraf-modbus <file>` liest jedes `[[inputs.modbus]]` einer Telegraf-Konfiguration und schreibt pro Plugin eine Registertabelle `<alias>.csv` und die passenden Tabellen `[[inputs.modbus]]` als `periscope-modbus.toml`. Punkte heißen `<thingType>/<thing>/<measure>`. Eine Einstellung ohne Entsprechung in Periscope wird mit ihrem Schlüssel abgelehnt, und nichts wird geschrieben. Der Befehl liest kein Gerät.
+
+| Flag | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `-thing-tag` | keine | Das Tag, dessen Wert das Thing benennt. Ohne es heißt ein Thing `<name>_<slave_id>`. |
+| `-alias` | `alias` des Plugins, sonst sein `name` | Der Name der Quelle. |
+| `-o` | `.` | Das Verzeichnis für die Tabellen und `periscope-modbus.toml`. |
+| `-dry-run` | aus | Die Tabellen und Punktzahlen ausgeben. Schreibt nichts. |
+| `-force` | aus | Vorhandene Dateien überschreiben. |
+
+## import modicon {#import-modicon}
+
+`periscope import modicon <file>` liest einen Variablenexport von Schneider EcoStruxure Control Expert (Unity Pro): XSY, den Datenblock einer XEF, den Textexport oder eine CSV mit den Spalten `name`, `address` und `type`. Variablen auf `%MW`, `%MD`, `%MF`, `%M` oder einer Referenz `0xxxx`, `1xxxx`, `3xxxx` oder `4xxxx` werden zu einer Registertabelle `<alias>.csv`, mit der passenden Eingangstabelle in `periscope-modbus.toml`. Alles andere wird mit einer Warnung übersprungen. Der Befehl liest keine SPS.
+
+| Flag | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `-address` | erforderlich | Der Modbus-TCP-Server der SPS, `host:port`. |
+| `-alias` | Dateiname des Exports | Der Name der Quelle und der Dateiname der Tabelle. |
+| `-thing-type`, `-thing` | `modicon`, der Alias | Thing-Typ und Thing jedes Punkts. |
+| `-split` | keine | Den Namen einer Variablen am ersten Trennzeichen in Thing und Messwert teilen. |
+| `-unit-id` | `255` | Die Unit-ID, auf der die SPS antwortet. |
+| `-order`, `-string-order` | `CDAB`, `BADC` | Wortreihenfolge von 32- und 64-Bit-Werten, Bytereihenfolge von Strings. |
+| `-o`, `-dry-run`, `-force` | `.`, aus, aus | Wie bei `import telegraf-modbus`. |
+
 ## opcua reset-pin {#opcua-reset-pin}
 
 `periscope opcua reset-pin <input>` entfernt `state_dir/opcua-<input>.pin`, das Zertifikat, das ein Eingang bei der ersten Verbindung angeheftet hat, sodass die nächste Verbindung anheftet, was der Server dann vorlegt. Führen Sie es aus, nachdem Sie das Zertifikat eines Servers absichtlich ersetzt und den neuen Fingerabdruck geprüft haben, und starten Sie dann `serve` neu. Ein Eingang mit `server_cert_sha256` hat keine Pin-Datei: Ändern Sie stattdessen den Schlüssel.
 
+## suggest {#suggest}
+
+Der Suggest-Schritt und Ihre Entscheidungen dazu, wie auf dem Bildschirm **Proposals**. Siehe [Namen und Einheiten von Periscope vorschlagen lassen](./suggest-names.mdx).
+
+| Unterbefehl | Wirkung |
+| --- | --- |
+| `run` | Führt den Schritt jetzt aus, auch wenn `[suggest] enabled` aus ist. |
+| `list` | Die offenen Vorschläge. `-all` fügt die entschiedenen und veralteten hinzu. |
+| `accept <id>` | Schreibt den Vorschlag als Änderung. `-value` korrigiert ihn. |
+| `reject <id>` | Merkt sich den Vorschlag als abgelehnt. Nichts wird geschrieben. |
+| `export` | Gibt das Log der Entscheidungen aus: Namen und Pfade, nie Werte. |
+| `purge` | Löscht das Log der Entscheidungen. |
+
+```text
+$ periscope suggest list
+ID                ITEM           FIELD        FROM    SUGGESTED  STATUS   WHY
+8f301a88f06c196a  Pump1          displayName  Pump1   Pump 1     pending  words expanded
+$ periscope suggest accept 8f301a88f06c196a -value "Pump 1 hall 2"
+```
+
+Exit 0 bei Erfolg, 1 bei einem Fehler wie einer unbekannten oder bereits entschiedenen ID, 2 bei einem Aufruffehler.
+
+## decommission {#decommission}
+
+Entfernt die Daten und Einstellungen des Agents endgültig, für eine Box, die verkauft, zurückgegeben oder verschrottet wird. Der Befehl beendet die Sitzung eines Servicekontos bei der Plattform und löscht dann alles in `agent.state_dir` und die Konfigurationsdateien neben `-config`. Er folgt nie einem symbolischen Link, verweigert, solange `serve` oder `run` das State-Verzeichnis hält, und gibt aus, was er entfernt und was er übrig gelassen hat. Ein Gateway kann sich nicht selbst von der Plattform entfernen: Löschen Sie es in IoT Breeze. Siehe [Eine Box stilllegen oder übergeben](./deploy/decommission.mdx).
+
+| Flag | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, sonst `periscope.toml`, sonst `/etc/periscope/periscope.toml` | Die Konfigurationsdatei. |
+| `-yes` | aus | Erforderlich: bestätigt das Entfernen. |
+| `-offline` | aus | Fortfahren, wenn die Plattform nicht erreichbar ist. Die Sitzung endet dann mit ihrem Ablauf. |
+| `-keep-config` | aus | Werksreset: `periscope.toml` und `periscope.env` behalten. |
+| `-state-dir` | `agent.state_dir` aus `-config` | Das State-Verzeichnis, das geleert wird. |
+
+Exit 0, wenn alles entfernt wurde, auch bei einem zweiten Lauf. 1, wenn etwas nicht entfernt werden konnte, die Konfiguration nicht lesbar ist oder die Plattform die Sitzung nicht beendet hat (dann wird nichts gelöscht). 2 ohne `-yes`.
+
 ## healthcheck {#healthcheck}
 
-Endet mit 0 bei einer 2xx-Antwort auf `/health-check/liveness` des konfigurierten Listeners und sonst mit 1, auch bei einem Aufruffehler, weil Docker den Exit-Code 2 reserviert.
+Endet mit 0, wenn der Agent seine Liveness-Probe beantwortet und seine Pipeline nicht steht, und sonst mit 1, auch bei einem Aufruffehler, weil Docker den Exit-Code 2 reserviert.
 
 | Flag | Vorgabe | Bedeutung |
 | --- | --- | --- |
@@ -149,6 +197,7 @@ Endet mit 0 bei einer 2xx-Antwort auf `/health-check/liveness` des konfigurierte
 | `-timeout` | `3s` | Das Timeout der Anfrage. |
 | `-ca` | System-Roots | Eine PEM-Datei, der für eine `https`-URL vertraut wird. |
 | `-insecure` | aus | Die Zertifikatsprüfung überspringen. |
+| `-update` | aus | Nachdem beide Probes bestanden sind, die Release-Version des Agents ausgeben und ob die Plattform eine Zustandsmeldung angenommen hat, als eine Zeile JSON. |
 
 ## sim {#sim}
 
@@ -159,6 +208,10 @@ Testanlagen für einen Versuch ohne Hardware. Sie laufen, bis sie gestoppt werde
 | `sim sparkplug` | Einen Sparkplug-B-Edge-Node mit Geräten | `-broker tcp://localhost:1883`, `-group altena`, `-edge edge-7`, `-devices 2`, `-metrics 5`, `-interval 1s` |
 | `sim uns` | Einen retained ISA-95-Topic-Baum | `-broker tcp://localhost:1883`, `-root lenneform/werk-altena`, `-interval 1s` |
 | `sim modbus` | Einen Modbus-TCP-Server mit wechselnden Werten | `-listen 127.0.0.1:5020`, `-map` (Vorgabe: Beispielanlage), `-interval 1s` |
+
+## version {#version}
+
+Gibt die Release-Version und den Commit aus, aus dem das Binary gebaut wurde. Ein lokaler Build gibt `periscope dev (unknown)` aus. `periscope help` listet die Befehle.
 
 ## Verwandte Seiten {#related}
 

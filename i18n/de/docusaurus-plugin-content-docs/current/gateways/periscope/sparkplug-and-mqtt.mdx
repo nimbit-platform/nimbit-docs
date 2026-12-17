@@ -6,7 +6,7 @@ type: how-to
 sidebar_position: 7
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 import Tabs from "@theme/Tabs";
@@ -126,6 +126,7 @@ Um einen der Eingänge ohne eigenen Broker auszuprobieren, starten Sie `periscop
 
 - **Die Erkennung findet nichts**: Bei Sparkplug hat kein Edge-Node ein Birth veröffentlicht, während Periscope zuhörte, oder `groups` oder `edge_nodes` schließt ihn aus. Starten Sie den Edge-Node neu oder lassen Sie ihn `Node Control/Rebirth` beantworten. Bei einem Unified Namespace ist nichts retained, oder `crawl_wait` ist zu kurz. Erhöhen Sie es und prüfen Sie den Filter mit einem MQTT-Client.
 - **`not authorized`**: Benutzer oder ACL des Brokers. Erlauben Sie das Abonnieren des Filters.
+- **Der Eingang bleibt `reconnecting`, dann `down`, obwohl der Broker erreichbar ist**: Der Broker hat das Abonnement abgelehnt, etwa über eine Topic-ACL. Periscope versucht es auf der offenen Verbindung erneut, alle 5 Sekunden, verdoppelt bis 30. Erlauben Sie das Abonnieren des Filters; der Eingang erholt sich ohne Neustart.
 - **`dropped_no_birth` oder `dropped_unknown_metric` wächst**: Es kommen Daten für einen Node oder eine Metrik, deren Birth Periscope nicht gesehen hat. Erlauben Sie Periscope, `NCMD` zu veröffentlichen, oder starten Sie den Edge-Node neu, nachdem Sie seine Metriken geändert haben.
 - **Werte sind eine Stunde daneben, oder verify meldet sie in der Zukunft**: Die Payload hat Ortszeit ohne Offset. Setzen Sie `timezone`.
 - **Ein Tag gehört zum falschen Thing**: Die Maschine ist nicht das Elternelement des Topics. Setzen Sie `thing_level`.

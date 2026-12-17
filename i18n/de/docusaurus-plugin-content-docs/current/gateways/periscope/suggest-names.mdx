@@ -1,0 +1,78 @@
+---
+title: Namen und Einheiten von Periscope vorschlagen lassen
+sidebar_label: Namen und Einheiten vorschlagen
+description: Den Suggest-Schritt einschalten, damit Periscope für Erkanntes lesbare Namen, Einheiten und Datentypen anbietet, und jeden Vorschlag annehmen, korrigieren oder ablehnen.
+sidebar_position: 9.5
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+translated_from: ea70630
+---
+
+Die Erkennung schlägt vor, wie die Anlage die Dinge nennt: `Druck_bar`, `HeaterOn`, `DB15.R12`. Der Suggest-Schritt bietet daneben lesbare Namen, Einheiten und Datentypen an, etwa **Pressure** in `bar`. Von selbst ändert er nichts: Sie nehmen jeden Vorschlag an, korrigieren oder lehnen ihn ab, und ein angenommener wird zu einer Änderung, die jede spätere Erkennung beibehält. Er ist standardmäßig aus.
+
+## Voraussetzungen {#before-you-start}
+
+- Periscope läuft und hat mindestens eine Quelle erkannt. Siehe [Periscope-Erkennungen freigeben](./approve-discoveries.mdx).
+- Sie können den Agent ändern: Melden Sie sich als Admin an seiner Web-Oberfläche an oder bearbeiten Sie `periscope.toml` auf der Box.
+
+## Schritte {#steps}
+
+1. Schalten Sie den Schritt in `periscope.toml` ein:
+
+   ```toml
+   [suggest]
+   enabled = true
+   ```
+
+   Er gilt ab der nächsten Erkennung, ohne Neustart. Um ihn einmal laufen zu lassen, ohne ihn einzuschalten, wählen Sie auf dem Bildschirm **Proposals** **Suggest now** oder führen Sie `periscope suggest run` aus.
+2. Öffnen Sie den Bildschirm **Proposals** des Agents. Die Karte **Suggested names and units** listet jeden Vorschlag: wofür er ist (**For**), das Feld (**Field**), was die Quelle sagt (**Source says**), den vorgeschlagenen Wert (**Suggested**) und die Begründung (**Why**).
+3. Entscheiden Sie über jede Zeile:
+   - **Accept** schreibt den vorgeschlagenen Wert als Änderung. Ändern Sie den Wert im Feld vorher, um ihn zu korrigieren.
+   - **Reject** schreibt nichts. Der Vorschlag wird erst wieder angeboten, wenn sich die Quelle ändert.
+4. Um viele auf einmal anzunehmen, wählen Sie **Strong rules only** oder **Strong and likely** und dann **Accept all**. Jeder wird zu einer eigenen Änderung, die Sie noch ändern können.
+5. Bestätigen und wenden Sie die Vorschläge wie gewohnt an. Angenommene Namen und Einheiten erreichen IoT Breeze mit dem nächsten Anwenden.
+
+Dasselbe geht auf der Kommandozeile: `periscope suggest list`, `periscope suggest accept <id>` (mit `-value` zum Korrigieren) und `periscope suggest reject <id>`. Siehe [Kommandozeilen-Referenz](./commands.mdx#suggest).
+
+## Was er tut und was nicht {#what-it-does-and-doesnt-do}
+
+- Standardmäßig verwendet er nur Wörterbücher, die im Agent eingebaut sind: Einheiten, OPC-UA-Companion-Spezifikationen, deutsche und englische Wörter und gängige SPS-Abkürzungen sowie die Adressformate von S7 und Modbus. Nichts verlässt die Box.
+- Ein Feld, das Sie schon geändert haben, wird nicht erneut vorgeschlagen. Ein Vorschlag überschreibt nie Ihre Entscheidung: Hat sich das Feld inzwischen geändert, zeigt die Zeile **Out of date** und kann nicht angenommen werden.
+- Ein angewendeter Thing-Typ oder ein angewendetes Thing behält seinen Namen in IoT Breeze. Eine Änderung daran wird abgelehnt, wie von Hand.
+- Ein Vorschlag, der einen Wert als Konfiguration oder Identifikation einstuft, beendet beim Annehmen dessen Streaming. Die Zeile weist darauf hin, und ein solcher Vorschlag ist nie Teil von **Accept all**.
+
+## Optional: die Namen Ihrer Organisation oder ein Sprachmodell {#optional-your-organizations-names-or-a-language-model}
+
+Zwei weitere Quellen sind aus, solange Sie sie nicht einschalten:
+
+| Schlüssel | Wirkung | Wohin Daten gehen |
+| --- | --- | --- |
+| `hints = "ocb"` | Liest Thing-Typen, Messwerte und Thing-Namen Ihrer Organisation aus IoT Breeze und schlägt die Namen und Einheiten vor, die Sie schon verwenden. | Von der Plattform gelesen, nur auf der Box gehalten. |
+| `mode = "model"` | Fragt zusätzlich einen OpenAI-kompatiblen Sprachmodell-Server, den Sie betreiben, etwa llama-server oder Ollama, nach dem, was die Wörterbücher nicht benennen konnten. Periscope liefert kein Modell. | Nur Namen und Pfade, nie Werte. Standardmäßig Loopback; ein anderer Host braucht `allow_remote = true` in `[suggest.model]`. |
+
+```toml
+[suggest]
+enabled = true
+hints   = "ocb"
+mode    = "model"
+
+[suggest.model]
+base_url = "http://127.0.0.1:8080"
+```
+
+Mit einem Modell zeigt die Karte, wohin Namen und Pfade gehen. Jeder Schlüssel steht in der [Konfigurationsreferenz](./configuration.mdx#suggest).
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Die Beschreibung der Karte zählt die Vorschläge. Nachdem Sie einen angenommen und angewendet haben, zeigt der Thing-Typ in IoT Breeze den neuen Anzeigenamen oder die neue Einheit.
+
+## Wenn es nicht klappt {#if-it-doesnt-work}
+
+- **Die Karte meldet, dass der Schritt aus ist**: Setzen Sie `[suggest] enabled = true` oder wählen Sie **Suggest now**.
+- **`Nothing to suggest right now`**: Jeder Name ist schon lesbar, geändert oder enthält ein Wort, das die Wörterbücher nicht kennen. Ein Name mit einem unbekannten Wort erhält keinen Vorschlag.
+- **Ein Modell-Server auf einem anderen Host wird nicht geladen**: Setzen Sie `allow_remote = true`, und für `http://` zusätzlich `allow_insecure = true`, in `[suggest.model]`.
+
+## Verwandte Seiten {#related}
+
+- [Periscope-Erkennungen freigeben](./approve-discoveries.mdx) · [Die Web-Oberfläche von Periscope](./web-ui.mdx)

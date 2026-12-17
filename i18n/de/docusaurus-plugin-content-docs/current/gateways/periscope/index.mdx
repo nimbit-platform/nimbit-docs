@@ -5,7 +5,7 @@ sidebar_position: 0
 type: landing
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 Periscope ist ein Programm, das auf einer Maschine neben Ihren Anlagen läuft. Es liest Ihre Anlage, ohne in sie zu schreiben, schlägt die Thing-Typen und Things vor, die sie beschreiben, legt sie nach Ihrer Bestätigung in IoT Breeze an und streamt dann ihre Werte. In diesem Bereich installieren Sie es, verbinden jede Art von Quelle und schlagen ihre Einstellungen nach.
@@ -26,10 +26,12 @@ Der Agent liefert seine vollständige Dokumentation unter `http://<listen>/ui/do
 ## Verstehen {#understand}
 - [Wie Periscope funktioniert](./how-periscope-works.mdx): die Stufen und ob eine Instanz ein Gateway ist.
 - [Was Periscope auf der Box aufbewahrt](./deploy/state-and-backup.mdx): der Schlüssel des Gateways, seine Warteschlangen und was zu sichern ist.
+- [Periscope am Laufen halten](./keeping-it-alive.mdx): wie sich eine Box nach einem Absturz oder Hänger erholt.
+- [Die Web-Oberfläche von Periscope](./web-ui.mdx): die Ansichten auf der Box.
 
 ## Umsetzen {#do}
 - [Periscope installieren und die erste Quelle streamen](./install.mdx): ein Tutorial vom Container bis zu Werten in IoT Breeze.
-- [Periscope bereitstellen](./deploy/index.mdx): Voraussetzungen, Container oder Dienst, Onboarding, Upgrades und Austausch einer Box.
+- [Periscope bereitstellen](./deploy/index.mdx): Voraussetzungen, Container oder Dienst, Onboarding, Upgrades, Austausch und Stilllegung einer Box.
 - [Eine Box mit einem Onboarding-Code einrichten](./deploy/onboard.mdx)
 - [Einen OPC-UA-Server verbinden](./opc-ua.mdx)
 - [Modbus-Register lesen](./modbus.mdx)
@@ -37,6 +39,7 @@ Der Agent liefert seine vollständige Dokumentation unter `http://<listen>/ui/do
 - [Sparkplug B oder einen MQTT-Broker abonnieren](./sparkplug-and-mqtt.mdx)
 - [Eine HTTP-Quelle abfragen](./http.mdx)
 - [Periscope-Erkennungen freigeben](./approve-discoveries.mdx): Vorschläge umbenennen, zusammenführen und bestätigen.
+- [Namen und Einheiten von Periscope vorschlagen lassen](./suggest-names.mdx)
 - [Werte transformieren, bevor sie die Edge verlassen](./processors.mdx)
 - [Prüfen, ob Daten angekommen sind](./verify.mdx)
 - [Periscope-Probleme beheben](./troubleshooting.mdx)

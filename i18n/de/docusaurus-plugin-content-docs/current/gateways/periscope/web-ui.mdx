@@ -1,0 +1,86 @@
+---
+title: Die Web-Oberfläche von Periscope
+sidebar_label: Web-Oberfläche
+description: Ein Rundgang durch die Bildschirme, die Periscope auf der Box bereitstellt, wer dort was darf und wie Sie sie sicher öffnen.
+sidebar_position: 11.7
+type: concept
+translated_from: ea70630
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Periscope stellt auf der Box unter `/ui` eine eigene Web-Oberfläche bereit. Sie zeigt den Zustand des Agents, was die Erkennung gefunden hat, was an IoT Breeze geht und wie Werte zugeordnet sind, und sie verbindet eine neue Box mit der Plattform. Sie ist im Agent eingebaut, funktioniert also an der Edge ohne Internetzugang, und sie enthält die vollständige Dokumentation des Agents.
+
+## Öffnen {#open-it}
+
+Der Agent lauscht auf `127.0.0.1:8400`, die Oberfläche ist also nur von der Box aus erreichbar. Öffnen Sie von Ihrem Laptop einen Tunnel mit `ssh -L 8400:127.0.0.1:8400 <box>` und gehen Sie zu `http://localhost:8400/ui`. Bei einem Container starten Sie zuerst den Begleit-Container, wie unter [Periscope in einem Container betreiben](./deploy/run-in-a-container.mdx#open-the-web-ui) beschrieben. Um die Oberfläche im Netzwerk bereitzustellen, braucht der Agent ein Token oder eine Anmeldung über die Plattform und HTTPS; siehe [Konfigurationsreferenz](./configuration.mdx#server).
+
+## Wer was darf {#who-may-do-what}
+
+| Der Agent hat | Sie melden sich an mit | Wer etwas ändern darf |
+| --- | --- | --- |
+| `[server.auth]` | E-Mail und Passwort eines IoT-Breeze-Kontos der Organisation | Tenant-Admins (Rolle `admin` oder die Rollen in `admin_roles`). Alle anderen in der Organisation lesen. |
+| Nur `server.token` | Dem Token | Wer das Token hat. |
+| Keines von beiden | Nichts: Jede Seite öffnet sich, markiert als `read-only` | Niemand. Solange die Box nicht verbunden ist, darf sie verbinden, wer den einmaligen Einrichtungscode aus ihrem Log hat. |
+
+Jede Änderung in der Oberfläche wird mit ihrem Urheber in das Audit-Log des Agents geschrieben.
+
+## Die Bildschirme {#the-screens}
+
+Die Seitenleiste gruppiert die Bildschirme. **Docs** ganz unten öffnet die eingebaute Dokumentation, mit Suche.
+
+| Gruppe | Bildschirm | Route | Zeigt |
+| --- | --- | --- | --- |
+| Operate | **Overview** | `/ui` | Name, Modus und Mount des Agents; Zähler seit dem Start; ob die Plattform antwortet; die letzte Erkennung und das letzte Anwenden; die neuesten Änderungen; eine Karte pro Eingang und Ausgang mit seinem Zustand. Aktualisiert sich alle 5 Sekunden. |
+| Operate | **Metrics** | `/ui/metrics` | Pro Eingang, Ausgang und Prozessor, was fließt und wo es stockt; eingegangene und geschriebene Werte pro Minute in der letzten Stunde. |
+| Operate | **Logs** | `/ui/logs` | Die letzten 10.000 Logzeilen mit Filtern, einer Live-Ansicht und einem Download der letzten Stunde. |
+| Model | **Snapshot** | `/ui/snapshot` | Was die Erkennung gefunden hat, als Baum aus Ordnern, Maschinen und Variablen, mit Adresse, Typ, Einheit und Beispielwert jedes Knotens. |
+| Model | **Proposals** | `/ui/proposals` | Jeder vorgeschlagene Thing-Typ und jedes Thing mit Status, was die letzte Erkennung geändert hat, eine Vorschau der Hierarchie, die das Anwenden anlegen würde, und der Zuordnungseditor. Admins benennen hier um, führen zusammen, bestätigen, lehnen ab und wenden an. |
+| Model | **Mapping** | `/ui/mapping` | Welche Quelladresse welches Thing und welchen Messwert speist, mit Anzeigename, Einheit, Skalierung und ob gestreamt wird; und die Adressen, die ohne Zuordnung ankommen. |
+| Model | **Dry run** | `/ui/dry-run` | Was das Anwenden anlegen oder ändern würde, berechnet ohne etwas zu schreiben; der Schalter für den Probelauf. |
+| Configure | **Config** | `/ui/config` | Die verwendete Konfiguration, ohne Geheimnisse; die Prozessoren in ihrer Reihenfolge; eine Spielwiese zum Testen eines Bloblang-Mappings. Die Konfigurationsdatei selbst, mit jedem Schlüssel und wo er gesetzt wurde, steht unter `/ui/config/file`. |
+| Configure | **Files** | `/ui/files` | `proposals.yaml`, `edits.yaml` und `mapping.json` als Text, vor dem Speichern validiert; der Telegraf-S7-Import. Nur für Admins. |
+| Configure | **Connection** | `/ui/setup` | Ob der Agent mit IoT Breeze verbunden ist; solange nicht, die Schritte, ihn mit einem Onboarding-Code zu verbinden. |
+
+<Screenshot
+  page="gateways/periscope/web-ui"
+  id="01-overview"
+  route="/ui"
+  state="Periscope web UI (http://<box>:8400, not IoT Breeze): Overview of a connected gateway with one OPC UA input streaming and a tsflux_stream output ok"
+  alt="Der Bildschirm Overview der Periscope-Web-Oberfläche mit Karten für Eingänge und Ausgänge"
+/>
+
+## Zustände von Eingängen und Ausgängen {#input-and-output-states}
+
+Die **Overview** zeigt einen Zustand pro Eingang und Ausgang:
+
+| Zustand | Bedeutung |
+| --- | --- |
+| `streaming` | In den letzten zwei Minuten ist ein Wert angekommen. |
+| `quiet` | Seitdem keiner. |
+| `waiting` | Seit dem Start noch keiner. |
+| `reconnecting` | Die Quelle ist ausgefallen, und der Eingang verbindet sich neu. |
+| `down` | Die Quelle ist seit `agent.source_down_after` oder länger ausgefallen. |
+| `restarting` | Der Stream ist gescheitert und wird neu gestartet. |
+| `ok`, `failing`, `idle` | Der letzte Schreibvorgang eines Ausgangs war erfolgreich, ist gescheitert, oder es wurde noch nichts geschrieben. |
+
+## Vorschläge und der Zuordnungseditor {#proposals-and-the-mapping-editor}
+
+Auf dem Bildschirm **Proposals** entscheiden Sie, was an IoT Breeze geht. Oben stehen die Zahlen pro Status mit **Confirm all proposed** und **Apply now**. Mit eingeschaltetem `[suggest]` erscheint hier die Karte **Suggested names and units**; siehe [Namen und Einheiten von Periscope vorschlagen lassen](./suggest-names.mdx). Jede Änderung wird in `edits.yaml` festgehalten, damit die nächste Erkennung sie nicht rückgängig macht, und jede Änderung plant ein Anwenden ein. Die Schritte stehen unter [Periscope-Erkennungen freigeben](./approve-discoveries.mdx).
+
+<Screenshot
+  page="gateways/periscope/web-ui"
+  id="02-proposals"
+  route="/ui/proposals"
+  state="Periscope web UI (http://<box>:8400, not IoT Breeze), signed in as admin: Proposals with proposed thing types and things, hierarchy preview visible"
+  alt="Der Bildschirm Proposals mit Zahlen pro Status, der Hierarchie-Vorschau und vorgeschlagenen Thing-Typen"
+/>
+
+## Theme und kleine Bildschirme {#the-theme-and-small-screens}
+
+Die Oberfläche folgt der hellen oder dunklen Einstellung des Browsers; die Theme-Schaltfläche wechselt sie. Unter 768 Pixeln öffnet sich die Seitenleiste über die Seitenleisten-Schaltfläche.
+
+## Verwandte Seiten {#related}
+
+- [Wie Periscope funktioniert](./how-periscope-works.mdx) · [Periscope-Erkennungen freigeben](./approve-discoveries.mdx)
+- [Eine Box mit einem Onboarding-Code einrichten](./deploy/onboard.mdx) · [Periscope-Probleme beheben](./troubleshooting.mdx)
