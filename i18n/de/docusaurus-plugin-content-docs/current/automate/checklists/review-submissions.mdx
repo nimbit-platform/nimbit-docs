@@ -6,7 +6,7 @@ description: Lesen Sie eine eingereichte Checkliste, vergleichen Sie sie mit der
 type: how-to
 app:
   routes: ["/automation/checklists/runs/:id", "/automation/checklists/parts-used", "/automation/checklists/places"]
-translated_from: 6541e50
+translated_from: 515fd96
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -73,6 +73,14 @@ Eine Einreichung lässt sich nicht bearbeiten. Wenn sie falsch ist:
 - **Korrigieren**: Wählen Sie **Korrigieren**. Ein neuer Entwurf öffnet sich mit den Antworten und Fotos des alten Durchlaufs, aber ohne Unterschriften. Korrigieren Sie ihn und reichen Sie ihn ein. Die alte Einreichung wird dann als **Korrigiert** markiert, mit einem Link zu ihrer Korrektur.
 
 Eine Korrektur schließt eine Wartungsstufe nicht ein zweites Mal ab, und eine fehlgeschlagene Korrektur verknüpft sich mit dem Vorfall, den ihr Original eröffnet hat, statt einen weiteren zu eröffnen.
+
+Eine Korrektur ordnet außerdem die Folgearbeit des korrigierten Durchlaufs, Befund für Befund:
+
+- Ein Befund, der weiter fehlschlägt, behält seine Folgearbeit. Offene Arbeit übernimmt den korrigierten Titel und die korrigierte Zuweisung und wird mit der Korrektur verknüpft.
+- Bei einem Befund, den die Korrektur zurücknimmt, wird die Folgearbeit mit dem Grund „No action needed“ und einer Notiz erledigt, die die Korrektur nennt.
+- Nur ein neuer Befund legt neue Folgearbeit an.
+
+Die Notizen gehen an den Vorfall des ursprünglichen Durchlaufs.
 
 ## Die verwendeten Teile ansehen {#see-the-parts-used}
 

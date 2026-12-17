@@ -6,7 +6,7 @@ type: landing
 app:
   routes: ["/monitor/thing-details", "/map", "/monitor/telemetry", "/monitor/events", "/incidents"]
   tour: find-your-way-watch
-translated_from: 3acce3b
+translated_from: 515fd96
 ---
 
 import TourLink from "@site/src/components/TourLink";
@@ -15,7 +15,7 @@ Dieser Bereich beantwortet zwei Fragen: Was passiert gerade, und was braucht mic
 
 <TourLink id="find-your-way-watch" />
 
-**Karte** und **Vorfälle** haben eigene Einträge im Menü. Things, Telemetrie und Events finden Sie unter **Überwachung**, die Einrichtungsseiten unter **Alarmierung**. Sie sehen nur die Einträge, die Ihre Rolle erlaubt.
+**Karte** und **Vorfälle** haben eigene Einträge im Menü. Things, Telemetrie, Events, OPC-UA-Alarme und Pipeline-Fehler finden Sie unter **Überwachung**, die Einrichtungsseiten unter **Alarmierung**. Sie sehen nur die Einträge, die Ihre Rolle erlaubt.
 
 ```mermaid
 flowchart LR
@@ -38,6 +38,8 @@ flowchart LR
 - [Eine Vorfallsrichtlinie einrichten](./incident-policy.mdx): festlegen, welche Events Vorfälle öffnen und wer informiert wird.
 - [Alarme an Teams, Slack oder einen Webhook senden](./alert-channels.mdx): Warnungen und Fehler in einen Chat-Kanal posten.
 - [Einen Geofence zeichnen](./geofence.mdx): Events auslösen, wenn ein Thing einen Bereich betritt oder verlässt.
+- [Pipeline-Fehler](./errors.mdx): Nachrichten, die gescheitert sind, und Aktionen, die nicht zugestellt werden konnten.
+- [OPC-UA-Alarme](./opc-ua-alarms.mdx): die Alarme, die Ihre Gateways melden.
 
 ## Nachschlagen {#look-up}
 

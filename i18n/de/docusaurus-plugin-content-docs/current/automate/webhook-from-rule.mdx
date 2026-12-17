@@ -5,62 +5,68 @@ description: Fügen Sie einer Regel eine Webhook-Aktion hinzu, damit IoT Breeze 
 type: how-to
 app:
   routes: ["/automation/rule-designer/:id"]
-translated_from: ba298d1
+translated_from: 515fd96
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
 
-Fügen Sie einer Regel eine Aktion **Webhook** hinzu, damit IoT Breeze jedes Mal, wenn die Regel feuert, eine von Ihnen definierte HTTP-Anfrage sendet. Um stattdessen die eigene Alarmnachricht von IoT Breeze an Teams, Slack oder einen Webhook-Empfänger zu senden, nutzen Sie einen [Benachrichtigungskanal](../watch/alert-channels.mdx).
-
-:::warning Als Nächstes: Ein Webhook-Schritt sendet nur an den Host seiner URL
-Noch nicht veröffentlicht. Ab dem nächsten Release sendet ein Webhook-Schritt in einer Regel nur an das Origin, das in seiner **URL** festgelegt ist. Ein bestehender Schritt, dessen Host ein Platzhalter ist, zum Beispiel `https://{{host}}/alert`, sendet nicht mehr, und seine Läufe erscheinen als **Abgelehnt**. Geben Sie der **URL** einen festen Host. Um an mehrere Origins zu senden, verwenden Sie eine Webhook-Aktion an einem Event-Typ oder Thing-Typ mit **Erlaubten Zielen** oder eine **Destination**. Einzelheiten: [Wohin ein Webhook senden darf](./action-types.mdx#where-a-webhook-can-send).
-:::
+Fügen Sie einer Regel eine Aktion **Webhook** hinzu, damit IoT Breeze eine von Ihnen definierte HTTP-Anfrage sendet, wann immer der Auslöser der Regel auslöst. Um stattdessen die eigene Alarmnachricht von IoT Breeze an Teams, Slack oder einen Webhook-Empfänger zu senden, nutzen Sie einen [Benachrichtigungskanal](../watch/alert-channels.mdx).
 
 ## Bevor Sie beginnen {#before-you-start}
 
-- Eine Regel mit einem Knoten **Start**, **Bedingung** und **Auslöser**, zum Beispiel die aus [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx).
-- URL, Methode und Anmeldedaten des empfangenden Systems.
+- Eine Regel mit den Karten **Ziele**, **Bedingung** und **Auslöser**, zum Beispiel die aus [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx).
+- URL, Methode und Anmeldedaten des empfangenden Systems. Hat der Empfänger schon eine Destination unter **Automatisierung › Aktionen › Destinationen**, nutzen Sie sie: Die Destination hält die Basis-URL und die Anmeldung. Siehe [Aktionen und Destinationen](./actions.mdx).
+- Um über eine Destination zu senden, die Berechtigung „Ausführen“ für Destinationen.
 
 ## Schritte {#steps}
 
-1. Öffnen Sie **Automatisierung › Regeln** und öffnen Sie die Regel. Wählen Sie das Schlosssymbol im Kopfbereich, um in den Bearbeitungsmodus zu wechseln.
-2. Wählen Sie **+** unterhalb des Knotens **Auslöser** und wählen Sie **Webhook**. Eine Regel kann nach einem Auslöser mehrere Aktionen haben.
-3. Wählen Sie unter **Anfrage** die **Method** und geben Sie die **URL** ein. Schreiben Sie Schema, Host und Port als festen Text. Platzhalter funktionieren nur im Pfad und in der Abfrage.
-4. Geben Sie bei `POST`, `PUT` oder `PATCH` den **Inhalt** ein. Diese Methoden verlangen einen. `GET` sendet keinen Inhalt.
+1. Öffnen Sie **Automatisierung › Regeln** und öffnen Sie die Regel. Zeigt sie **Bearbeiten**, wählen Sie es.
+2. Wählen Sie **+** an der Karte **Auslöser** und dann **Webhook**. Ein Auslöser kann mehrere Aktionen ausführen.
+3. Wählen Sie unter **Senden an** die Option **Eigene URL** oder eine Destination.
+4. Wählen Sie die Methode und geben Sie an, wohin gesendet wird:
+   - Mit **Eigene URL** geben Sie die vollständige URL ein. Schreiben Sie Schema, Host und Port als festen Text: Ein Regelschritt sendet nur an das Origin seiner URL. Platzhalter funktionieren nur in Pfad und Abfrage. **Gesendet als** zeigt die URL so, wie sie gesendet wird.
+   - Mit einer Destination geben Sie nur den Pfad nach der Basis-URL der Destination ein, oder lassen ihn leer, um an die Basis-URL zu senden.
+5. Geben Sie unter **Inhalt** den Body für `POST`, `PUT` oder `PATCH` ein. Diese Methoden verlangen einen. Eine `GET`-Anfrage hat keinen Body. Mit **Wert einfügen** nehmen Sie Werte des Messwerts oder des Things auf.
 
    ```json
    {"source": "iot-breeze", "rule": "Room too warm"}
    ```
-5. Fügen Sie unter **Headers** die Header hinzu, die der Empfänger braucht. Fügen Sie `Content-Type` mit dem Wert `application/json` hinzu, wenn der Inhalt JSON ist.
-6. Wählen Sie unter **Autorisierung**, wie sich der Aufruf anmeldet: **Keine**, **Bearer** (ein Token), **Basic** (Benutzername und Passwort), **Abfrage** (ein Schlüssel und Wert, die an die URL angehängt werden) oder **OAuth2**.
-7. Senden Sie die Anfrage unter **Überblick** zum Test und prüfen Sie, ob der Empfänger sie erhalten hat.
-8. Prüfen Sie das Gültigkeitssymbol und wählen Sie dann das Häkchen in der schwebenden Leiste. Dort steht **Entwurf anwenden**, sobald die Regel eine veröffentlichte Version hat. Wählen Sie **Aktivieren**, wenn die Regel noch nicht aktiv ist.
+
+6. Fügen Sie unter **Headers** die Header hinzu, die der Empfänger braucht. Fügen Sie `Content-Type` mit dem Wert `application/json` hinzu, wenn der Body JSON ist.
+7. Mit **Eigene URL** wählen Sie unter **Autorisierung**, wie sich der Aufruf anmeldet: **Keine**, **Basic**, **Bearer**, **Abfrage** oder **OAuth2**. Mit einer Destination bringt die Destination die Anmeldung mit, und der Tab erscheint nicht.
+8. Wählen Sie **Testanfrage senden** und bestätigen Sie mit **Test senden**. Der Empfänger behandelt eine Testanfrage wie eine echte. IoT Breeze zeigt den Status und die Zeit, die der Empfänger für die Antwort gebraucht hat. Prüfen Sie, ob der Empfänger sie erhalten hat.
+9. Wählen Sie **Veröffentlichen**. Ist die Regel noch nicht live, wählen Sie **Veröffentlichen und einschalten**.
 
 <Screenshot
   page="automate/webhook-from-rule"
   id="01-webhook-request"
   route="/automation/rule-designer/:id"
-  state="Webhook node panel on the Request step: method POST, URL filled in, JSON body, one header"
-  alt="Der Schritt „Anfrage“ einer Webhook-Aktion in einer Regel"
+  state="Webhook card panel: Send to Its own URL, method POST, URL filled in, Body tab with a JSON body, one header on Headers, the answer of Send test request below"
+  alt="Der Bereich einer Webhook-Aktion in einer Regel"
 />
 
-{/* TODO(product): Which placeholder names can a Webhook action's URL, headers and body use when a rule fires it? The executor renders the action config with Mustache against the trigger payload, which for a rule is `{ data, referenceId }`, but the payload fields are not documented in the app. */}
+Hat der Schritt eigene Zugangsdaten, zeigt der Bereich **Dieser Schritt hat eigene Zugangsdaten**. Wählen Sie **In Destination verschieben**, um sie einmal und verschlüsselt in einer Destination abzulegen: Wählen Sie **Vorhandene Destination** oder **Neue Destination** und dann **Verschieben**. Nur der Entwurf ändert sich. Die laufende Regel behält ihre Zugangsdaten, bis Sie veröffentlichen.
+
+{/* TODO(product): Which placeholder names can a Webhook action's URL, headers and body use when a rule fires it? Insert value offers groups Event, Measures, Rule and Thing; list the values per group. */}
 
 ## Prüfen, ob es funktioniert hat {#check-that-it-worked}
 
-Lassen Sie die Regel feuern, zum Beispiel mit **Gerät simulieren…** an einem Thing im Geltungsbereich. Der Empfänger protokolliert eine Anfrage. Ist der Auslöser **Umschalten** mit der Richtung **In**, protokolliert er eine pro Übergang in die Bedingung, nicht eine pro Messwert.
+Bringen Sie die Regel zum Auslösen, zum Beispiel mit **Gerät simulieren…** an einem Thing im Geltungsbereich. Der Empfänger protokolliert eine Anfrage. Läuft der Auslöser **Wenn sie beginnt und wenn sie endet** bei **Beginn**, protokolliert er eine pro Beginn der Bedingung, nicht eine pro Messwert.
+
+Unter **Automatisierung › Aktionen** zeigt die Zeile des Schritts sein **Letztes Ergebnis**, zum Beispiel **Gesendet** oder **Fehlgeschlagen**.
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
-- **Der Empfänger erhält nie eine Anfrage**: Die Regel ist nicht **Aktiv**, oder ihr Auslöser hat nicht gefeuert. Siehe [Eine Regel feuert nicht](../troubleshooting/rule-not-firing.mdx).
-- **Der Empfänger antwortet mit 401 oder 403**: Die Einstellungen unter **Autorisierung** passen nicht zu dem, was er erwartet. Testen Sie unter **Überblick** erneut, nachdem Sie sie korrigiert haben.
-- **Speichern oder Testen wird abgelehnt, weil der Host fest sein muss**: Ein Platzhalter steht im Schema, in den Benutzerinformationen, im Host oder im Port der **URL**, oder die **URL** enthält ein rohes `{{{x}}}` oder `{{& x}}`. Verschieben Sie den Platzhalter in den Pfad oder die Abfrage und verwenden Sie `{{x}}`.
-- **Ein Lauf zeigt Abgelehnt**: Es wurde nichts gesendet. Das **Protokoll** im Tab **Aktionen** des Thing-Typs zeigt den abgelehnten Host und einen Grundcode. Siehe [Protokoll](./action-types.mdx#log). Korrigieren Sie den Host in der **URL** und speichern Sie.
-- **Der Aufruf scheitert mit einem Gateway-Fehler**: IoT Breeze zeichnet jeden fehlgeschlagenen Aktionslauf als Event auf. Öffnen Sie **Überwachung › Events**, um es zu sehen. Ein `405` bedeutet, dass die **Method** falsch ist, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat.
-- **Sie sehen bei jedem Messwert eine Anfrage**: Der Auslöser steht auf **Standard**. Verwenden Sie **Umschalten** mit **In**, oder **Schlafen**.
+- **Der Empfänger erhält nie eine Anfrage**: Die Regel ist nicht **Live**, oder ihr Auslöser hat nicht ausgelöst. Siehe [Eine Regel löst nicht aus](../troubleshooting/rule-not-firing.mdx).
+- **Der Empfänger antwortet mit 401 oder 403**: Die Anmeldung passt nicht zu dem, was er erwartet. Korrigieren Sie **Autorisierung** oder die Anmeldung der Destination und wählen Sie erneut **Testanfrage senden**.
+- **Speichern oder Testen wird abgelehnt, weil der Host fest sein muss**: Ein Platzhalter steht in Schema, Benutzerangaben, Host oder Port der URL, oder die URL enthält ein rohes `{{{x}}}` oder `{{& x}}`. Verschieben Sie den Platzhalter in Pfad oder Abfrage und verwenden Sie `{{x}}`.
+- **Das letzte Ergebnis ist Blockiert oder Abgelehnt**: Es wurde nichts gesendet. Die Zeile unter **Automatisierung › Aktionen** zeigt den Grund. Siehe [Wohin ein Webhook senden darf](./action-types.mdx#where-a-webhook-can-send). Korrigieren Sie den Host in der URL und veröffentlichen Sie.
+- **Der Aufruf scheitert mit `REDIRECT_LIMIT`**: Der Empfänger hat öfter umgeleitet, als IoT Breeze folgt. Verwenden Sie die endgültige URL.
+- **Der Aufruf scheitert mit einem Gateway-Fehler**: Ein `405` bedeutet, dass die Methode falsch ist, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat. Fehlgeschlagene Läufe erscheinen auch unter **Überwachung › Fehler**. Siehe [Pipeline-Fehler](../watch/errors.mdx).
+- **Sie sehen eine Anfrage pro Messwert**: Der Auslöser läuft **Jedes Mal, wenn die Bedingung zutrifft**. Wählen Sie **Einmal, dann pausieren** oder **Wenn sie beginnt und wenn sie endet**.
 
 ## Verwandte Seiten {#related}
 
 - [Aktionstypen](./action-types.mdx)
-- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)
-- [Webhook-Payloads](../api/webhooks.mdx): die Payload eines Benachrichtigungskanals vom Typ Webhook, die eine andere ist
+- [Aktionen und Destinationen](./actions.mdx)
+- [Webhook-Payloads](../api/webhooks.mdx): die Payload eines Benachrichtigungskanals vom Typ Webhook, die anders ist

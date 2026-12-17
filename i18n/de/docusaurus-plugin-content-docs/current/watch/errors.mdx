@@ -1,0 +1,86 @@
+---
+title: Pipeline-Fehler
+sidebar_position: 8.5
+description: Sehen Sie die Nachrichten, die auf ihrem Weg durch IoT Breeze gescheitert sind, und die Aktionen, die nicht zugestellt werden konnten, mit einem Hinweis, wie Sie jeden beheben.
+type: how-to
+app:
+  routes: ["/monitor/errors"]
+translated_from: 515fd96
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Überwachung › Fehler** listet Nachrichten, die sich nicht lesen, prüfen, umwandeln oder durch eine Regel verarbeiten ließen, sowie Aktionen oder Benachrichtigungen, die nicht zugestellt werden konnten. Nutzen Sie die Seite, wenn Daten nicht erscheinen, eine Regel still bleibt oder ein Alarm nie ankommt. Fehler werden 7 Tage aufbewahrt.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Die Berechtigung, Regeln zu lesen, Things zu überwachen oder Things anzulegen. Ohne eine davon fehlt **Fehler** im Menü.
+- Um Live-Nachrichten zu beobachten, die Berechtigung, Things zu lesen.
+
+## Einen Fehler finden {#find-an-error}
+
+1. Öffnen Sie **Überwachung › Fehler**. Die Leiste oben zählt **Fehler**, **Fehlerhafte Regeln** und **Betroffene Things** im Zeitraum.
+2. Wählen Sie den **Zeitraum**: **Letzte Stunde**, **Letzte 24 Stunden** (die Vorgabe) oder **Letzte 7 Tage**. Längere Zeiträume erscheinen nur, wenn Ihre Installation Fehler länger aufbewahrt.
+3. Grenzen Sie die Liste mit **Phase**, **Fehlercode**, **Regel**, **Thing-Typ** und **Things** ein, oder durchsuchen Sie Codes und Meldungen.
+4. Wählen Sie eine Zeile, um ihre Details zu öffnen.
+
+Ähnliche Fehler werden in einer Zeile zusammengefasst. Jede Zeile zeigt, wann er **Zuletzt gesehen** wurde, die **Phase**, den **Code**, das **Thing**, **Was geschah** und die **Anzahl**.
+
+Neue Fehler erscheinen oben, während Sie zusehen, zum Beispiel **3 neue Fehler**. Wählen Sie **Anzeigen**, um sie aufzunehmen. **Pausieren** hält die Liste an, während Sie lesen, und **Fortsetzen** lässt sie weiterlaufen.
+
+<Screenshot
+  page="watch/errors"
+  id="01-errors"
+  route="/monitor/errors"
+  state="Errors tab, Time window Last 24 hours, several errors of different stages, one row open with How to fix, First seen and Message that failed"
+  alt="Die Liste der Pipeline-Fehler mit einem geöffneten Fehler"
+/>
+
+## Die Details lesen {#read-the-details}
+
+Eine geöffnete Zeile zeigt:
+
+- **So beheben Sie das**: was der Code bedeutet und was zu tun ist.
+- **Zuerst gesehen**: das erste Auftreten im Zeitraum.
+- **Fehlgeschlagene Nachricht**: die Nachricht, wie IoT Breeze sie empfangen hat, bei 4 KiB abgeschnitten. **JSON kopieren** kopiert sie.
+- **Regel öffnen** und **Thing öffnen**: zur Regel oder zum Thing, von dem der Fehler kam.
+- **Nachrichten dieses Things beobachten**: die Nachrichten des Things live im zweiten Tab verfolgen.
+
+## Phasen {#stages}
+
+Jeder Fehler stammt aus einer Phase der Pipeline:
+
+| Gruppe | Phase | Was sie tut |
+| --- | --- | --- |
+| Eingang | **Verarbeitung**, **Anreicherung**, **Normalisierung**, **Prüfung** | Nimmt eine Nachricht an, ordnet sie einem Thing zu und prüft sie gegen den Thing-Typ. |
+| Auswertung | **Umwandlung**, **Regel** | Führt die Umwandlung des Thing-Typs und die Regeln aus. |
+| Zustellung | **Aktion**, **Benachrichtigung**, **Ausgabe** | Führt Aktionen aus, sendet Benachrichtigungen und schreibt in Ausgaben. |
+
+## Häufige Codes {#common-codes}
+
+| Code | Was er bedeutet |
+| --- | --- |
+| **Unbekanntes Thing** | Die Nachricht nennt ein Thing, das es nicht gibt. |
+| **Messgröße nicht im Schema** | Die Nachricht enthält einen Messwert, den der Thing-Typ nicht hat. |
+| **Messwert ungültig** | Ein Wert passt nicht zum Messwert, zum Beispiel Text für eine Zahl. |
+| **Umwandlung fehlgeschlagen**, **Umwandlung zu langsam** | Die Umwandlung des Thing-Typs ist fehlgeschlagen oder hat zu lange gedauert. |
+| **Regel ausgelassen** | Eine Regel hat einen Fehler, etwa eine when-Klausel, die sich nicht übersetzen lässt, und läuft nicht. Beheben Sie ihn und veröffentlichen Sie erneut. |
+| **Regel fehlgeschlagen** | Eine Regel ist bei dieser Nachricht fehlgeschlagen. |
+| **Regeln nicht ausgewertet** | Mehrere Regeln des Things schlugen immer wieder fehl, deshalb wurden seine übrigen Regeln übersprungen. |
+| **Verspäteter Messwert von Regeln ignoriert** | Der Messwert kam zu lange nach seinem eigenen Zeitstempel an. Er ist gespeichert, aber keine Regel hat danach gehandelt. |
+| **Regelaktionen übersprungen (verspäteter Messwert)** | Der Messwert war zu alt, als die Aktionen fällig waren. Das Event wurde trotzdem aufgezeichnet. |
+| **Zustellung abgelehnt**, **Empfänger fehlgeschlagen**, **Zustellung abgelaufen**, **Empfänger nicht erreichbar** | Eine Aktion oder Benachrichtigung konnte nicht zugestellt werden. |
+| **E-Mail abgelehnt** | Der Mailserver hat eine E-Mail abgelehnt. |
+| **Datensatz aufgegeben** | Eine Zustellung ist zu oft gescheitert und wurde aufgegeben. |
+
+Für einen Code, der hier nicht steht, öffnen Sie die Zeile und lesen **So beheben Sie das**.
+
+## Nachrichten eines Things beobachten {#watch-a-things-messages}
+
+**Nachrichten der gewählten Things** zeigt die Nachrichten von bis zu 10 Things live. Wählen Sie die Things, oder wählen Sie an einem Fehler **Nachrichten dieses Things beobachten**. So sehen Sie, ob ein Gerät überhaupt sendet und was es sendet.
+
+## Verwandte Seiten {#related}
+
+- [Eine Regel löst nicht aus](../troubleshooting/rule-not-firing.mdx)
+- [Eine Alarm-E-Mail kommt nie an](../troubleshooting/email-not-arriving.mdx)
+- [Ein Gerät zeigt kein Signal](../troubleshooting/no-signal.mdx)
