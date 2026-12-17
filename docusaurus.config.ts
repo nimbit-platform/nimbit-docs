@@ -146,6 +146,7 @@ const config: Config = {
       },
     },
     metadata: [
+      { name: "algolia-site-verification", content: "02506F17B1700C75" },
       {
         name: "Content-Security-Policy",
         content: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none';",
