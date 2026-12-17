@@ -1,0 +1,115 @@
+---
+title: Connect Claude and other AI assistants
+sidebar_label: Connect AI assistants (MCP)
+description: Let Claude or another MCP client read your workspace and, where you allow it, change things, always as you and within your role.
+type: how-to
+app:
+  routes: ["/access/api-keys"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Connect Claude, or any other assistant that speaks the Model Context Protocol (MCP), to your IoT Breeze workspace. The assistant can then look up things, readings, events, incidents and the knowledge graph, and, if you allow it, act on them. It always works as you: it sees and does only what your role allows, and only with the toolsets you grant when you connect.
+
+## Before you start
+
+- An account in the workspace. You sign in with it when you connect.
+- MCP must be allowed for the workspace. A workspace admin sets this in the **MCP policy**, see [For workspace admins](#for-workspace-admins).
+- The MCP endpoint: the address you open IoT Breeze on, followed by `/mcp`, for example `https://iot.example.com/mcp`. **Access › API keys › Connected apps** shows it with a copy button.
+
+## Connect Claude on the web or Claude Desktop
+
+1. In Claude, open **Settings › Connectors** and choose **Add custom connector**.
+2. Paste the MCP endpoint and add it.
+3. Choose **Connect**. Your browser opens IoT Breeze. Sign in if you are not signed in already.
+4. On the consent screen, tick the toolsets the assistant may use, and approve. Start with the toolsets that read; add those that change things only when you want the assistant to change them.
+5. Back in Claude, turn the connector on for the conversation.
+
+The assistant identifies itself during sign-in (OAuth), so there is no client ID or secret to paste. The name on the consent screen is the one the client gives itself; approve only a connection you started yourself.
+
+## Connect Claude Code
+
+Add the server, with your endpoint in place of the example:
+
+```bash
+claude mcp add --transport http nimbit https://iot.example.com/mcp
+```
+
+Run `/mcp` in Claude Code, select **nimbit** and sign in. The consent screen is the same as above.
+
+<Screenshot
+  page="knowledge/connect-ai-assistants"
+  id="01-connected-apps"
+  route="/access/api-keys"
+  state="Connected apps tab: MCP for AI assistants card with Enabled for this workspace, the MCP endpoint with its copy button and the Claude setup hints; one connected app listed below"
+  alt="The Connected apps tab with the MCP endpoint"
+/>
+
+## Connect a script or agent without a browser
+
+Scripts, CI jobs and agents that cannot open a browser use an API key instead of signing in.
+
+1. Create a key under **Access › API keys** with **Create key**. The **AI assistant** preset gives read access; or pick `mcp:*` scopes yourself. See [Create an API key](../administer/api-key.mdx).
+2. Send the key as a bearer token to the MCP endpoint:
+
+```bash
+claude mcp add --transport http nimbit https://iot.example.com/mcp \
+  --header "Authorization: Bearer $NIMBIT_API_KEY"
+```
+
+The key's `mcp:*` scopes decide which tools the assistant gets, as the consent screen does for a person. Give each integration its own key, and keep keys out of source control.
+
+## Toolsets
+
+A toolset is a group of tools, granted as one `mcp:*` scope. A tool is available only when its toolset is granted and your role also allows what the tool does.
+
+| Toolset | Lets the assistant |
+| --- | --- |
+| `mcp:core` | Search the workspace, read its name and time zone and your own user. Always granted. |
+| `mcp:assets:read`, `mcp:telemetry:read` | Read things, thing types, the hierarchy, documents and connectivity; query readings over time. |
+| `mcp:events:read`, `mcp:notifications:read`, `mcp:users:read` | Read events, incidents, due work, your notifications and the workspace's members. |
+| `mcp:knowledge:ask`, `mcp:knowledge:query` | Ask the knowledge graph, or query it and read its schema. |
+| `mcp:dashboards:read`, `mcp:canvases:read`, `mcp:reports:read`, `mcp:automation:read`, `mcp:checklists:read` | Read dashboards, canvases, reports, rules and checklists. |
+| `mcp:operations:write` | Create, acknowledge, assign, comment on, resolve, close and reopen incidents, and plan work. |
+| `mcp:dashboards:write`, `mcp:canvases:write` | Create and change Smart dashboards and canvases. |
+| `mcp:automation:write`, `mcp:automation:configure` | Save rule drafts, publish, enable and disable rules; create event types, destinations and actions. |
+| `mcp:reports:write` | Send reports. |
+| `mcp:schema:write`, `mcp:groups:write`, `mcp:incidents:configure`, `mcp:checklists:configure`, `mcp:checklists:write` | Build the model (interfaces, thing types, things, hierarchy nodes), groups, incident policies and checklists. Nothing published is deleted or changed. |
+| `mcp:maintenance:write` | Place and remove your own lockout on things. |
+| `mcp:branding:write` | Change the workspace's name, colors, logos and sign-in image. Workspace admins only. |
+
+Tools that change something take an exact name or ID, say what they changed, and link to the record in IoT Breeze. Tools that overwrite or remove something are marked so that the assistant asks you before it runs them.
+
+## Skills
+
+The endpoint also offers skills: short playbooks for jobs that need several tools, such as incident triage, shift handover, a fleet health check, building a dashboard, writing a rule, energy and efficiency, and onboarding a device. They come with the connection; there is nothing to install. A skill appears only when every tool it needs is in the toolsets you granted, so a read-only connection gets only the reading skills. Skills hold no workspace data, and every step that changes something asks you first.
+
+Whether your assistant loads skills depends on the assistant. Claude Code loads skills from MCP servers; in Claude Code they are named like `nimbit:incident-triage`, and `/skills` lists them. In other clients the tools work without the skills.
+
+## For workspace admins
+
+Members whose role may manage API keys control MCP for the whole workspace. Open **Access › API keys**, go to **Connected apps** and choose **MCP policy**:
+
+- **Allow MCP connections to this workspace** turns MCP on or off. While it is off, assistants cannot connect or refresh their access.
+- **Allow all MCP toolsets** allows every toolset, including ones added later. **Allow only the toolsets I select** limits members to the toolsets you tick; `mcp:core` is always included.
+
+Members can grant only the toolsets the policy allows. Details on keys and the key policy are in [Create an API key](../administer/api-key.mdx).
+
+## Check that it worked
+
+Ask the assistant "Which things are offline?". It answers from your workspace and links to the records. Your connection is listed under **User settings › API keys and connected apps**.
+
+## Revoke access
+
+Open **User settings › API keys and connected apps** and revoke the connection or key. Access ends at once; other connections and keys keep working.
+
+## If it doesn't work
+
+- **The assistant shows no IoT Breeze tools**: no toolset was ticked at consent, or the policy allows none. Connect again and tick toolsets.
+- **A tool you expect is missing**: its toolset is not granted, or your role lacks the permission the tool needs.
+- **Connect fails or the consent screen refuses**: an admin turned MCP off for the workspace, or the policy excludes the toolsets requested.
+- **Too many requests**: the workspace or you reached the request limit. Wait a moment and try again.
+
+## Related
+
+- [Ask a question about your data](./ask.mdx) · [Let NimBit AI change things for you](./confirm-ai-changes.mdx) · [Create an API key](../administer/api-key.mdx)

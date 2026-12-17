@@ -1,0 +1,65 @@
+---
+title: Let NimBit AI change things for you
+sidebar_label: Confirm AI changes
+description: NimBit AI proposes changes to incidents and canvases and waits for you. Read what would happen, then confirm or decline.
+type: how-to
+app:
+  routes: ["/chat", "/monitor/canvas/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+NimBit AI can do more than answer: ask it to acknowledge an incident or to add a pump to a canvas, and it prepares the change. Nothing is changed until you confirm it. How NimBit AI reads your data is in [How NimBit AI answers](./nimbit-ai-answers.mdx).
+
+## Before you start
+
+- NimBit AI is on for your tenant. See [Ask a question about your data](./ask.mdx).
+- Your role may do the change yourself, for example update incidents or canvases. NimBit AI works with your permissions.
+
+## What NimBit AI can propose
+
+| Records | Changes |
+| --- | --- |
+| Incidents | **Acknowledge an incident**, **Assign an incident**, **Comment on an incident**, **Resolve an incident**, **Close an incident**, **Reopen an incident**, **Watch an incident**, **Stop watching an incident** |
+| Canvases | **Create a canvas**, **Edit a canvas** |
+
+## Confirm or decline in the chat
+
+1. Ask for the change, for example "Acknowledge the incident on Pump 7 and assign it to me".
+2. NimBit AI answers with a card marked **Needs your confirmation**. It says **Nothing has been changed yet. This is what would happen:** and lists the change, with a risk label such as **Low risk** and the time left, **Expires in …**.
+3. Read the change. Some changes ask you to type a name under **Type the name to confirm**: type it exactly as the request spells it.
+4. Select **Confirm** to make the change, or **Decline** to drop it.
+
+<Screenshot
+  page="knowledge/confirm-ai-changes"
+  id="01-proposal"
+  route="/chat"
+  state="Chat with a proposal card 'Acknowledge an incident' marked Needs your confirmation, the what-would-happen text, Low risk, Expires in, and the Confirm and Decline buttons"
+  alt="A NimBit AI proposal card with Confirm and Decline"
+/>
+
+The steps line shows **Asking for your confirmation**, and after your decision **Carried out your decision**. A card you did not decide in time reads **Expired**; one that a newer question replaced reads **Replaced**. In both cases nothing was changed: ask again if you still want it.
+
+## Preview a canvas change
+
+For **Create a canvas** and **Edit a canvas**, the card offers **Preview on the canvas**.
+
+1. Select **Preview on the canvas**. The canvas opens with a banner, *NimBit AI's proposal · N changes*, and the proposed elements drawn on it.
+2. Select **Show the changes** or **Hide the changes** to compare.
+3. Select **Approve** to make the change, or **Discard** to drop it. Both send the same decision as **Confirm** and **Decline** in the chat.
+
+The preview applies to the saved canvas. If you have unsaved changes, save or undo them first.
+
+## Check that it worked
+
+The card reads **Decided**, and the record shows the change: the incident's state or assignee, or the canvas with the new elements.
+
+## If it doesn't work
+
+- **This canvas changed since NimBit AI prepared its changes**: someone saved the canvas meanwhile. Nothing was changed. Ask NimBit AI again.
+- **This change asks you to type a name. Confirm it in NimBit AI.** or **Open NimBit AI to approve or decline this change.**: the canvas banner cannot take this decision. Decide it on the card in the chat.
+- **Your decision got no answer**: the connection dropped. The change may or may not have been made. Reopen the chat or check the record before you try again.
+
+## Related
+
+- [Ask a question about your data](./ask.mdx) · [Connect Claude and other AI assistants](./connect-ai-assistants.mdx) · [How a canvas works](../visualize/canvas/how-canvas-works.mdx)
