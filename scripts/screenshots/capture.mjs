@@ -149,6 +149,11 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       if (theme === "light") skipped.push(`${shot.key}: needs ${missing.join(", ")}`);
       continue;
     }
+    // Periscope's own web UI (/ui…) runs on the box, not in IoT Breeze: capture those by hand.
+    if (route.startsWith("/ui")) {
+      if (theme === "light") skipped.push(`${shot.key}: Periscope web UI, capture on a box at 1440×900 @2x`);
+      continue;
+    }
     try {
       await page.goto(`${base}/${lang}${route}`, { waitUntil: "networkidle", timeout: 60_000 });
       await page.addStyleTag({ content: HIDE_CSS });
