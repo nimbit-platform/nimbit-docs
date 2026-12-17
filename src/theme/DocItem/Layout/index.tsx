@@ -79,7 +79,7 @@ function DocHero() {
   return (
     <header className="nb-doc-hero">
       <div aria-hidden="true" className="nb-grid nb-grid-hero absolute inset-0" />
-      <div className="relative flex max-w-[860px] flex-col gap-[18px]">
+      <div className="nb-doc-hero-inner relative flex flex-col gap-[18px]">
         <nav
           aria-label={translate({ id: "theme.docs.breadcrumbs.navAriaLabel", message: "Breadcrumbs" })}
           className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--docs-color-text-100)]"
@@ -100,7 +100,7 @@ function DocHero() {
             </React.Fragment>
           ))}
         </nav>
-        <h1 className="nb-doc-title">{metadata.title}</h1>
+        <h1 className="nb-doc-title max-w-[860px]">{metadata.title}</h1>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--docs-color-text-100)]">
           {updated && (
             <span>
