@@ -63,12 +63,12 @@ Custom SMTP fields: **Host**, **Port** (587 by default, 1 to 65535), **Username*
 
 ## Usage
 
-Read only. Days are counted in the tenant's time zone, complete days only. Today is shown apart and counts in no total.
+Read only. Days are counted in UTC, complete days only. Today is shown apart and counts in no total.
 
 | Item | Shows |
 | --- | --- |
 | **Messages received**, **Data received** | Messages and bytes of message payload that arrived yesterday, compared with the **Day before yesterday** and the **30-day average**, and **Today so far**. Data received counts payload, not storage. |
-| **Per day** | The last 30 complete days, newest first. **Export CSV** downloads them, with days in the tenant's time zone or in UTC. |
+| **Per day** | The last 30 complete days, newest first. **Export CSV** downloads them, with days in UTC. |
 | **Stored data** | Per data store: retention, size split into raw data, positions and aggregates, and rows. Needs the **Data deletion** read permission. |
 | **Files** | All files of the tenant by area (workspace files, record folders, checklist attachments, other internal files, public files), counted for the whole tenant whatever folders you may open. Needs permission to read the tenant. |
 
