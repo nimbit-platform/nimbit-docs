@@ -1,0 +1,72 @@
+---
+title: Register a VNC server
+sidebar_label: VNC servers
+description: Register a machine's VNC or BMC screen behind the edge VNC proxy so members can operate it from a dashboard's VNC Console widget.
+type: how-to
+sidebar_position: 11
+app:
+  routes: ["/devices/vnc", "/devices/vnc/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Register a remote screen, such as a machine's HMI or a server's BMC console, so members can see and operate it in a dashboard's **VNC Console** widget. IoT Breeze reaches the screen through the edge VNC proxy that runs on your site network; it never connects to the screen directly.
+
+## Before you start
+
+- VNC is turned on for your installation. Without it, **Devices › VNC Servers** isn't in the menu.
+- You need create, update or delete permission on VNC servers. The built-in **Admin**, **Manager** and **Modeler** roles have them. Opening a connection needs execute permission, which every built-in role has.
+- You can edit the edge VNC proxy's `config.yml` and reload the proxy, or someone who can is at hand.
+- The proxy has a private IPv4 address (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` or `127.0.0.0/8`) or is `localhost`, reachable from the people who connect, usually over VPN.
+
+## Steps
+
+1. Open **Devices › VNC Servers** and select **Create server**. The **Add VNC server** page opens.
+2. Under **Connection**, fill in:
+
+   | Field | What to enter |
+   | --- | --- |
+   | **Server name** | The name members pick in the widget, for example `Production BMC #1`. |
+   | **Label / Tag** | Optional, for grouping, for example `prod`. |
+   | **Host / IP** | The edge proxy's IPv4 address. A host name, a port or a scheme is refused. |
+   | **WebSocket port** | The proxy's WebSocket port. |
+   | **JWT secret** | Signs the session tokens. A new server gets a generated secret; select **Generate** for another. A secret you type has at least 32 characters. |
+
+3. Under **Server**, enter the **Server ID**: lowercase letters, digits, `-` and `_`, up to 64 characters, unique in your tenant. It must match the server's key in the proxy's `config.yml`. Enter the **VNC password** if the screen asks for one; leave it empty for a server without a password. It is stored encrypted.
+4. Set **Display quality** (**Quality preset**, **Color depth**, **Compression**, **JPEG quality**, **Scaling mode**) and **Interaction & behavior**: **View only**, **Local cursor**, **Shared session**, **Auto-reconnect** and **Clipboard sync**. **View only** decides whether members can type into the screen; the widget can't change that.
+5. Copy the entry under **Edge proxy config**. It holds the server ID and the secret:
+
+   ```yaml
+   servers:
+     prod-bmc-1:
+       target: "HOST:PORT"   # VNC server as reachable from the proxy
+       secret: "<your-jwt-secret>"
+   ```
+
+   Copy it before you save: the secret is not shown again.
+6. Select **Create server**.
+7. Add the entry to the proxy's `config.yml`, replace `HOST:PORT` with the screen's address as the proxy reaches it, and reload the proxy.
+
+<Screenshot
+  page="connect/vnc-servers"
+  id="01-vnc-form"
+  route="/devices/vnc/new"
+  state="Add VNC server page with name, private host IP, WebSocket port and a generated JWT secret filled in, and the Edge proxy config entry below"
+  alt="The Add VNC server form with the edge proxy config entry"
+/>
+
+To change the secret later, open the server, enter or generate a new one and select **Save changes**. Saving replaces the stored secret, so sessions fail until you update `config.yml` and reload the proxy. Leave the field blank, or select **Keep current**, to keep the secret.
+
+## Check that it worked
+
+Open the server and turn on **Preview**: the screen appears. In the list, select **Connect** on the server's row. Then add a **VNC Console** widget to a dashboard; see [Widgets](../visualize/widgets.mdx#vnc-console).
+
+## If it doesn't work
+
+- **The host is refused**: use the proxy's IPv4 address in a private range, or `localhost`. Your installation can narrow the allowed addresses further.
+- **Connection failed**: the proxy doesn't know the server ID, its secret differs, or you're not on the VPN. Check the `config.yml` entry and reload the proxy.
+- **VNC server requires a password**: edit the server and enter the **VNC password**.
+
+## Related
+
+- [Widgets](../visualize/widgets.mdx#vnc-console) · [Roles and permissions](../administer/roles.mdx)

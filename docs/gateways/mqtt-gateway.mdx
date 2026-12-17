@@ -17,7 +17,7 @@ Connect a device that speaks MQTT, such as an eWON Flexy, with one credential fo
 ## Before you start
 
 - You need the **Gateway** permission (the built-in **Admin** role has it).
-- The device can connect with MQTT 3.1.1, a username and password, and a client ID you choose. The broker accepts QoS 0 and 1, not 2.
+- The device can connect with MQTT 3.1.1, a username and password, and a client ID from the gateway's fixed set. It can register an MQTT last will. The broker accepts QoS 0 and 1, not 2.
 - Each device behind the gateway is a thing of your organization, or you can [register](../model/register-thing.mdx) it now. Its thing type has the measures you will send.
 
 ## Add the gateway
@@ -44,11 +44,21 @@ The result lists these rows. Copy them from the screen rather than building them
 | --- | --- |
 | **Host**, **Port**, **TLS** | The broker. **On (mqtts)** means the listener wants TLS. |
 | **Username**, **Password** | The credential. |
-| **Client ID prefix** | `<tenant>:gateway:<gateway id>`. Use it as the client ID, or add `:<suffix>`. The broker refuses any other client ID. Two connections with one client ID evict each other. |
+| **Client ID prefix** | `<tenant>:gateway:<gateway id>`. Use it as the client ID, or add one of `:out`, `:out2`, `:out3` or `:ctl`. The broker refuses any other client ID, so a gateway holds at most five connections. Two connections with one client ID evict each other. |
 | **Topic prefix** | Every topic you publish on starts with it. |
 | **Telemetry topic** | Publish one thing's data here. |
 | **Batch topic** | Publish an array of things' data here. |
 | **Status topic** | Publish the gateway's own health here. |
+
+The config file holds three more values that the screen doesn't list. Load them on the device too; see [Stay online across reconnects](#stay-online-across-reconnects).
+
+| In the file (`.env` / `.json`) | Value |
+| --- | --- |
+| `NIMBIT_MQTT_PRESENCE_TOPIC` / `presenceTopic` | `tenant/<tenant>/gateway/<gateway id>/presence` |
+| `NIMBIT_MQTT_WILL_PAYLOAD` / `willPayload` | `{"presence":"disconnected","things":["gateway-<gateway id>"]}` |
+| `NIMBIT_MQTT_SESSION_MAX_AGE_S` / `sessionMaxAgeSeconds` | How long the broker keeps a session, at most 600 seconds. |
+
+Your installation can also offer MQTT over WebSocket for gateways, at `wss://<host>/nats/mqtt`, for a site that allows only HTTPS out. It is off unless your operator turns it on; ask them for the address. Device credentials can't use it.
 
 ## Put things on the gateway
 
@@ -117,6 +127,23 @@ Every 5 minutes, publish the gateway's own health to the **Status topic**:
 
 The gateway turns **Online** with the first message and **Offline** after three missed ones (15 minutes).
 
+## Stay online across reconnects
+
+The broker ends every gateway session after `NIMBIT_MQTT_SESSION_MAX_AGE_S`, at most 10 minutes. This is how a revoked credential is cut off.
+
+1. When the device connects, register the last will: topic `NIMBIT_MQTT_PRESENCE_TOPIC`, payload `NIMBIT_MQTT_WILL_PAYLOAD`, QoS 1, not retained. If the connection drops without a clean disconnect (power loss, a cut link, a missed keep-alive), the broker publishes it and the gateway turns **Offline** at once instead of after 15 minutes.
+2. About a minute before the session cap, disconnect cleanly and connect again. The broker's own cut at the cap publishes the will too, so a device that waits for it shows offline for a moment every 10 minutes. If the device can't renew in time, send its health message right after every reconnect.
+
+The gateway comes back **Online** with its next health message. There is no "connected" message.
+
+When the device loses some of its own devices, it can mark their things disconnected at once. Publish to the presence topic:
+
+```json
+{ "presence": "disconnected", "things": ["pump-1", "tank-3"], "since": "2026-11-06T10:15:00Z" }
+```
+
+`things` holds IDs or alternate IDs, at most 1000. Each thing goes offline if it is on this gateway; reports for other things are refused and counted. `since` is optional: when the device lost them, on the clock it stamps values with. A thing then comes back only with values sampled after `since`, so buffered values sent late don't bring it back. The **Sources and disconnects** card on the **Health** tab counts the reports.
+
 ## Batch limits and checks
 
 | Rule | What happens |
@@ -141,10 +168,11 @@ Open the gateway. The **Health** tab shows **Online**, and the **Traffic** card 
 
 ## If it doesn't work
 
-- **The broker refuses the connection**: check the client ID against **Client ID prefix**, and that you copied the password completely. Lost it? Select **New credential** from the row menu; the old credential stops working for new connections at once.
+- **The broker refuses the connection**: check the client ID: the **Client ID prefix**, alone or with `:out`, `:out2`, `:out3` or `:ctl`. Check that you copied the password completely. Lost it? Select **New credential** from the row menu; the old credential stops working for new connections at once.
 - **A publish is acknowledged but nothing is stored**: the topic is outside the gateway's **Topic prefix**. The broker acknowledges a QoS 1 publish it then drops.
 - **Traffic shows discards**: **Discards per minute** names the reasons. Match them to the table above. The common ones are `not_member` (assign the thing) and `unknown_thing` (create the thing, or fix the name of its thing type).
 - **The gateway stays Offline while data arrives**: only its own health message makes it online. Publish to the **Status topic**.
+- **The gateway goes Offline for a moment every 10 minutes**: the broker ends the session at the cap and publishes the will. Reconnect cleanly before `NIMBIT_MQTT_SESSION_MAX_AGE_S`, or send the health message right after reconnecting.
 
 ## Related
 

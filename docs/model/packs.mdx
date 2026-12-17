@@ -1,0 +1,77 @@
+---
+title: Install and update packs
+sidebar_label: Packs
+description: Install starter content from NimBit, see which items you changed or NimBit updated, reset an item to NimBit's version, or uninstall a pack.
+type: how-to
+sidebar_position: 6.8
+app:
+  routes: ["/devices/packs"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Packs are starter content from NimBit: interfaces, dashboards, canvases and mail templates. Installed items belong to your tenant. You can edit them freely, and reset an item to the version NimBit ships at any time.
+
+## Before you start
+
+- You need update permission on the tenant (the built-in **Admin** role has it). Without it, **Devices › Packs** isn't in the menu.
+
+## Install a pack
+
+1. Open **Devices › Packs**. Each card shows a pack with its **Version**, its status and what it contains. A pack marked **Every tenant** is installed in every tenant and can't be uninstalled.
+2. Select **Open** to see the pack's items, grouped by type. **Content type** narrows the list. **Requires** names packs this one needs; they are installed with it.
+3. Select **Install**.
+
+Every item the tenant doesn't have yet is written into it. An item you deleted earlier stays deleted; reset it to bring it back.
+
+<Screenshot
+  page="model/packs"
+  id="01-packs"
+  route="/devices/packs"
+  state="Pack page with its items: one item Current, one Update available, one Edited with a Reset button"
+  alt="A pack's items with their states"
+/>
+
+## Read an item's state
+
+| State | Meaning |
+| --- | --- |
+| **Current** | The item is as NimBit ships it in this version. |
+| **Update available** | NimBit ships a newer version of the item. |
+| **Edited** | You changed the item. NimBit's updates leave it alone. |
+| **Deleted** | You deleted the item from the tenant. |
+| **Not installed** | The tenant doesn't have the item. |
+| **Items missing** | A part of the item, or of the pack, was never installed. |
+
+A pack card sums its items up: **Installed**, **Items missing**, or the states that need you. When a pack gains items, **Install missing items** adds them without touching the rest.
+
+A mail template's layout and blocks are listed with the template, not on their own. Other templates may share them.
+
+## Reset an item
+
+1. On the pack page, select **Reset** on an **Edited** or **Deleted** item.
+2. Confirm.
+
+An edited item is replaced by the version NimBit ships; your changes are gone. A deleted item is created again. Resetting a mail template also resets its blocks, which other templates may share. This can't be undone.
+
+## Uninstall a pack
+
+1. Open the pack and select **Uninstall**.
+2. Confirm.
+
+The pack's content stays in your tenant as your own and no longer receives updates from the pack. Installing the pack again creates new copies.
+
+## Check that it worked
+
+The pack shows **Installed**, and its items show **Current**. The items appear where they live: interfaces under **Devices › Interfaces**, dashboards in the dashboard list.
+
+## If it doesn't work
+
+- **Uninstall is refused with a list**: something still uses the pack's content, such as a thing type or a dashboard. The dialog names it. Change it first.
+- **Uninstall is refused because another pack requires it**: uninstall that pack first.
+- **There is no Uninstall**: the pack is marked **Every tenant**, or isn't installed.
+
+## Related
+
+- [Shipped interfaces](./shipped-interfaces.mdx) · [Reuse an interface across thing types](./reuse-interface.mdx)
+- [Downloads](../downloads.mdx)

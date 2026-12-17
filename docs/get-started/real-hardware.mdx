@@ -64,7 +64,7 @@ mosquitto_pub -h <mqtt-host> -p 1883 \
 
 If **Gateway url** starts with `mqtts://`, use port 8883 and add `--cafile` or `--capath` so `mosquitto_pub` trusts the broker certificate.
 
-The command ends without output. Open the thing: **Last signal** shows a moment ago, and **Live values** shows `22.5`.
+The command ends without output. Open the thing: **Last signal** shows a moment ago, and **Live values** shows `22.5`. Open the **Messages** bar at the bottom of the thing page before you publish again: **Received** lists each message live, and **Errors** lists the ones the platform refused, with the reason.
 
 ## 5. Cross the rule's limit
 
