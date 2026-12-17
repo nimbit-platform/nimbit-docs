@@ -141,7 +141,7 @@ Each new page: `app.routes` front matter, `_category_.json` position, German pag
 | Page | Why | Then |
 |---|---|---|
 | `automate/node-red.mdx` | **Automation › Node Red** link and the legacy plane were removed (e5e16f1bcd, #2394) | Remove links in `automate/index.mdx`, `rules-actions-reports.mdx`; add a redirect (plugin-client-redirects) to `automate/index`; delete German page |
-| `changelog/v0-9-0.mdx` … `v0-12-5.mdx` (8 pages), `changelog/unreleased.mdx` | Decided: changelog starts with 1.0 (rewrite). Removing the 0.x pages is our reading of that — confirm before deleting | Redirect the old URLs to `changelog/`; delete German pages |
+| `changelog/v0-9-0.mdx` … `v0-12-5.mdx` (8 pages), `changelog/unreleased.mdx` | Decided: changelog starts with 1.0 (rewrite). Delete the 0.x pages (confirmed 2026-12-17) | Redirect the old URLs to `changelog/`; delete German pages |
 
 Merges (optional): Packs section of `downloads.mdx` → `model/packs.mdx` with a pointer; `periscope/install.mdx` and `deploy/onboard.mdx` overlap — rework together.
 
@@ -243,4 +243,4 @@ Periscope, Visualize & Knowledge, Administer & Changelog):
 | Rule list labels | List shows **Active / Inactive** (`common:active`); designer header shows **Live / Off / Not live yet** |
 | Old docs branches | Delete all (Part 2) |
 
-Still to confirm: removing the 0.x changelog pages (Part 5).
+| 0.x changelog pages | Delete; the changelog starts with 1.0 |
