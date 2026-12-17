@@ -1,0 +1,85 @@
+---
+title: Periscope's web UI
+sidebar_label: Web UI
+description: A tour of the screens Periscope serves on the box, who may do what on them, and how to open them safely.
+sidebar_position: 11.7
+type: concept
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Periscope serves its own web UI under `/ui` on the box. It shows the agent's health, what discovery found, what goes to IoT Breeze and how values are mapped, and it connects a new box to the platform. It is built into the agent, so it works at the edge without internet access, and it carries the agent's full documentation.
+
+## Open it
+
+The agent listens on `127.0.0.1:8400`, so the UI is reachable from the box only. From your laptop, open a tunnel with `ssh -L 8400:127.0.0.1:8400 <box>` and go to `http://localhost:8400/ui`. For a container, start the companion first, as [Run Periscope in a container](./deploy/run-in-a-container.mdx#open-the-web-ui) describes. To serve the UI on the network, the agent needs a token or a platform sign-in, and HTTPS; see the [Configuration reference](./configuration.mdx#server).
+
+## Who may do what
+
+| The agent has | You sign in with | Who may change things |
+| --- | --- | --- |
+| `[server.auth]` | The email and password of an IoT Breeze account of the organization | Tenant admins (role `admin`, or the roles in `admin_roles`). Everyone else in the organization reads. |
+| `server.token` only | The token | Whoever has the token. |
+| Neither | Nothing: every page opens, marked `read-only` | Nobody. While the box isn't connected, whoever has the one-time setup code from its log may connect it. |
+
+Every change made in the UI is written to the agent's audit log, with who made it.
+
+## The screens
+
+The sidebar groups the screens. **Docs** at the bottom opens the built-in documentation, with search.
+
+| Group | Screen | Route | Shows |
+| --- | --- | --- | --- |
+| Operate | **Overview** | `/ui` | Agent name, mode and mount; counters since start; whether the platform answers; the last discovery and apply; the newest changes; one card per input and output with its state. Refreshes every 5 seconds. |
+| Operate | **Metrics** | `/ui/metrics` | Per input, output and processor what flows and where it stalls; values in and written per minute for the last hour. |
+| Operate | **Logs** | `/ui/logs` | The latest 10,000 log lines with filters, a live tail and a download of the last hour. |
+| Model | **Snapshot** | `/ui/snapshot` | What discovery found, as a tree of folders, machines and variables, with each node's address, type, unit and sample value. |
+| Model | **Proposals** | `/ui/proposals` | Every proposed thing type and thing with its status, what the last discovery changed, a preview of the hierarchy apply would create, and the mapping editor. Admins rename, merge, confirm, reject and apply here. |
+| Model | **Mapping** | `/ui/mapping` | Which source address feeds which thing and measure, with display name, unit, scale and whether it streams; and the addresses that arrive without a mapping. |
+| Model | **Dry run** | `/ui/dry-run` | What apply would create or change, computed without writing anything; the switch for the dry-run mode. |
+| Configure | **Config** | `/ui/config` | The configuration in use, without secrets; the processors in order; a playground to test a Bloblang mapping. The configuration file itself, with every key and where it was set, is under `/ui/config/file`. |
+| Configure | **Files** | `/ui/files` | `proposals.yaml`, `edits.yaml` and `mapping.json` as text, validated before saving; the Telegraf S7 import. Admins only. |
+| Configure | **Connection** | `/ui/setup` | Whether the agent is connected to IoT Breeze; while it isn't, the steps to connect it with an onboarding code. |
+
+<Screenshot
+  page="gateways/periscope/web-ui"
+  id="01-overview"
+  route="/ui"
+  state="Periscope web UI (http://<box>:8400, not IoT Breeze): Overview of a connected gateway with one OPC UA input streaming and a tsflux_stream output ok"
+  alt="The Overview screen of Periscope's web UI with input and output cards"
+/>
+
+## Input and output states
+
+The **Overview** shows one state per input and output:
+
+| State | Meaning |
+| --- | --- |
+| `streaming` | A value arrived in the last two minutes. |
+| `quiet` | None since then. |
+| `waiting` | None yet since start. |
+| `reconnecting` | The source failed and the input reconnects. |
+| `down` | The source has failed for `agent.source_down_after` and more. |
+| `restarting` | The stream failed and is restarted. |
+| `ok`, `failing`, `idle` | An output's last write succeeded, failed, or nothing was written yet. |
+
+## Proposals and the mapping editor
+
+The **Proposals** screen is where you decide what goes to IoT Breeze. Counts per status sit on top with **Confirm all proposed** and **Apply now**. With `[suggest]` on, the **Suggested names and units** card appears here; see [Let Periscope suggest names and units](./suggest-names.mdx). Every edit is kept in `edits.yaml`, so the next discovery doesn't undo it, and every change schedules an apply. The steps are in [Approve what Periscope discovers](./approve-discoveries.mdx).
+
+<Screenshot
+  page="gateways/periscope/web-ui"
+  id="02-proposals"
+  route="/ui/proposals"
+  state="Periscope web UI (http://<box>:8400, not IoT Breeze), signed in as admin: Proposals with proposed thing types and things, hierarchy preview visible"
+  alt="The Proposals screen with status counts, the hierarchy preview and proposed thing types"
+/>
+
+## The theme and small screens
+
+The UI follows the browser's light or dark setting; the theme button switches it. Below 768 pixels the sidebar opens from the sidebar button.
+
+## Related
+
+- [How Periscope works](./how-periscope-works.mdx) · [Approve what Periscope discovers](./approve-discoveries.mdx)
+- [Onboard a box with an onboarding code](./deploy/onboard.mdx) · [Troubleshoot Periscope](./troubleshooting.mdx)

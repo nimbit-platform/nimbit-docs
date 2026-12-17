@@ -1,0 +1,75 @@
+---
+title: Periscope am Laufen halten
+sidebar_label: Am Laufen halten
+description: Wie sich eine Periscope-Box selbst von einem Absturz, einem Hänger, einem Speicherleck oder einem hängenden Kernel erholt und was jeder Exit-Grund bedeutet.
+sidebar_position: 11.5
+type: concept
+app:
+  routes: ["/devices/gateways"]
+translated_from: ea70630
+---
+
+Ein unbeaufsichtigtes Gateway muss sich selbst erholen. Periscope stützt sich auf drei Ebenen, von innen nach außen: Der Agent überwacht seine eigene Pipeline und beendet sich, wenn sie festhängt, der Supervisor auf der Box startet ihn neu, und der Hardware-Watchdog des Hosts startet eine Box neu, deren Kernel hängt. Die Vorgaben starten nichts neu, was gesund ist.
+
+```mermaid
+flowchart TD
+  HW[Hardware-Watchdog] -->|startet die Box neu| Host[systemd auf dem Host]
+  Host -->|startet die Unit neu| Agent[periscope serve]
+  Docker[Restart-Policy von Docker oder Podman] -->|startet bei jedem Ende neu| Agent
+  Agent -->|Keep-alive nur, solange die Pipeline iteriert| Host
+  Agent -->|festgefahren: Exit 75, Speicher: Exit 76| Docker
+```
+
+## Die drei Ebenen {#the-three-layers}
+
+| Ebene | Behebt | Wie |
+| --- | --- | --- |
+| Der Agent | Eine Pipeline, die nicht mehr iteriert, ein hängendes Plugin, einen Prozess über seiner Speichergrenze | Er beendet sich mit einem festgehaltenen Grund und einem eigenen Exit-Status: 75 bei einem Hänger, 76 beim Speicher. |
+| Der Supervisor (systemd, Docker, Podman) | Einen Prozess, der sich beendet hat oder beendet wurde, und unter systemd einen, der keine Keep-alives mehr sendet | Seine Restart-Policy und unter systemd der Watchdog der Unit (`WatchdogSec=60`). |
+| Der Hardware-Watchdog | Einen hängenden Kernel | Der Host startet neu. Das Installationsskript richtet ihn ein; auf einem Raspberry Pi braucht er `dtparam=watchdog=on` und einen Neustart. |
+
+Der Health-Check eines Containers ist keine Ebene: Er markiert den Container als `unhealthy`, mehr nicht. Der Neustart kommt daher, dass der Agent sich selbst beendet und die Restart-Policy darauf reagiert. Deshalb beendet sich der Agent, wenn er festhängt.
+
+## Was als lebendig gilt {#what-counts-as-alive}
+
+Der Agent beobachtet die Iterationen seiner eigenen Pipeline-Schleife, nie die Daten. Die Schleife läuft mindestens alle `agent.interval`, was auch passiert. Eine ruhende Anlage, eine nicht erreichbare Plattform (Werte warten auf der Platte) und eine ausgefallene Quelle (ihr Eingang verbindet sich selbst neu) gelten also alle als lebendig. Ein langsamer Start, ein Neuladen der Konfiguration und eine Pause des ganzen Prozesses werden entschuldigt.
+
+Iteriert die Schleife 45 Sekunden lang nicht (`stall_after`), schlägt der Health-Check fehl und die Keep-alives an systemd hören auf. Unter systemd startet die Unit etwa eine Minute später neu. Anderswo protokolliert der Agent nach 5 Minuten (`exit_after`) den Stack jeder Goroutine und beendet sich mit Status 75.
+
+Eingänge und Ausgänge haben eine eigene Prüfung. Ein Plugin-Aufruf, der 2 Minuten offen ist (`plugin_stuck_after`), etwa ein Schreibvorgang, der nie zurückkehrt, macht das Plugin **stuck**: Das zeigt sich in der Zustandsmeldung und im Log. Nach 5 Minuten (`plugin_recover_after`) startet ein hängender Eingang im Prozess neu, und ein hängender Ausgang beendet den Prozess mit Status 75.
+
+## Speicher und Platte {#memory-and-disk}
+
+- **Speicher.** Der Agent stimmt sich auf die Speichergrenze seines Containers oder seiner Unit ab und meldet sie. Er erzwingt nichts, außer Sie setzen `memory_limit_mb`: Dann beendet er sich nach 2 Minuten über 95 % dieser Grenze mit Status 76, bevor es der Out-of-Memory-Killer des Kernels täte.
+- **Platte.** Unter 64 MB freiem Platz im State-Verzeichnis meldet der Agent knappen Speicherplatz, und seine Warteschlangen wachsen nicht weiter: Neue Werte verdrängen die ältesten nicht gesendeten. Er beendet sich nie wegen einer vollen Platte, weil ein Neustart keinen Platz schafft.
+
+## Boot-Schleifen {#boot-loops}
+
+Startet der Agent dreimal hintereinander schnell neu (jeder Lauf kürzer als 2 Minuten), wartet der nächste Start, bevor die Pipeline startet: 10 Sekunden, verdoppelt für jeden weiteren schnellen Neustart, höchstens 5 Minuten. So hämmert ein abstürzendes Gateway nicht auf Anlage und Plattform ein, und das Startlimit von systemd (30 Starts pro Stunde) bleibt der letzte Ausweg. Ein Neustart von Hand während der Wartezeit wartet nicht erneut.
+
+## Exit-Gründe {#exit-reasons}
+
+Jeder Start protokolliert, wie der vorige Lauf endete, und die Zustandsmeldung des Gateways meldet es mit der Zahl der schnellen Neustarts:
+
+| Grund | Bedeutung |
+| --- | --- |
+| `clean_stop` | Ein Stopp durch eine Person oder den Supervisor. |
+| `pipeline_hang` | Der Agent hat sich beendet, weil die Pipeline oder ein Plugin festhing (Exit 75). |
+| `memory_guard` | Der Agent hat sich über seiner Speichergrenze beendet (Exit 76). |
+| `panic`, `error` | Das Programm ist gescheitert. |
+| `unknown` | Kein Eintrag: der Out-of-Memory-Killer, ein Stromausfall oder ein Stopp, der bei seinem Timeout abgebrochen wurde. |
+
+Was jeweils zu tun ist, steht unter [Periscope-Probleme beheben](./troubleshooting.mdx#the-agent-restarts-or-the-container-is-unhealthy).
+
+## Stopp-Timeouts {#stop-timeouts}
+
+Ein Stopp kann bis zu 35 Sekunden dauern, während der Agent seine Warteschlangen leert. Geben Sie Containern 40 Sekunden: `docker run --stop-timeout 40` oder `stop_grace_period: 40s` in Compose. Die mitgelieferten Quadlet- und systemd-Units berücksichtigen das bereits.
+
+## Grenzen {#limits}
+
+- Ein Container kann den Hardware-Watchdog nicht besitzen. Ein hängender Kernel ist nur abgedeckt, wo das systemd des Hosts ihn scharf schaltet.
+- Unter Podman erreichen die Keep-alives des Agents systemd nicht, daher hat die Quadlet-Unit kein `WatchdogSec`. Ein festgefahrener Agent erholt sich dort durch sein eigenes Ende.
+
+## Verwandte Seiten {#related}
+
+- [Konfigurationsreferenz](./configuration.mdx#agentwatchdog) · [Periscope als Dienst betreiben](./deploy/run-as-a-service.mdx) · [Periscope in einem Container betreiben](./deploy/run-in-a-container.mdx)

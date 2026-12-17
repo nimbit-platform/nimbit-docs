@@ -1,0 +1,74 @@
+---
+title: Keep Periscope running
+sidebar_label: Keeping it alive
+description: How a Periscope box recovers by itself from a crash, a hang, a memory leak or a hung kernel, and what each exit reason means.
+sidebar_position: 11.5
+type: concept
+app:
+  routes: ["/devices/gateways"]
+---
+
+An unattended gateway must recover by itself. Periscope relies on three layers, from the inside out: the agent watches its own pipeline and ends itself when it is wedged, the supervisor on the box restarts it, and the host's hardware watchdog reboots a box whose kernel hangs. The defaults restart nothing that is healthy.
+
+```mermaid
+flowchart TD
+  HW[Hardware watchdog] -->|reboots the box| Host[systemd on the host]
+  Host -->|restarts the unit| Agent[periscope serve]
+  Docker[Docker or Podman restart policy] -->|restarts on any exit| Agent
+  Agent -->|keep-alive only while the pipeline iterates| Host
+  Agent -->|wedged: exit 75, memory: exit 76| Docker
+```
+
+## The three layers
+
+| Layer | Recovers | How |
+| --- | --- | --- |
+| The agent | A pipeline that stopped iterating, a stuck plugin, a process over its memory limit | It ends itself with a recorded reason and a distinct exit status: 75 for a hang, 76 for memory. |
+| The supervisor (systemd, Docker, Podman) | A process that exited or was killed, and under systemd one that stopped sending keep-alives | Its restart policy, and under systemd the unit's watchdog (`WatchdogSec=60`). |
+| The hardware watchdog | A hung kernel | The host reboots. The install script sets it up; on a Raspberry Pi it needs `dtparam=watchdog=on` and a reboot. |
+
+A container's health check is not a layer: it marks the container `unhealthy` and nothing more. The restart comes from the agent ending itself, which the restart policy then answers. That is why the agent exits when it is wedged.
+
+## What counts as alive
+
+The agent watches the iterations of its own pipeline loop, never the data. The loop runs at least every `agent.interval`, whatever happens. So an idle plant, an unreachable platform (values queue on disk) and a source that is down (its input reconnects on its own) all count as alive. A slow start, a configuration reload and a pause of the whole process are excused.
+
+When the loop doesn't iterate for 45 seconds (`stall_after`), the health check fails and the keep-alives to systemd stop. Under systemd the unit restarts about a minute later. Elsewhere, after 5 minutes (`exit_after`) the agent logs the stack of every goroutine and exits with status 75.
+
+Inputs and outputs have a check of their own. A plugin call open for 2 minutes (`plugin_stuck_after`), such as a write that never returns, makes the plugin **stuck**: it shows in the health message and the log. After 5 minutes (`plugin_recover_after`) a stuck input restarts within the process, and a stuck output ends the process with status 75.
+
+## Memory and disk
+
+- **Memory.** The agent tunes itself to the memory limit of its container or unit and reports it. It enforces nothing unless you set `memory_limit_mb`: then it exits with status 76 after 2 minutes above 95% of that limit, before the kernel's out-of-memory killer would.
+- **Disk.** Below 64 MB free on the state directory, the agent reports a low disk and its queues stop growing: new values push out the oldest unsent ones. It never exits for a full disk, since a restart frees no space.
+
+## Boot loops
+
+When the agent restarts quickly three times in a row (each run shorter than 2 minutes), the next start waits before the pipeline starts: 10 seconds, doubled for each further quick restart, at most 5 minutes. This keeps a crashing gateway from hammering the plant and the platform, and keeps systemd's start limit (30 starts an hour) a last resort. A restart by hand during the wait doesn't wait again.
+
+## Exit reasons
+
+Every start logs how the previous run ended, and the gateway's health message reports it with the number of quick restarts:
+
+| Reason | Meaning |
+| --- | --- |
+| `clean_stop` | A stop by an operator or the supervisor. |
+| `pipeline_hang` | The agent ended itself because the pipeline or a plugin was wedged (exit 75). |
+| `memory_guard` | The agent ended itself over its memory limit (exit 76). |
+| `panic`, `error` | The program failed. |
+| `unknown` | No record: the out-of-memory killer, a power cut, or a stop killed at its timeout. |
+
+What to do for each is in [Troubleshoot Periscope](./troubleshooting.mdx#the-agent-restarts-or-the-container-is-unhealthy).
+
+## Stop timeouts
+
+A stop may take up to 35 seconds while the agent drains its queues. Give containers 40 seconds: `docker run --stop-timeout 40` or `stop_grace_period: 40s` in Compose. The shipped Quadlet and systemd units already allow for it.
+
+## Limits
+
+- A container can't own the hardware watchdog. A hung kernel is covered only where the host's systemd arms it.
+- Under Podman, the agent's keep-alives can't reach systemd, so the Quadlet unit has no `WatchdogSec`. A wedged agent there recovers by its own exit.
+
+## Related
+
+- [Configuration reference](./configuration.mdx#agentwatchdog) · [Run Periscope as a service](./deploy/run-as-a-service.mdx) · [Run Periscope in a container](./deploy/run-in-a-container.mdx)

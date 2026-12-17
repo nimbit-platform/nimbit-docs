@@ -41,8 +41,10 @@ buffer_bytes = 268435456
 | `buffer_bytes` | `268435456` | The disk queue's bound. Beyond it the oldest segment is dropped and counted in `dropped_values`. |
 | `sync_interval` | `1s` | The queue is synced to disk this often, and before any batch is sent. |
 | `keepalive`, `keepalive_timeout` | `30s`, `10s` | HTTP/2 ping interval and how long a ping may go unanswered. |
-| `tls_ca`, `tls_insecure` | empty, `false` | CA file for the certificate, or skip verification (test servers only). |
+| `tls_ca`, `tls_insecure` | empty, `false` | CA file for the certificate, or skip verification (test servers only). Both are refused with `[ocb] ca`; `tls_insecure` is refused on a gateway. |
 | `allow_insecure` | `false` | Accept `h2c://` to a host that isn't loopback. Sends credentials in cleartext. |
+| `alarms` | `true` on a gateway, else `false` | Carry the OPC UA alarms the inputs derive, on a stream and disk queue of their own, so a backlog of values never delays an alarm. |
+| `alarms_buffer_bytes` | `16777216` | The alarm queue's bound, at least 4 MiB. |
 
 TLS is on for `https://` and for a bare `host:port`. A bare `localhost:port` is plain HTTP/2. `http://` is refused so a plaintext target is never a typo.
 
@@ -77,7 +79,9 @@ gzip         = true
 | `buffer_bytes` | `268435456` | The disk spool's bound. |
 | `record_messages` | `500` | The most messages of one spool record. |
 | `write_timeout` | `10s` | The deadline of one write of a record, retries included. |
+| `sync_interval`, `replay_rate`, `replay_order`, `buffer_max_age`, `segment_bytes` | See [Spools and queues](#spools-and-queues) | How the spool rides out an outage. |
 | `tls_ca`, `tls_insecure`, `allow_insecure` | empty, `false`, `false` | As above. `allow_insecure` accepts `http://` to a host that isn't loopback. |
+| `alarms`, `alarms_buffer_bytes` | As `tsflux_stream` | Carry the OPC UA alarms, in a spool of their own. |
 
 ## nimbit_mqtt
 
@@ -88,13 +92,14 @@ qos = 1
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `broker` | From the platform | `mqtt://host:1883` or `mqtts://host:8883`. |
+| `broker` | From the platform | `mqtt://host:1883`, `mqtts://host:8883`, or `wss://host/path` for MQTT over WebSocket, which needs `[ocb] ca`. |
+| `transport` | `mqtt` | `mqtt_ws`: MQTT over WebSocket on port 443, through `HTTPS_PROXY`, for sites that open no 8883. |
 | `username`, `password`, `tenant` | From the platform | A fixed credential instead. Set all four with `broker` to run without the platform. |
 | `client_suffix` | `periscope-<agent.name>` | The client ID is `<tenant>:<suffix>`. |
 | `qos` | `1` | `0` or `1`. The broker takes no 2. |
 | `topic` | See the table below | Publish topic. `{tenant}`, `{thing}`, `{thing_type}` and, on a gateway only, `{gateway}`. |
 | `evolve_schema` | unset | Sent as `evolveSchema` in every body. |
-| `buffer_bytes`, `record_messages`, `write_timeout` | As `tsflux` | Disk spool settings. |
+| `buffer_bytes`, `record_messages`, `write_timeout`, `sync_interval`, `replay_rate`, `replay_order`, `buffer_max_age` | As `tsflux` | Disk spool settings. |
 | `ocb_url`, `ocb_path_prefix`, `ocb_token` | `[ocb]` values | Override how this output reaches the platform. |
 | `tls_ca`, `tls_insecure`, `allow_insecure` | empty, `false`, `false` | As above. `allow_insecure` accepts a plaintext broker on a host that isn't loopback. |
 
@@ -137,7 +142,25 @@ Every line is one message: `{"thingId", "thingType", "time", "data": {measure: v
 
 ## Spools and queues
 
-`tsflux` and `nimbit_mqtt` keep messages in `state_dir/spool/<output>/` until the platform took them, at about 15 bytes per value. An outage or a restart loses nothing within `buffer_bytes`. `buffer_size` is deprecated and ignored.
+`tsflux` and `nimbit_mqtt` keep messages in `state_dir/spool/<output>/` until the platform took them, at about 23 bytes per value: about 190 MiB a day at 100 values per second. An outage or a restart loses nothing within `buffer_bytes`. `buffer_size` is deprecated and ignored. These keys tune the spool; each applies on a reload and restarts only that output:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `sync_interval` | `5s` | How often the spool is synced to disk, `100ms` to `10m`: the most values a power cut loses. On an SD card, `30s` halves the writes that wear it. |
+| `replay_rate` | `0` | Values per second sent while a backlog waits. `0`: as fast as the platform takes them. A cap keeps a catch-up from saturating a slow or metered link. |
+| `replay_order` | `fifo` | `live_first`: values that arrive during a catch-up go ahead of the backlog, so dashboards and rules see the present at once. Values then arrive out of order. Use it with `replay_rate`. |
+| `buffer_max_age` | `0s` | Drop what waited longer, for example `24h`, at least `1m`. `0s`: only `buffer_bytes` bounds the spool. |
+| `segment_bytes` | A sixteenth of `buffer_bytes` | The size of one spool file, and what a full spool drops at once. Rarely needs changing. |
+
+Starting points per box, at 23 bytes per value:
+
+| Box | `buffer_bytes` | `sync_interval` | Holds at 100 values/s |
+| --- | --- | --- | --- |
+| Raspberry Pi with SD card | 256 MiB (default) | `30s` | about 32 hours |
+| Industrial Pi with eMMC | 512 MiB | `5s` | about 2.7 days |
+| x86 box with SSD | 2 GiB | `5s` | about 10 days |
+
+When the spool is full, or the disk is low, the oldest values are dropped and counted in `spool_dropped_values`; the newest are kept. The health message reports the drops in `buffer_dropped_values`.
 
 A missing credential isn't a configuration error: the output logs that it sends nothing, and the messages stay queued until you fix the configuration.
 
