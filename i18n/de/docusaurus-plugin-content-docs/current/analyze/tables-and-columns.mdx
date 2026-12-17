@@ -1,0 +1,99 @@
+---
+title: Tabellen und Spalten
+description: Tabellennamen, lesbare Aliasse, Spaltennamen, Rollup-Teilwerte, die Tabellen für Events und Fehler und die Eigenschaft nimbit.data-through in Lake Connect.
+type: reference
+sidebar_position: 6
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Was der Katalog von Lake Connect für Ihren Tenant zeigt: einen Namespace, seine Tabellen und deren Spalten.
+
+## Namespace {#namespace}
+
+Der Katalog hat einen Namespace: Ihre Tenant-ID. Er hat keine untergeordneten Namespaces. Jede Tabelle unten liegt darin, zum Beispiel `"<tenant-id>"."<table>"`.
+
+## Tabellennamen {#table-names}
+
+| Tabelle | Name | Enthält |
+| --- | --- | --- |
+| Telemetrie | `<thing-type-uuid>` | Eine Zeile je Thing, Zeit und Tag für den Thing-Typ. |
+| Rollup | `cagg_<thing-type-uuid>_<bucket>`, zum Beispiel `cagg_…_15m`, `cagg_…_1h`, `cagg_…_24h` | Vorab aggregierte Teilstatistiken je Thing und Bucket-Beginn. Ein Tag wird als `24h` geschrieben. |
+| Deduplizierter Export | `<thing-type-uuid>__dedup` | Eine Kopie der Telemetrietabelle mit einer Zeile je `(thing_id, time, tag_id)`. Trägt die Eigenschaften `nimbit.dedup-export` und `nimbit.source-snapshot-id`. {/* TODO(product): no job on this release builds __dedup tables yet; confirm when they appear. */} |
+| Events | `__events` | Die Events Ihres Tenants. |
+| Pipeline-Fehler | `__errors` | Fehler, die die Ingestion-Pipeline erfasst hat. |
+
+Tabellen, deren Namen mit `_` oder `.` beginnen, sind intern und werden nicht gelistet, außer `__events` und `__errors`.
+
+## Lesbare Aliasse {#readable-aliases}
+
+Neben jedem UUID-Namen listet der Katalog einen lesbaren Alias aus dem Anzeigenamen des Thing-Typs, wenn der Betreiber Aliasse eingeschaltet lässt (Standard):
+
+- Kleinbuchstaben, Umlaute ausgeschrieben (`ä` wird `ae`, `ß` wird `ss`), Akzente entfernt. Buchstaben, Ziffern, `-` und `_` bleiben; jede Folge anderer Zeichen wird ein `_`. „Kühlschrank Halle 2“ wird `kuehlschrank_halle_2`.
+- Ergeben zwei Thing-Typen denselben Alias, bekommt jeder `_` und sechs Hex-Zeichen angehängt.
+- Ein Alias sieht nie aus wie eine UUID, ein `cagg_`-Name oder ein `__dedup`-Name.
+- Rollups bekommen `<alias>_<bucket>`, zum Beispiel `kuehlschrank_halle_2_15m`. Deduplizierte Exporte bekommen `<alias>_dedup`.
+- `__events` und `__errors` haben keinen Alias.
+
+Alias und UUID-Name liefern dieselbe Tabelle. Ein Alias ändert sich, wenn jemand den Thing-Typ umbenennt. Nehmen Sie daher in gespeicherten Abfragen, geplanten Jobs und Dashboards die UUID.
+
+## Telemetrie-Spalten {#telemetry-columns}
+
+| Spalte | Typ | Bedeutung |
+| --- | --- | --- |
+| `thing_id` | String | Das Thing, das den Messwert gesendet hat. |
+| `time` | Zeitstempel ohne Zeitzone | Zeit des Messwerts, in UTC. |
+| `tag_id` | String | Der Tag (die Reihe) des Messwerts. |
+| `__ingest_ts` | Ganzzahl | Wann die Plattform die Zeile empfangen hat, in Nanosekunden seit 1970-01-01 UTC. Damit wählen Sie die neueste von doppelten Zeilen. |
+| `<measure>_f` | Double | Ein numerischer Messwert, zum Beispiel `temp_f`. |
+| `<measure>_s` | String | Ein Text-Messwert. |
+| `<measure>_b` | Boolean | Ein Ja/Nein-Messwert. |
+| `__tags_<key>` | String | Ein Tag-Schlüssel am Messwert. |
+| `__geo_latitude`, `__geo_longitude`, `__geo_altitude`, `__geo_heading`, `__geo_speed` | Double | Position, wenn das Thing eine sendet. |
+
+Das Suffix zeigt den Typ eines Messwerts, daher kann derselbe Name als `_f` und `_s` vorkommen. Ein Messwert, der in einem Zeitraum nie gesendet wurde, hat dort keinen Wert.
+
+## Rollup-Spalten {#rollup-columns}
+
+Eine Rollup-Zeile enthält `thing_id`, `time` (den Bucket-Beginn, UTC) und für jeden numerischen Messwert zusammensetzbare Teilwerte namens `<measure>__<stat>`, zum Beispiel `temp__sum`.
+
+| Stat | Bedeutung |
+| --- | --- |
+| `sum`, `count` | Summe und Anzahl der Werte. Der Mittelwert über einen beliebigen Zeitraum ist `sum(temp__sum) / sum(temp__count)`, nicht der Mittelwert der Mittelwerte. |
+| `m2`, `m3`, `m4` | Summen der 2. bis 4. Potenzen des Abstands zum Mittelwert des Buckets. Für Varianz, Schiefe und Wölbung. |
+| `min`, `max` | Kleinster und größter Wert. |
+| `first_val`, `first_ts`, `last_val`, `last_ts` | Erster und letzter Wert im Bucket und ihre Zeiten. |
+| `num_resets`, `counter_delta` | Für Zähler: Anzahl der Rücksetzungen und der Zuwachs über Rücksetzungen hinweg. |
+| `tw_sum`, `tw_dt` | Zeitgewichteter Mittelwert: `sum(tw_sum) / sum(tw_dt)`. |
+| `p_sketch` | Ein KLL-Quantil-Sketch (Apache DataSketches, k = 200) als Binärwert. Führen Sie ihn mit der DuckDB-Erweiterung `datasketches` für Perzentile zusammen. |
+
+## Spalten von Events {#events-columns}
+
+`__events` hat `id`, `time`, `event_type_id`, `severity`, `resource`, `reference_id`, `thing_type`, `phase`, `series_key`, `title`, `status`, `source`, `producer`, `correlation_id`, `external_id`, `i18n_code`, `payload`, `created_by` und `ingest_ts`.
+
+## Spalten von Fehlern {#errors-columns}
+
+`__errors` hat `id`, `time`, `last_time`, `count`, `stage`, `code`, `message`, `thing_id`, `thing_type_id`, `rule_ids`, `consumer`, `source`, `sample`, `sample_truncated`, `producer`, `instance` und `ingest_ts`. Pipeline-Fehler werden standardmäßig 7 Tage aufbewahrt.
+
+## Tabelleneigenschaften {#table-properties}
+
+| Eigenschaft | Bedeutung |
+| --- | --- |
+| `nimbit.data-through` | UTC-Zeit nach RFC 3339. Daten bis zu dieser Zeit haben den gemeinsamen Objektspeicher erreicht. Fehlt, wenn der Katalog für die Tabelle keine Marke hat. |
+| `nimbit.dedup-export`, `nimbit.source-snapshot-id` | Nur an `__dedup`-Tabellen: kennzeichnet den Export und den Telemetrie-Snapshot, aus dem er gebaut wurde. |
+
+Eigenschaften mit Objektspeicher-Einstellungen (`s3.*`, `aws.*`, `client.*`) entfernt der Katalog aus seinen Antworten.
+
+## Duplikate {#duplicates}
+
+Bis die Verdichtung läuft, können jüngste Dateien dasselbe `(thing_id, time, tag_id)` doppelt enthalten. So lesen Sie nur die neueste Zeile:
+
+```sql
+SELECT *
+FROM "<table>"
+QUALIFY row_number() OVER (PARTITION BY thing_id, time, tag_id ORDER BY __ingest_ts DESC) = 1;
+```
+
+## Verwandte Seiten {#related}
+- [Analyse-Tool verbinden](./connect-tools.mdx) · [Mit SQL über HTTP abfragen](./sql-endpoint.mdx) · [So funktioniert Lake Connect](./how-lake-connect-works.mdx#how-fresh-the-data-is)

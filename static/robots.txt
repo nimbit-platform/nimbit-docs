@@ -1,0 +1,6 @@
+# Algolia-Crawler-Verif: 02506F17B1700C75
+
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.nimbit.ai/sitemap.xml

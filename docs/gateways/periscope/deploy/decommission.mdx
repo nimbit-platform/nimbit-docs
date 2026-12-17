@@ -1,0 +1,83 @@
+---
+title: Retire or hand over a box
+sidebar_label: Retire a box
+description: Remove a Periscope box from IoT Breeze and delete its keys, credentials, buffers and configuration before it is sold, returned, scrapped or reused.
+sidebar_position: 8.5
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+---
+
+Before a box is sold, returned, scrapped or moved to another site, remove its gateway from IoT Breeze and delete what Periscope keeps on it. `periscope decommission` deletes the keys, credentials, tokens, buffered values and configuration in one step. It leaves the program itself; the commands to remove it follow below.
+
+## Before you start
+
+- The **Gateway** permission in IoT Breeze.
+- Root access on the box, or the user that owns the state directory.
+- Values still queued on the box are deleted with it. If you need them, let the box reach the platform until its queues are empty.
+
+## Steps
+
+1. In IoT Breeze, remove the gateway, as [Revoke, replace or remove a gateway](../../revoke-and-replace.mdx) describes. A gateway can't remove itself from the platform. Once it is removed, its keys stop working, so even a copy of the key can't sign in. The things it created and their data stay in IoT Breeze until you delete them there.
+2. Stop the agent and decommission it.
+   - **Binary with systemd**:
+
+     ```sh
+     sudo systemctl stop periscope
+     sudo /opt/periscope/current/periscope decommission -yes -config /etc/periscope/periscope.toml
+     ```
+
+   - **Podman Quadlet or Docker**: the container is stopped, so run the command in a one-off container of the same image, on the same volume:
+
+     ```sh
+     image=$(sudo podman inspect --format '{{.ImageName}}' periscope)   # before the stop
+     sudo systemctl stop periscope
+     sudo podman run --rm --env-file /etc/periscope/periscope.env \
+       -v /etc/periscope:/etc/periscope:ro -v periscope-state:/var/lib/periscope \
+       "$image" decommission -yes
+     ```
+
+     With Docker, use `docker` in place of `sudo podman` and stop the container with `docker stop periscope`. Inside the container `/etc/periscope` is read-only, so the command lists `periscope.toml` and `periscope.env` as left, with the command that removes them on the host.
+3. Read the report. It lists what it removed and what it left, with the command that removes each.
+4. Remove what is left:
+
+   | What | Remove it with |
+   | --- | --- |
+   | The empty state directory | `sudo rmdir /var/lib/periscope`, or `sudo podman volume rm periscope-state` |
+   | The binary and its unit | `sudo ./install.sh --form binary --uninstall`, then `sudo rm -rf /opt/periscope` |
+   | The Quadlet unit and the image | `sudo ./install.sh --uninstall`, then `sudo podman rmi "$image"` |
+   | `/etc/periscope` | `sudo rm -rf /etc/periscope` |
+   | The agent's lines in the journal | `sudo journalctl --rotate && sudo journalctl --vacuum-time=1s` (empties the whole host's archived journal) |
+
+Deleting a file doesn't overwrite it: on an SD card or SSD the data can stay readable. For a box that leaves your control, also wipe or destroy the storage, or use disk encryption from the start and discard the key.
+
+## What the command deletes
+
+Everything in the state directory: the gateway's key and identity, a service account's session, cached credentials, the web UI's users, sessions and audit log, the configuration made in the UI or by the platform, unsent values, snapshots, proposals, edits and the mapping. Then the configuration files beside `-config`.
+
+It never follows a symbolic link. It refuses while the agent runs, and refuses a state directory that holds nothing Periscope writes, such as a mistyped path. For a box that signs in with a service account, it ends the session at the platform first; when the platform can't be reached it stops before deleting anything. `-offline` deletes anyway, and the session then ends when it expires. A second run removes nothing more.
+
+## Reset a box and keep its configuration
+
+To use the box again at the same site, delete the state but keep the configuration:
+
+```sh
+sudo /opt/periscope/current/periscope decommission -yes -keep-config -config /etc/periscope/periscope.toml
+```
+
+Remove the old gateway in IoT Breeze first, as in step 1. The box then starts like a new one: [onboard it](./onboard.mdx) with a new code.
+
+## Check that it worked
+
+The report ends without errors, and a second run removes nothing. In IoT Breeze, the gateway is gone from **Devices › Gateways**.
+
+## If it doesn't work
+
+- **The command refuses because the state directory is in use**: the agent still runs. Stop it first.
+- **It stops because the platform can't be reached**: check the box's connection, or add `-offline`.
+- **It finds no configuration file**: it deletes no configuration then. Name the file with `-config`.
+
+## Related
+
+- [Replace a box](./replace-a-box.mdx) · [What Periscope keeps on the box](./state-and-backup.mdx)
+- [Command-line reference](../commands.mdx#decommission)

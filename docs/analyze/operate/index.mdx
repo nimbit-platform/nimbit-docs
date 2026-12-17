@@ -1,0 +1,53 @@
+---
+title: Run Lake Connect
+description: For platform operators. How Lake Connect is built from nbq and tsflux, and where to turn it on, configure, meter, relocate and mirror tables.
+type: landing
+sidebar_position: 9
+---
+
+How do I turn Lake Connect on and keep it running? These pages are for the people who deploy and operate an IoT Breeze installation. Tenant admins create lake users afterwards, see [Create and manage lake users](../lake-users.mdx).
+
+## Architecture
+
+Lake Connect adds no new service. It is a set of features in two existing ones:
+
+- **tsflux** writes telemetry, rollups, events and errors as Iceberg tables into the bucket and keeps them compacted. It decides the table layout and how fast data moves into the bucket.
+- **nbq** reads the same Iceberg catalog read-only. With `lake_rest_catalog` on, it also serves the Iceberg REST catalog, the optional SQL endpoint, the lake user admin API, the usage meter and the audit webhook.
+
+```mermaid
+flowchart LR
+  subgraph Writers
+    TS[tsflux] -->|Parquet + Iceberg metadata| B[(Bucket)]
+    TS --> C[(Iceberg catalog DB)]
+  end
+  subgraph nbq
+    R["/lake Iceberg REST"]
+    Q["/lake-sql"]
+    A["/api/v1/lake-connect"]
+    W["/lake-audit webhook"]
+  end
+  C -->|read only| R
+  R --> U[(Lake users and usage DB)]
+  A --> U
+  A -->|create key and policy| P[RustFS admin API or AWS STS]
+  OCB["OCB /rest/v2 lake-connect"] --> A
+  UI[IoT Breeze workspace settings] --> OCB
+  Client[Customer tool] --> R
+  Client -->|scoped keys| B
+  B -.->|audit log| W
+```
+
+- The **lake users and usage DB** (SQLite or Postgres) holds lake users, hashed tokens, sealed static secrets, pending revocations and hourly usage.
+- The **provisioner** issues the object-store credentials: on RustFS a user and policy per lake user, on AWS a 15-minute STS session per catalog answer. Both carry the same read-only policy on the tenant's prefixes.
+- The **OCB** API under `/rest/v2/tenant/current/lake-connect` passes the admin actions from IoT Breeze to nbq.
+- The tenant's **lake store switch** (from NATS) turns access on or off per tenant.
+
+## Do
+- [Turn on Lake Connect](./enable.mdx): prerequisites, RustFS or AWS STS, the users database, the encryption key and prefix scope.
+- [Set up metering and audit](./metering.mdx): the object-store audit webhook, prices and the denied-request alert.
+- [Move tables to the colocated layout](./relocate.mdx): `tsflux lake relocate`.
+- [Mirror a tenant to another bucket](./mirror.mdx): `tsflux lake mirror`.
+
+## Look up
+- [Configuration reference](./configuration.mdx): every `lake_rest_catalog` key and the tsflux settings Lake Connect uses.
+- [Troubleshooting](./troubleshooting.mdx): startup errors, 503 against 404, alias outages and revocation retries.

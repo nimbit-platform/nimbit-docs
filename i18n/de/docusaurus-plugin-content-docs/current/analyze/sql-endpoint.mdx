@@ -1,0 +1,82 @@
+---
+title: Mit SQL über HTTP abfragen
+sidebar_label: SQL über HTTP
+description: Ein schreibgeschütztes SELECT mit dem Token eines Lake-Benutzers an den SQL-Endpunkt von Lake Connect senden und JSON-Zeilen zurückbekommen.
+type: how-to
+sidebar_position: 5
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Senden Sie ein `SELECT` in einem JSON-Body und bekommen Sie das Ergebnis als JSON, ohne Iceberg-Client. Das passt zu Skripten, Webhooks und kleinen Dashboards. Für große Lesevorgänge nehmen Sie einen [Katalog-Client](./connect-tools.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Der Betreiber hat den SQL-Endpunkt eingeschaltet. Die Karte **Lake Connect** zeigt dann den **Verwalteter SQL-Endpunkt**, meist `https://<host>/nbq/lake-sql`.
+- Das Bearer-Token eines Lake-Benutzers. Siehe [Lake-Benutzer anlegen und verwalten](./lake-users.mdx).
+- Die Tabellennamen, die Sie brauchen. Der SQL-Endpunkt kann keine Tabellen auflisten: Listen Sie sie über den Katalog (siehe [Tabellen und Spalten](./tables-and-columns.mdx)).
+
+## Schritte {#steps}
+
+1. Schreiben Sie eine Abfrage, die mit `SELECT` oder `WITH` beginnt. Nennen Sie Tabellen per UUID des Thing-Typs oder lesbarem Alias, in doppelten Anführungszeichen, wenn der Name einen Bindestrich enthält.
+2. Senden Sie sie:
+
+   ```bash
+   curl -fsS -X POST "<sql-url>" \
+     -H "Authorization: Bearer <token>" \
+     -H "Content-Type: application/json" \
+     -d '{"sql": "SELECT thing_id, time, temp_f FROM \"<table>\" ORDER BY time DESC LIMIT 100"}'
+   ```
+
+3. Lesen Sie die Antwort:
+
+   ```json
+   {
+     "columns": [{"name": "thing_id", "type": "VARCHAR"}, {"name": "time", "type": "TIMESTAMP"}, {"name": "temp_f", "type": "DOUBLE"}],
+     "rows": [["th-1", "2026-11-26T09:00:00Z", 21.4]],
+     "row_count": 1,
+     "truncated": false,
+     "elapsed_ms": 412
+   }
+   ```
+
+## Was eine Abfrage darf {#what-a-query-may-do}
+
+- **Eine Anweisung.** Ein einzelnes Semikolon am Ende ist erlaubt, eine zweite Anweisung nicht. Kommentare werden entfernt.
+- **Nur lesen.** Abgelehnte Schlüsselwörter sind unter anderem `ATTACH`, `COPY`, `CREATE`, `INSERT`, `UPDATE`, `DELETE`, `PRAGMA`, `SET`, `INSTALL`, `LOAD`, `EXPLAIN`, `DESCRIBE`, `SHOW` und `SUMMARIZE`.
+- **Nur Ihre Tabellen.** Datei- und Datenbank-Leser (`read_parquet`, `parquet_scan`, `iceberg_scan`, `glob`, `postgres_scan`, `http_get` und ähnliche), Einstellungen und Systemkatalog-Funktionen (`duckdb_tables()`, `duckdb_secrets()`, `current_setting`, `getenv`) werden abgelehnt. Ebenso die Zeilengeneratoren `range()`, `generate_series()`, `repeat()` und `repeat_row()`. String-Literale dürfen kein `..` enthalten.
+- **UTC.** Die Zeitzone der Sitzung ist UTC. Zeiten kommen als Strings nach RFC 3339 zurück, `NaN` und Unendlich als `null`, Binärwerte als `base64:<data>`.
+
+Eine abgelehnte Abfrage beantwortet der Endpunkt mit 400 und dem Grund, zum Beispiel `keyword SET is not permitted`.
+
+## Wie sie läuft {#how-it-runs}
+
+Jede Anfrage öffnet ein frisches DuckDB im Speicher, nur für Ihren Tenant. Es bekommt je genannter Tabelle eine View (unter UUID und Alias) über die Parquet-Dateien dieser Tabelle im Objektspeicher, mit dem schreibgeschützten Schlüssel Ihres Lake-Benutzers. Danach wird die Sitzung gesperrt: keine lokalen Dateien, kein anderer Netzzugriff, keine Änderung von Einstellungen.
+
+Die Views lesen die Dateien, wie sie sind. Jüngste Daten können daher bis zur Verdichtung Duplikate enthalten (siehe [So funktioniert Lake Connect](./how-lake-connect-works.mdx#how-fresh-the-data-is)). Dateien, die noch auf der eigenen Platte des Ingestion-Dienstes liegen, sind nicht enthalten.
+
+## Limits {#limits}
+
+| Limit | Standard | Bei Erreichen |
+| --- | --- | --- |
+| Zeilen je Antwort | 50.000 | Die Antwort wird gekürzt, `truncated: true`. |
+| Antwortgröße | etwa 16 MiB JSON | Die Antwort wird gekürzt, `truncated: true`. |
+| Abfragezeit | 30 s | 504 „query timed out“. |
+| Speicher je Abfrage | 512 MB | DuckDB-Fehler, 400. |
+| Request-Body | 1 MiB | 413. |
+| Anfragen je Lake-Benutzer | 5 pro Sekunde, Spitzen bis 10 | 429 mit `Retry-After: 1`. |
+| Gleichzeitige Abfragen auf dem Server | hängt vom Speicher des Servers ab | 503 „lake sql busy; retry shortly“ nach bis zu 2 s Wartezeit. |
+
+Der Betreiber kann diese Werte ändern, siehe [Konfigurationsreferenz](./operate/configuration.mdx#sql-endpoint).
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **404 auf die URL**: Der SQL-Endpunkt ist in Ihrer Installation aus.
+- **401 „unauthorized“**: Das Token fehlt, ist falsch, rotiert oder gelöscht.
+- **403 „lake access disabled for user or tenant“**: Der Lake-Benutzer ist deaktiviert oder der Lake-Speicher des Tenants inaktiv.
+- **400 mit einer DuckDB-Meldung wie `Table with name … does not exist`**: Der Name ist falsch, oder die Tabelle hat noch keine Dateien im Objektspeicher.
+- **400 „object store read failed“**: Das Lesen einer Datei ist fehlgeschlagen. Details werden nicht gezeigt, damit die Adressen des Servers privat bleiben. Versuchen Sie es erneut, dann fragen Sie Ihren Betreiber.
+
+## Verwandte Seiten {#related}
+- [Analyse-Tool verbinden](./connect-tools.mdx) · [Tabellen und Spalten](./tables-and-columns.mdx) · [Limits, Nutzung und Fehler](./limits-and-errors.mdx)

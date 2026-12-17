@@ -1,0 +1,139 @@
+---
+title: Produktlinks und QR-Codes erstellen
+sidebar_label: Produktlinks und QR-Codes
+description: Einem Thing oder Thing-Typ eine öffentliche Seite mit den Feldern und Dokumenten Ihrer Wahl geben, sie in der Vorschau prüfen, öffentlich machen und den QR-Code drucken.
+type: how-to
+sidebar_position: 3
+app:
+  routes: ["/monitor/thing-details/:id", "/devices/things/:id", "/devices/thing-types/:id", "/workspace/settings"]
+translated_from: be26cb0
+---
+
+Ein Produktlink ist eine Webadresse, die auf ein Produkt gedruckt wird, meist als QR-Code. Er öffnet eine öffentliche Seite mit den Feldern und Dokumenten, die Sie für dieses Thing oder diesen Thing-Typ veröffentlichen, und sonst nichts.
+
+:::warning Ein Produktlink ist nicht geheim
+Er steht auf dem Produkt: Wer das Produkt sieht, kann ihn öffnen. Veröffentlichen Sie nur, was öffentlich sein soll.
+:::
+
+## Voraussetzungen {#before-you-start}
+
+- Ein Tenant-Admin hat unter **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** **Verwaltungsschale** und **Produktlinks** eingeschaltet. Produktlinks bleiben aus, solange die Funktion Verwaltungsschale aus ist.
+- Für den Link eines Things ist das Thing als Verwaltungsschale freigegeben, siehe [Things als Verwaltungsschalen veröffentlichen](./asset-administration-shell.mdx). Sonst zeigt der Link nichts an, und der Tab sagt das.
+- Links, veröffentlichte Felder und die Vorschau zu sehen braucht die Berechtigung, **Passport** zu lesen: **Administrator**, **System Admin** und **Manager** haben sie. Links anzulegen und zu ändern und zu veröffentlichen braucht die Berechtigung, **Passport** zu ändern: **Administrator** und **System Admin**.
+- API-Schlüssel können Produktlinks nicht verwalten.
+
+## Einen Link anlegen und festlegen, was er zeigt {#create-a-link-and-choose-what-it-shows}
+
+1. Öffnen Sie das Thing, oder den Thing-Typ unter **Geräte › Thing Typen**, und wählen Sie den Tab **Produktlink**.
+2. Wählen Sie **Produktlink erstellen**. Der Link beginnt als **Noch nicht öffentlich**: Er zeigt niemandem etwas, bis Sie ihn aktivieren.
+3. Veröffentlichen Sie unter **Felder** Felder am Thing-Typ. Wählen Sie bei einem Feld **Veröffentlichen** und unter **Wert** entweder **Wert des Typs** oder **Wert des jeweiligen Things**. Der eigene Link eines Thing-Typs zeigt nur Felder mit dem Wert des Typs.
+4. An einem einzelnen Thing sind die Felder die an seinem Typ veröffentlichten. Um eines von der Seite dieses Things fernzuhalten, schalten Sie **Auf diesem Thing anzeigen** aus. Das Feld zeigt dann **Auf diesem Thing ausgeblendet**.
+5. Wählen Sie unter **Dokumente** für jedes Dokument, das erscheinen soll, **Veröffentlichen**. Besucher können es herunterladen.
+
+Manche Felder lassen sich nie veröffentlichen, und der Tab kennzeichnet sie:
+- **Privat: kann nicht veröffentlicht werden**: ein am Typ als privat deklariertes Feld, oder eines, dessen Wert ein privates Feld über einen Proxy liest.
+- **Vom Gerät gemeldet: kann nicht veröffentlicht werden**: ein Wert, den das Gerät meldet.
+
+## Vorschau und Aktivierung {#preview-and-activate}
+
+1. Prüfen Sie die **Vorschau** im Tab, oder wählen Sie **Seitenvorschau öffnen**, um die ganze Seite zu sehen. Ein Banner sagt, ob die Seite öffentlich ist. Dokumente sind in der Vorschau aufgeführt, lassen sich dort aber nicht öffnen.
+2. Wählen Sie **Aktivieren** und bestätigen Sie **Diesen Produktlink öffentlich machen?**. Ab jetzt sehen alle, die den Link haben oder den Code scannen, die Seite aus der Vorschau.
+
+Der QR-Code und **Etikett drucken** erscheinen, sobald der Link aktiv ist.
+
+## Ein Etikett drucken {#print-a-label}
+
+1. Wählen Sie **Etikett drucken**.
+2. Wählen Sie eine **Etikettengröße**: **Klein**, **Mittel** oder **Groß**. Geben Sie optional eine **Beschriftung** ein.
+3. Wählen Sie unter **Codetyp** **QR-Code** oder **Data Matrix**. Beide enthalten denselben Link und öffnen dieselbe Seite.
+4. Wählen Sie **Drucken**. Drucken Sie in Originalgröße (100 %) oder speichern Sie als PDF. Das Etikett zeigt den Code und den Link als Text.
+
+| Größe | Etikett | Code | Kleinstes Modul | Beschriftung |
+| --- | --- | --- | --- | --- |
+| **Klein** | 40 × 32 mm | 20 mm | 0,40 mm | 1 Zeile |
+| **Mittel** | 62 × 50 mm | 32 mm | 0,50 mm | 2 Zeilen |
+| **Groß** | 90 × 72 mm | 48 mm | 0,60 mm | 3 Zeilen |
+
+Die Größe des Codes schließt den leeren Rand um ihn ein. Ein QR-Code (ISO/IEC 18004) nutzt bei **Klein** die Fehlerkorrekturstufe M, bei den größeren Q. Ein Data Matrix (ISO/IEC 16022, ECC 200) ist quadratisch, von 10 × 10 bis 48 × 48 Modulen, und es wird das kleinste Symbol verwendet, das den Link fasst. Beide sind darauf geprüft, sich bei 203 und 300 dpi gedruckt scannen zu lassen, den üblichen Auflösungen von Thermo-Etikettendruckern. Ist der Link für das kleinste Modul einer Größe zu lang, druckt diese Größe statt des Codes einen Hinweis: Wählen Sie eine größere.
+
+QR-Code und Data Matrix sind zwei der Datenträger, die EN 18220 nennt. Welchen eine Produktgruppe braucht, legt ihre eigene Verordnung fest. RFID- und NFC-Tags, die Bewertung der Druckqualität echter Drucke und ein IEC-61406-Rahmen um den Code sind nicht abgedeckt.
+
+Etiketten gibt es nur für einen aktiven Link.
+
+## Produktkennungen hinzufügen {#add-product-identifiers}
+
+Neben seiner eigenen Adresse kann ein Link Kennungen tragen, die Ihre Produkte schon haben, etwa eine GTIN. Das eigene Token des Links bleibt seine primäre Kennung.
+
+| Schema | Kennung |
+| --- | --- |
+| `gs1_digital_link` | Eine GTIN (AI 01), optional mit Variante (22), Charge (10) und Seriennummer (21), in dieser Reihenfolge. Die Prüfziffer wird geprüft und die GTIN auf 14 Stellen aufgefüllt. |
+| `iec61406` | Ein `https`-Identifikationslink. |
+| `did` | Ein dezentraler Identifikator (DID). |
+| `doi` | Ein Digital Object Identifier (DOI). |
+
+- **Einzelstück oder Modell**: Eine Seriennummer benennt ein einzelnes Stück und gehört deshalb an den Link eines Things. Eine Charge benennt eine Partie, eine GTIN allein oder mit Variante ein Modell; sie gehören an den Link eines Thing-Typs.
+- **Ein Link je Kennung**: Eine Kennung gehört zu einem Link Ihres Tenants. Sie können sie entfernen, bis der Link zum ersten Mal aktiviert wird. Danach ist sie dauerhaft, weil sie gedruckt sein kann.
+- **Ihre GS1-Basisnummer**: Eine GS1-Kennung wird nur unter einer GS1-Basisnummer (Company Prefix) aufgelöst, die Nimbit für Ihren Tenant geprüft hat. Sie beantragen die Zuordnung, und Nimbit prüft Ihre GS1-Lizenz. Wird eine Zuordnung widerrufen, werden ihre Kennungen sofort nicht mehr aufgelöst. Eine GTIN-8 wird nie aufgelöst.
+
+IoT Breeze hat für Kennungen noch keine Oberfläche. Beide Schritte unten laufen über die Plattform-API, unter `/ocb` auf dem Host, auf dem Sie IoT Breeze öffnen, und brauchen das Zugriffstoken eines angemeldeten Benutzers mit der Berechtigung, **Passport** zu ändern. API-Schlüssel werden abgelehnt. Siehe [Authentifizierung](../api/authentication.mdx).
+
+1. **GS1-Basisnummer beantragen**, einmalig:
+
+   ```bash
+   curl -X POST "https://<host>/ocb/rest/v2/passport/gs1-prefixes" \
+     -H "Authorization: Bearer <access-token>" -H "Content-Type: application/json" \
+     -d '{ "prefix": "9506000" }'
+   ```
+
+   Eine US-amerikanische UPC-Basisnummer hat 6 bis 11 Stellen und ergänzt `"upc": true`. Die Zuordnung beginnt als ausstehend. Wenden Sie sich an den Nimbit-Support: Er prüft Ihre GS1-Lizenz und bestätigt die Zuordnung. Erst dann werden GS1 Digital Links unter dieser Basisnummer aufgelöst.
+2. **Eine Kennung registrieren**, an einem Link:
+
+   ```bash
+   curl -X POST "https://<host>/ocb/rest/v2/passport/links/<link-token>/identifiers" \
+     -H "Authorization: Bearer <access-token>" -H "Content-Type: application/json" \
+     -d '{ "scheme": "gs1_digital_link", "value": "/01/09506000134352/21/ABC123" }'
+   ```
+
+   `<link-token>` ist das Token des Links, der Teil seiner Adresse nach `/L/`.
+
+## Einen Link über seinen GS1 Digital Link öffnen {#open-a-link-by-its-gs1-digital-link}
+
+Ein GS1 Digital Link auf Ihrer Link-Adresse öffnet den Produktlink, wie es `/L/<TOKEN>` tut:
+
+```
+https://<link address>/01/<GTIN>[/22/<variant>][/10/<lot>][/21/<serial>]
+```
+
+- **Rückfall**: Wie ein GS1-Resolver versucht IoT Breeze zuerst den vollen Wert, dann ohne Seriennummer, dann ohne Charge, dann ohne Variante. Es öffnet sich der genaueste Link, der aktiv ist und etwas zeigt. Gibt es keinen, kommt dieselbe Antwort „nicht gefunden“ wie bei einem unbekannten Link.
+- **Browser oder API**: Ein Browser kommt auf die Seite. Ein Client, dessen `Accept`-Header JSON oder die AAS-API verlangt, wird dorthin geleitet.
+- **Seriennummern sind standardmäßig aus.** Dann öffnet jede Seriennummer den Link des Modells oder der Charge, was nichts darüber verrät, welche Seriennummern es gibt. Damit sich der eigene Link jedes Stücks öffnet, schaltet ein Tenant-Admin unter **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen › Produktlinks** **Seriennummern auflösen** ein und bestätigt mit **Einschalten**. Dann kann jeder Seriennummern der Reihe nach ausprobieren: Sind Ihre fortlaufend, lassen sich so die Links Ihrer Things finden und zählen. Schalten Sie es nur ein, wenn Ihre Seriennummern zufällig sind oder Sie das in Kauf nehmen. Der Schalter gilt nur für GS1-Kennungen, die über die API unter einer GS1-Basisnummer registriert sind, die Nimbit für Ihren Tenant bestätigt hat.
+- **Nicht aufgelöst**: DIDs, DOIs und IEC-61406-Links, die über ihre eigene Infrastruktur aufgelöst werden; andere GS1-Schlüssel als die GTIN; ein GS1 Digital Link unter einem Pfadpräfix. Linksets und Link-Typen eines GS1-Resolvers sind nicht umgesetzt.
+
+Die Etiketten drucken die eigene Adresse des Links, keinen GS1 Digital Link.
+
+## Aussetzen, fortsetzen oder stilllegen {#suspend-resume-or-retire}
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Aussetzen** | Die Seite zeigt nichts an, bis Sie **Fortsetzen** wählen. Gedruckte Codes behalten ihre Adresse. |
+| **Stilllegen** | Endgültig. Der Link zeigt nichts an, kann nie wieder verwendet werden, und seine gedruckten Codes funktionieren nicht mehr. **Neuen Link erstellen** legt einen Link mit neuer Adresse an, Sie drucken also neue Codes. |
+
+Nachdem Sie einen Link stillgelegt haben, zeigt der Tab ihn weiter als **Stillgelegt**, damit Sie sehen, warum gedruckte Codes nicht mehr funktionieren.
+
+## Was Besucher sehen {#what-visitors-see}
+
+Besucher sehen die veröffentlichten Felder (Bezeichnung, Wert und Einheit), die veröffentlichten Dokumente und wann die Seite zuletzt aktualisiert wurde. Sie sehen nie den Namen oder die Id des Things oder Typs, nicht veröffentlichte oder private Felder, Dateipfade oder sonst etwas aus Ihrem Tenant.
+
+Jeder verborgene Zustand erhält dieselbe Seite „nicht gefunden“: ein unbekannter, noch nicht öffentlicher, ausgesetzter oder stillgelegter Link, eine ausgeschaltete Funktion, ein nicht mehr freigegebenes Thing oder nichts veröffentlicht. Besucher können sie nicht unterscheiden. Die Seiten sind für Suchmaschinen als nicht zu indexieren markiert, und personenbezogene Daten von Besuchern werden nicht erfasst.
+
+## Grenzen {#limits}
+
+- **Überlastung**: Kommen zu viele Anfragen, sehen Besucher „Gerade gibt es zu viele Anfragen“ und können es gleich noch einmal versuchen.
+- **Änderungen**: Veröffentlichen, Ausblenden, Aussetzen und Stilllegen wirken sofort. Ein geänderter Wert eines veröffentlichten Felds erscheint innerhalb von etwa einer Minute.
+- **Dokumente**: bis 50 MB je Dokument. PDF, PNG, JPEG und WebP öffnen sich im Browser. Andere Typen werden heruntergeladen.
+- **Eine Link-Adresse je Installation.**
+- **Logs**: IoT Breeze protokolliert nur die ersten 6 Zeichen des Tokens eines Links.
+
+## Verwandte Seiten {#related}
+
+- [Things als Verwaltungsschalen veröffentlichen](./asset-administration-shell.mdx) · [Rollen und Berechtigungen](../administer/roles.mdx)

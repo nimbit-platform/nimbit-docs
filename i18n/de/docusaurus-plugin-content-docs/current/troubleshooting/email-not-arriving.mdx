@@ -1,0 +1,110 @@
+---
+title: Eine Alarm-E-Mail kommt nie an
+description: Herausfinden, warum eine Alarm-E-Mail nicht ankommt, von abgeschalteten Aktionen, Empfängern und der E-Mail-Grenze über Mail-Vorlagen und Mailserver bis zu Kanalfiltern.
+sidebar_position: 5
+type: how-to
+app:
+  routes: ["/monitor/events", "/alerting/event-types/:id", "/alerting/mail-templates", "/alerting/notification-channels", "/automation/actions"]
+translated_from: 515fd96
+---
+
+Finden Sie heraus, warum ein Event eingetreten ist, die E-Mail aber nicht folgte. E-Mail und Benachrichtigungskanäle sind getrennte Wege, erklärt unter [Events, Vorfälle und Benachrichtigungen](../watch/events-incidents-notifications.mdx).
+
+## Symptome {#symptoms}
+
+- Ein Event existiert unter **Überwachung › Events** oder ein Vorfall unter **Vorfälle**, und niemand hat eine E-Mail bekommen.
+- Die E-Mail kommt mit leerem oder falschem Inhalt an.
+- Sie haben eine Nachricht in Teams, Slack oder per Webhook erwartet und keine bekommen.
+
+## In dieser Reihenfolge prüfen {#check-in-this-order}
+
+### 1. Welcher Weg sie senden soll {#1-which-path-should-send-it}
+
+| Sie erwarten | Gesendet von |
+| --- | --- |
+| Eine E-Mail zu einem Event | Einer Aktion **E-Mail** am Event-Typ oder an einer Regel |
+| Eine E-Mail zu einem Vorfall | IoT Breeze, an den Bearbeiter und die Beobachter des Vorfalls |
+| Eine Chat- oder Webhook-Nachricht | Einem Benachrichtigungskanal. Siehe Prüfung 7. |
+
+Ein Benachrichtigungskanal kann keine E-Mail-Adresse sein. Vorfälle erreichen einen Kanal nur über eine Automatisierung ihrer Vorfallsrichtlinie.
+
+### 2. Das Event ist eingetreten und die Aktion lief {#2-the-event-happened-and-the-action-ran}
+
+Öffnen Sie **Überwachung › Events** und suchen Sie das Event.
+
+- **Kein Event**: Die Regel hat nicht ausgelöst. Siehe [Eine Regel löst nicht aus](./rule-not-firing.mdx).
+- **Ein Event eines anderen Typs**: Die Aktion **E-Mail** hängt an einem anderen Event-Typ. Öffnen Sie **Alarmierung › Ereignistypen**, den Typ des Events und seinen Tab **Aktionen**.
+- **Die Aktion ist da, ihr Schalter Aktiv ist aus**: Aktionen, die an einem Event-Typ hinzugefügt werden, werden ausgeschaltet angelegt. Schalten Sie sie ein.
+- **Das Event beendet einen Alarm**: Events, die einen Zustand beenden, etwa ein Thing, das wieder online ist, führen keine Aktionen aus.
+- **Die Aktion ist fehlgeschlagen oder wurde zurückgehalten**: Öffnen Sie **Automatisierung › Aktionen** und suchen Sie die Aktion **E-Mail**. **Letztes Ergebnis** zeigt **Gesendet**, **Fehlgeschlagen** mit dem Fehlertext oder **Zurückgehalten**. Die E-Mail einer Regel wird zurückgehalten, solange ihr Erinnerungsintervall nicht abgelaufen ist, siehe [Erinnern und zusammenfassen in Regeln](../automate/action-types.mdx#remind). Fehlgeschlagene Sendungen erscheinen auch unter **Überwachung › Fehler**.
+
+### 3. Die E-Mail-Grenze Ihres Arbeitsbereichs {#3-the-email-cap-of-your-workspace}
+
+E-Mails aus Regeln sind pro Arbeitsbereich und Minute begrenzt. Die Vorgabe ist 30 pro Minute. Eine E-Mail über der Grenze wartet auf Platz und wird gesendet, sobald er frei wird, bis zu 2 Stunden lang. Danach schlägt sie fehl. **Überwachung › Fehler** zeigt einen solchen Schwall als einen Fehler, **Emails deferred: the tenant reached its cap**. E-Mails aus Event-Typen und Vorfallsautomatisierungen zählen zur selben Grenze, werden aber nie zurückgehalten.
+
+Senden Regeln über längere Zeit mehr E-Mails, als die Grenze erlaubt, fassen Sie sie zusammen: mit **Things, die innerhalb von 30 s auslösen, in einer Nachricht zusammenfassen** oder einem längeren Erinnerungsintervall an der Aktion **E-Mail** der Regel. Um die Grenze für Ihren Arbeitsbereich zu ändern, wenden Sie sich an NimBit.
+
+### 4. Empfänger {#4-recipients}
+
+Öffnen Sie die Aktion **E-Mail**. **An** braucht mindestens eine Person, Gruppe oder E-Mail-Adresse.
+
+- Eine Gruppe sendet an ihre Mitglieder. Prüfen Sie, ob die Person darin ist.
+- Prüfen Sie **Cc, Bcc, Von** auf Tippfehler.
+- **Ein Empfänger hat weder einen Benutzer noch eine gültige E-Mail-Adresse**: Der Lauf ist fehlgeschlagen. Entfernen Sie den Empfänger oder geben Sie eine gültige Adresse ein.
+- **Keine E-Mail-Empfänger konfiguriert**: Der Aktion ist kein Empfänger geblieben, zum Beispiel weil eine Gruppe leer ist.
+
+### 5. Betreff, Nachricht und Mail-Vorlage {#5-subject-message-and-mail-template}
+
+- **Inhalt** **Schreiben**: **Betreff** und **Nachricht** sind Pflicht, und Werte aus **Wert einfügen** darin werden gefüllt.
+- **Inhalt** **Mail-Vorlage**: Werte in **Betreff** und **Nachricht** gelten nicht. Verwendet wird die Vorlage, die Sie in der Aktion wählen, unabhängig davon, was im Tab **Zuweisung** zugewiesen ist.
+- Die Vorlage braucht den Kontext **Event**. In einer Aktion **E-Mail** eines Event-Typs ist `{{event}}` das Event, also ist `{{event.title}}` sein Titel.
+- Öffnen Sie **Alarmierung › Mail-Vorlagen** und wählen Sie **Test-Mail senden**, um die Vorlage gerendert zu sehen. Bleibt ein Wert leer, steht der Platzhalter nicht in der Liste unter **Dynamische Variablen**.
+
+Bestandteile und Platzhalter von Vorlagen: [E-Mail-Vorlagen und Platzhalter](../watch/mail-templates.mdx).
+
+### 6. Der Mailserver und der Spam-Ordner {#6-the-mail-server-and-the-spam-folder}
+
+E-Mails laufen über den Mailserver Ihres Arbeitsbereichs, wenn einer eingerichtet ist, sonst über den Mailserver der Plattform. Ein Administrator öffnet **Arbeitsbereich › Arbeitsbereich-Einstellungen › E-Mail**:
+
+- **Systemstandard**, **Microsoft 365** oder **Eigener SMTP-Server**: Prüfen Sie, welcher verwendet wird. Bei Microsoft 365 muss die Anmeldung aktiv sein. Bei SMTP prüfen Sie **Host**, **Port**, die Verschlüsselung (**STARTTLS** oder **SSL/TLS**), **Benutzername** und **Passwort**.
+- Der Fehlertext eines fehlgeschlagenen Laufs nennt die Ursache:
+
+  | Fehler | Ursache |
+  | --- | --- |
+  | **Das Microsoft-Mailkonto muss neu verbunden werden.** | Die Anmeldung bei Microsoft 365 ist abgelaufen. Verbinden Sie es in den Arbeitsbereich-Einstellungen neu. |
+  | **Der Mailserver hat die Anmeldung abgelehnt.** | Falsche Zugangsdaten, oder das Mailkonto muss neu verbunden werden. |
+  | **Die Verbindung zum Mailserver ist fehlgeschlagen.** | Falscher SMTP-Host oder Port. |
+  | **Es konnte keine sichere Verbindung zum Mailserver hergestellt werden.** | Die SMTP-Sicherheitseinstellung passt nicht zum Server. |
+  | **Der Mailserver hat den Absender oder einen Empfänger abgelehnt.** | Prüfen Sie die Absender- und Empfängeradressen. |
+  | **Es ist kein funktionierender Mailserver eingerichtet.** | Tragen Sie die SMTP-Einstellungen in den Arbeitsbereich-Einstellungen ein. |
+- Wählen Sie **Test-Mail senden**. Schlägt das fehl oder kommt nichts an, liegt das Problem am Mailserver, nicht am Alarm.
+- Kommt der Test an, suchen Sie den Alarm im Spam-Ordner. Erlauben Sie die Absenderadresse, das ist das **Von** der Aktion oder des Servers.
+- Manche Installationen senden keine E-Mails. Fragen Sie Ihren Administrator.
+
+### 7. Chat- oder Webhook-Nachricht fehlt {#7-chat-or-webhook-message-missing}
+
+Öffnen Sie **Alarmierung › Benachrichtigungskanäle**.
+
+- **Aktiv** muss an sein. Ein deaktivierter Kanal erhält nichts, und seine Zustellungen zeigen **Unterdrückt**.
+- Die Zeile zeigt **Nur Aktion**, wenn **Automatisches Routing** aus ist. Der Kanal bekommt dann nur Nachrichten von Aktionen, die ihn nennen.
+- **Mindestschweregrad** und **Event Typen** gelten für jede Nachricht, auch für die von Aktionen. Ein Event unterhalb des Schweregrads oder eines anderen Typs wird nicht gesendet.
+- Wählen Sie **Zustellprotokoll** am Kanal. **Ausstehend** bedeutet, dass erneut versucht wird, **Gesendet** bedeutet, dass der Empfänger sie angenommen hat. Nach 5 fehlgeschlagenen Versuchen gibt IoT Breeze die Zustellung auf: Sie zeigt **Fehlgeschlagen** mit der Antwort des Empfängers unter **Fehler** und wird nicht mehr wiederholt. Wählen Sie **Test senden**, um den Weg zu prüfen.
+- Vorfallsnachrichten werden nie automatisch geroutet. Fügen Sie der Vorfallsrichtlinie eine Automatisierung hinzu: [Eine Vorfallsrichtlinie einrichten](../watch/incident-policy.mdx).
+
+### 8. Vorfalls-E-Mails {#8-incident-mails}
+
+Der Bearbeiter und die Beobachter bekommen bei jeder Änderung am Vorfall eine E-Mail, außer für das, was sie selbst getan haben. Wer **Diesen Vorfall stummschalten** gewählt hat, bekommt keine. Prüfen Sie **Beobachter** am Vorfall.
+
+## Immer noch nicht gelöst? {#still-stuck}
+
+Schreiben Sie an info@nimbit.de mit:
+
+- Dem Namen Ihres Arbeitsbereichs, dem Event oder Vorfall mit seiner ID und der Zeit des Eintretens, mit Zeitzone.
+- Dem Event-Typ und dem Namen der Aktion **E-Mail** oder des Kanals.
+- Der Empfängeradresse und Ihrer Mailanbieter-Einstellung (**Systemstandard**, **Microsoft 365** oder **Eigener SMTP-Server**).
+- Dem Ergebnis von **Test-Mail senden** und dem **Fehler** aus dem **Zustellprotokoll**, falls vorhanden.
+
+## Verwandte Seiten {#related}
+
+- [Kanaltypen](../watch/channel-types.mdx) · [Event-Typen](../watch/event-types.mdx)
+- [Alarme an Teams, Slack oder einen Webhook senden](../watch/alert-channels.mdx) · [Aktionstypen](../automate/action-types.mdx)

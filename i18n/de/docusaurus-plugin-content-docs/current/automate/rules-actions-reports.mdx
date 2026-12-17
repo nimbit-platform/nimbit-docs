@@ -1,0 +1,86 @@
+---
+title: Regeln, Aktionen und Berichte
+sidebar_position: 2
+description: Wie sich Regeln, Aktionen, geplante Jobs und Berichte unterscheiden, welche Aktionen jeder Ort bietet und wie Sie wählen.
+type: concept
+app:
+  routes: ["/automation/rule-designer", "/automation/reports", "/devices/thing-types/:id"]
+translated_from: 515fd96
+---
+
+IoT Breeze automatisiert auf vier Arten. Eine Regel beobachtet eingehende Daten und führt Aktionen aus, wenn eine Bedingung zutrifft. Ein Gerätebefehl ist eine Aktion, die eine Person bewusst auslöst. Ein geplanter Job führt eine Aufgabe wie eine Zusammenfassung nach der Uhr aus, und ein Bericht erzeugt nach Zeitplan ein PDF. Das Wort „Aktion“ kommt an mehreren Stellen vor, und die Listen der Aktionstypen sind jeweils andere.
+
+```mermaid
+flowchart LR
+  S[Ziele: welche Things] --> C[Bedingung]
+  C --> T[Auslöser: wann ausführen]
+  T --> A[Regelaktionen]
+  A --> E[Event]
+  E --> EA[Aktionen des Event-Typs]
+  P[Person oder Dashboard] --> TA[Thing-Aktionen]
+  TA --> D[Gerät oder Webadresse]
+```
+
+## Die Bausteine {#the-parts}
+
+| Baustein | Was es ist | Wo Sie es bauen |
+| --- | --- | --- |
+| **Regel** | Karten auf einem Canvas: **Ziele**, dann eine oder mehrere Karten **Bedingung**, jede mit einem **Auslöser** und den Aktionen danach. Sie wird jedes Mal geprüft, wenn ein Thing im Geltungsbereich Daten sendet. | **Automatisierung › Regeln** |
+| **Regelaktion** | Ein Schritt, den eine Regel ausführt, wenn ihr Auslöser auslöst. Jede Regel braucht mindestens eine Aktion **Ereignis**. | Nach einer Karte **Auslöser** |
+| **Aktion eines Event-Typs** | Ein Schritt, der jedes Mal läuft, wenn ein Event dieses Typs entsteht, egal was es erzeugt hat, außer bei Events, die eine Episode beenden. Sie startet ausgeschaltet: Schalten Sie nach dem Anlegen **Aktiv** ein. | Tab **Aktionen** eines Event-Typs unter **Alarmierung › Ereignistypen** |
+| **Thing-Aktion** | Ein Befehl, der einmal an einem Thing-Typ oder Thing definiert und von einer Person oder einem Dashboard ausgelöst wird. | Tab **Aktionen** eines Thing-Typs oder Things |
+| **Geplanter Job** | Eine Aufgabe, die nach Zeitplan läuft, zum Beispiel eine Event-Zusammenfassung oder eine nächtliche Thing-Aktion. | **Automatisierung › Zeitpläne**: [Zeitpläne und Ausführungsprotokoll](./schedules.mdx) |
+| **Bericht** | Ein Dokument aus Widgets, das IoT Breeze zu PDF rendert, in einem Ordner ablegt und an Abonnenten sendet. | **Automatisierung › Berichte** |
+
+Alle Aktionen Ihres Arbeitsbereichs, egal wo sie liegen, stehen unter **Automatisierung › Aktionen**. Siehe [Aktionen und Destinationen](./actions.mdx).
+
+## Listen von Aktionen {#lists-of-actions}
+
+Jeder Ort bietet eine andere Auswahl. [Aktionstypen](./action-types.mdx) enthält die Felder jedes Typs.
+
+| Wo | Aktionstypen |
+| --- | --- |
+| Regel | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook**, **Ereignis**, **Arbeit planen**, **Telemetrien aktualisieren**, **MQTT-Nachricht** |
+| Event-Typ | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook** |
+| Thing-Typ oder Thing | **Webhook**, **Azure C2D**, **MQTT** |
+
+Die **MQTT-Nachricht** einer Regel geht an das Thing, für das die Regel lief. Eine Regel kann keine Thing-Aktion auslösen, die an einem Thing-Typ definiert ist. Eine Regel erzeugt mit ihrer Aktion **Ereignis** ein Event, und das Event führt dann die Aktionen seines Event-Typs aus. So kommen Sie von einer Regel zu allem, was ein Event-Typ tut, einschließlich Vorfällen und Kanal-Routing.
+
+## Wie sie zusammenwirken {#how-they-work-together}
+
+Eine Regel prüft ihre Bedingungen bei jedem Messwert der Things auf ihrer Karte **Ziele**. Der **Auslöser** nach einer Bedingung bestimmt, wie aus einem Treffer eine Ausführung wird: bei jedem passenden Messwert, einmal und dann eine Pause, nachdem die Bedingung eine Weile zutraf, nach mehreren Messwerten in Folge oder wenn die Bedingung beginnt oder endet. Erst dann laufen die Aktionen.
+
+Jeder Zweig (eine **Bedingung**, ihr **Auslöser** und dessen Aktionen) erzeugt sein eigenes Event: mit Ereignistyp, Titel und Schweregrad der ersten Aktion **Ereignis** in diesem Zweig. Eine Regel mit zwei Zweigen kann so für den einen eine Warnung und für den anderen einen Fehler erzeugen, und beide können gleichzeitig offen sein.
+
+Das Event hält fest, warum es ausgelöst hat. Öffnen Sie es unter **Überwachung › Events**: **Grund der Auslösung** zeigt die Zeit des Messwerts, wann er ankam, die Uhr, die der Auslöser verwendet hat, die letzten Messwerte der Bedingung und den Zustand des Auslösers davor und danach.
+
+Die meisten Alarmierungen nutzen die Aktion **Ereignis** der Regel als Aufzeichnung. Eine [Vorfallsrichtlinie](../watch/incident-policy.mdx) kann das Event zu einem Vorfall bündeln, und Benachrichtigungskanäle mit automatischem Routing greifen es auf. Siehe [Events, Vorfälle und Benachrichtigungen](../watch/events-incidents-notifications.mdx).
+
+Eine Regel, die Sie bearbeiten, läuft weiter, wie sie veröffentlicht wurde. Ihre Änderungen sind ein Entwurf, bis Sie sie veröffentlichen, und Sie wählen, welche Version live ist. Siehe [Eine Regel versionieren, vergleichen und testen](./rule-versions-and-testing.mdx).
+
+Geplante Jobs und Berichte sind von Regeln unabhängig. Ein Bericht liest Daten wie ein Dashboard, über ein Fenster, das Sie festlegen, nach seinem eigenen Zeitplan.
+
+## Wann Sie was nehmen {#choosing-between-them}
+
+| Sie möchten … | Nehmen Sie |
+| --- | --- |
+| eine Nachricht an sich oder eine Gruppe, wenn ein Wert eine Grenze überschreitet | Eine Regel mit einer Aktion **Benachrichtigung**: [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx) |
+| dass ein anderes System aufgerufen wird, wenn eine Bedingung zutrifft | Eine Regel mit einer Aktion **Webhook**: [Aus einer Regel ein anderes System aufrufen](./webhook-from-rule.mdx) |
+| eine Aufzeichnung und Vorfallsbearbeitung, mehr als eine Nachricht | Die Aktion **Ereignis** einer Regel, dann eine Vorfallsrichtlinie |
+| dass ein Gerät etwas tut, wenn eine Person es entscheidet | Eine Thing-Aktion: [Einen Befehl an ein Gerät senden](./device-command.mdx) |
+| jeden Morgen eine Zusammenfassung der Events | Einen geplanten Job **Event-Zusammenfassung**: [Zeitpläne und Ausführungsprotokoll](./schedules.mdx) |
+| jede Woche dasselbe Dashboard als PDF | Einen Bericht: [Einen wöchentlichen PDF-Bericht per E-Mail senden](./weekly-report.mdx) |
+
+## Grenzen {#limits}
+
+- Der Regel-Canvas und der Berichts-Editor brauchen einen Desktop-Browser.
+- Es ist immer nur eine Version einer Regel live.
+- Eine Regel braucht eine Aktion **Ereignis** mit einem Ereignistyp, bevor Sie sie veröffentlichen können.
+- **Telemetrien aktualisieren** funktioniert nur, wenn die Karte **Ziele** der Regel einen Thing-Typ verwendet, nicht Tags.
+- E-Mails gehen über die Aktion **E-Mail** raus. Ein Benachrichtigungskanal kann keine E-Mail-Adresse sein.
+
+## Verwandte Seiten {#related}
+
+- [Regelbedingungen und Funktionen](./conditions.mdx)
+- [Aktionstypen](./action-types.mdx)
+- [Berichtseinstellungen](./report-settings.mdx)

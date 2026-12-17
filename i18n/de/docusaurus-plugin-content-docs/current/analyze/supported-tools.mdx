@@ -1,0 +1,40 @@
+---
+title: Unterstützte Tools
+description: Welche Analyse-Engines und Versionen mit Lake Connect geprüft sind, wie sich jede verbindet und welche Vorschau oder geplant sind.
+type: reference
+sidebar_position: 7
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+Die Engines unten laufen in der Kompatibilitäts-Testsuite der Plattform gegen Lake Connect, außer der Status sagt etwas anderes. Andere Iceberg-REST-Clients können auch funktionieren; sie sind nicht getestet.
+
+| Tool | Geprüfte Version | Verbindet sich über | Form der Zugangsdaten | Status |
+| --- | --- | --- | --- | --- |
+| DuckDB | 2.0.0 (Erweiterungen `iceberg` und `httpfs`) | Iceberg-REST-Katalog (`ATTACH … TYPE iceberg`) | Statisch oder kurzlebig | Unterstützt |
+| HTTP SQL | Jeder HTTP-Client (serverseitig DuckDB 2.0.0) | SQL-Endpunkt `/lake-sql` | Beliebig (nur das Bearer-Token zählt) | Unterstützt, wenn der Betreiber es einschaltet |
+| PyIceberg | 0.12.0 | Iceberg-REST-Katalog | Statisch oder kurzlebig | Unterstützt |
+| Polars | 2.2.0 mit PyIceberg 0.12.0 | PyIceberg-Tabelle (`pl.scan_iceberg`) | Statisch oder kurzlebig | Unterstützt |
+| Apache Spark | 3.5.5 mit Iceberg 1.7.1 und `iceberg-aws-bundle` | Iceberg-REST-Katalog, `S3FileIO` | Statisch oder kurzlebig | Unterstützt |
+| Apache Spark | 4.0.1 mit Iceberg 1.10.0 | Iceberg-REST-Katalog | Statisch oder kurzlebig | Unterstützt, nicht in der automatischen Testsuite |
+| Trino | 476 | Iceberg-REST-Katalog, natives S3 | Statisch (Schlüssel in der Katalogdatei) oder kurzlebig (ausgegebene Zugangsdaten) | Unterstützt |
+| ClickHouse | 25.3.14.14 | `icebergS3()` auf einen Tabellenordner | Statisch | Nur mit dem colocated-Tabellenlayout unterstützt |
+| Microsoft Fabric, Power BI | – | OneLake-Verknüpfung auf einen Tabellenordner | Statisch | Vorschau, nicht an einer echten Kapazität geprüft |
+| Snowflake, Databricks | – | – | – | Geplant |
+
+## Was die Testsuite prüft {#what-the-suite-checks}
+
+Die Testsuite startet einen RustFS-Objektspeicher, veröffentlicht Tabellen für zwei Tenants, legt einen Lake-Benutzer für einen davon an und prüft, dass jede Engine die Tabellen des Tenants listet und die erwarteten Zeilen liest, auch bei Tabellen mit hinzugefügten Spalten und gelöschten Zeilen. Für PyIceberg und ClickHouse prüft sie außerdem, dass die Tabelle des anderen Tenants nicht lesbar ist.
+
+## Hinweise je Tool {#notes-per-tool}
+
+- **DuckDB und PyIceberg** übernehmen die Objektspeicher-Einstellungen aus dem Katalog. Sie geben nur Endpunkt und Token an.
+- **Spark** muss `S3FileIO` und den Header `X-Iceberg-Access-Delegation: vended-credentials` nutzen. Bei einem S3-kompatiblen Speicher, den Spark unter einer anderen Adresse erreicht, setzen Sie `s3.endpoint` und den Pfadstil selbst.
+- **Trino** braucht auf RustFS das statische Schlüsselpaar in der Katalogdatei; ausgegebene Zugangsdaten nimmt Trino dort nicht an.
+- **ClickHouse** `DataLakeCatalog` am REST-Katalog wird nicht unterstützt.
+
+Setups für jedes Tool stehen in [Analyse-Tool verbinden](./connect-tools.mdx).
+
+## Verwandte Seiten {#related}
+- [Analyse-Tool verbinden](./connect-tools.mdx) · [Lake-Benutzer anlegen und verwalten](./lake-users.mdx)

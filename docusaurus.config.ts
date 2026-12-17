@@ -1,62 +1,22 @@
 import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
+import { EMBED_HEAD_SCRIPT } from "./src/lib/embed";
 
-const redocSpecUrls = {
-  dip: process.env.DIP_OPENAPI_URL ?? "https://demo.cloud.iotbreeze.com/dip/api/v1/api-json",
-  ocb: process.env.OCB_OPENAPI_URL ?? "https://demo.cloud.iotbreeze.com/ocb/api-json",
-  nbq: process.env.NBQ_OPENAPI_URL ?? "https://demo.cloud.iotbreeze.com/ocb/api-json",
-};
-
-// Remove this entire redocSpecs variable definition
-// const redocSpecs = [
-//   "redocusaurus",
-//   {
-//     theme: {
-//       // Change with your site colors
-//       primaryColor: "#1890ff",
-//       primaryColorDark: "#1890ff",
-//     },
-//     specs: [
-//       // Optionally provide individual files/urls to load
-//       {
-//         // Pass it a path to a local OpenAPI YAML file
-//         id: "dip",
-//         spec: redocSpecUrls.dip,
-//         route: "/docs/developer/api/redoc/dip",
-//       },
-//       // You can also pass it an OpenAPI spec URL
-//     ],
-//     // Theme Options for modifying how redoc renders them
-//   },
-// ] satisfies Redocusaurus.PresetEntry;
-
-// Remove this commented code block as well
-// const redocSpecs = [
-//   {
-//     id: "dip",
-//     spec: redocSpecUrls.dip,
-//     route: "/docs/developer/api/redoc/dip",
-//   },
-//   // {
-//   //   id: "ocb",
-//   //   spec: redocSpecUrls.ocb,
-//   //   route: "/docs/developer/api/redoc/ocb",
-//   // },
-//   {
-//     id: "nbq",
-//     spec: redocSpecUrls.nbq,
-//     route: "/docs/developer/api/redoc/nbq",
-//   },
-// ];
+const baseUrl = process.env.DOCUSAURUS_BASE_URL ?? "/nimbit/";
+// docs.nimbit.ai (the Cloudflare Worker, wrangler.jsonc) is the public site. Every other build,
+// such as the Bitbucket staging copy, asks search engines not to index it, so they don't list duplicates.
+const PUBLIC_URL = "https://docs.nimbit.ai";
+const url = process.env.DOCUSAURUS_URL ?? "https://cparsinnovationlab.bitbucket.io";
 
 const config: Config = {
   title: "NimBit Documentation",
   tagline: "Learn how NimBit builds its IoT solution.",
   favicon: "img/favicon.ico",
 
-  url: "https://cparsinnovationlab.bitbucket.io",
-  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? "/nimbit/",
+  url,
+  noIndex: url !== PUBLIC_URL,
+  baseUrl,
 
   organizationName: "Nimbit GmbH",
   projectName: "nimbit-docs",
@@ -64,6 +24,7 @@ const config: Config = {
   onBrokenLinks: "throw",
 
   markdown: {
+    mermaid: true,
     hooks: {
       onBrokenMarkdownLinks: "warn",
     },
@@ -71,9 +32,10 @@ const config: Config = {
 
   i18n: {
     defaultLocale: "en",
-    locales: ["en"],
+    locales: ["en", "de"],
     localeConfigs: {
       en: { label: "English" },
+      de: { label: "Deutsch" },
     },
   },
 
@@ -83,11 +45,19 @@ const config: Config = {
       {
         docs: {
           sidebarPath: require.resolve("./sidebars.ts"),
-          editUrl: "https://cparsinnovationlab.bitbucket.io/nimbit",
-          docItemComponent: "@theme/ApiItem",
+          showLastUpdateTime: true,
+          // Section folders have an index.mdx that is the category's own page
+          // (linked from the label); don't list it again as a child item.
+          async sidebarItemsGenerator({ defaultSidebarItemsGenerator, ...args }) {
+            const items = await defaultSidebarItemsGenerator(args);
+            if (args.item.dirName === "get-started" || args.item.dirName === "api") return items;
+            return items.filter((i) => !(i.type === "doc" && /(^|\/)index$/.test(i.id)));
+          },
         },
         blog: {
           showReadingTime: true,
+          // The index filters on the client (src/theme/BlogListPage), so it needs every post.
+          postsPerPage: "ALL",
           blogTitle: "NimBit Blog",
           blogDescription: "Updates, guides, and insights from the NimBit IoT platform team.",
           blogSidebarTitle: "Recent Posts",
@@ -98,56 +68,36 @@ const config: Config = {
         },
       } satisfies Preset.Options,
     ],
-    [
-      "redocusaurus",
-      {
-        specs: [
-          {
-            id: "dip",
-            spec: "openapi/dip/.openapi.yaml",
-            // route: "/docs/developer/api/dip",
-          },
-          {
-            id: "ocb",
-            spec: "openapi/ocb/.openapi.yaml",
-          },
-          {
-            id: "nbq",
-            spec: "openapi/nbq/.openapi.yaml",
-          },
-        ],
-        theme: {
-          primaryColor: "#4fbbc9",
-        },
-      },
-    ],
+  ],
+
+  clientModules: [require.resolve("./src/clientModules/appUrl.ts"), require.resolve("./src/clientModules/embed.ts"), require.resolve("./src/clientModules/d3Transition.ts")],
+  // Embed mode (IoT Breeze's help panel) is decided before the page paints; see src/lib/embed.ts.
+  headTags: [
+    { tagName: "script", attributes: {}, innerHTML: EMBED_HEAD_SCRIPT },
+    { tagName: "link", attributes: { rel: "icon", type: "image/svg+xml", href: `${baseUrl}img/favicon.svg` } },
+    { tagName: "link", attributes: { rel: "apple-touch-icon", sizes: "180x180", href: `${baseUrl}img/apple-touch-icon.png` } },
   ],
 
   plugins: [
+    "docusaurus-plugin-image-zoom",
     [
-      "docusaurus-plugin-openapi-docs",
+      "@docusaurus/plugin-client-redirects",
       {
-        id: "api",
-        docsPluginId: "classic",
-        config: {
-          dip: {
-            specPath: "https://nightly.nimbit.de/dip/api-yaml",
-            outputDir: "docs/developer/api/references/dip-api",
-            sidebarOptions: {
-              groupPathsBy: "tag",
-            },
-          },
-          // ocb: {
-          //   specPath: "https://nightly.nimbit.de/ocb/api-yaml",
-          //   outputDir: "docs/ocb-api",
-          //   sidebarOptions: {
-          //     groupPathsBy: "tag",
-          //   },
-          // },
-        },
+        // The assistant was renamed to NimBit AI: keep its old addresses working.
+        redirects: [
+          { from: "/docs/knowledge/ask-nimble-answers", to: "/docs/knowledge/nimbit-ai-answers" },
+          { from: "/blog/ask-nimble", to: "/blog/nimbit-ai" },
+          { from: "/blog/tags/ask-nimble", to: "/blog/tags/nimbit-ai" },
+          // The changelog starts with 1.0 (a rewrite): the 0.x pages are gone.
+          { from: ["/docs/changelog/unreleased", "/docs/changelog/v0-9-0", "/docs/changelog/v0-9-1", "/docs/changelog/v0-10-0", "/docs/changelog/v0-10-1", "/docs/changelog/v0-10-2", "/docs/changelog/v0-11-0", "/docs/changelog/v0-11-1", "/docs/changelog/v0-12-5"], to: "/docs/changelog" },
+          // Node-RED was removed from IoT Breeze (1.0).
+          { from: "/docs/automate/node-red", to: "/docs/automate" },
+        ],
       },
     ],
-    "docusaurus-plugin-image-zoom",
+    require.resolve("./plugins/llms.js"),
+    require.resolve("./plugins/home-feed.js"),
+    require.resolve("./plugins/app-routes.js"),
     function customWebpackPlugin() {
       return {
         name: "custom-webpack-plugin",
@@ -169,9 +119,25 @@ const config: Config = {
     },
   ],
 
-  themes: ["docusaurus-theme-openapi-docs"],
+  themes: ["@docusaurus/theme-mermaid"],
 
   themeConfig: {
+    // Diagrams in the docs palette instead of Mermaid's default purple.
+    mermaid: {
+      theme: { light: "base", dark: "dark" },
+      options: {
+        fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
+        themeVariables: {
+          primaryColor: "#e6f4f6",
+          primaryBorderColor: "#197a87",
+          primaryTextColor: "#0d0f12",
+          lineColor: "#5d646d",
+          secondaryColor: "#eef0f2",
+          tertiaryColor: "#ffffff",
+          edgeLabelBackground: "#ffffff",
+        },
+      },
+    },
     zoom: {
       selector: ".markdown img",
       background: {
@@ -184,6 +150,7 @@ const config: Config = {
       },
     },
     metadata: [
+      { name: "algolia-site-verification", content: "02506F17B1700C75" },
       {
         name: "Content-Security-Policy",
         content: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none';",
@@ -191,18 +158,16 @@ const config: Config = {
     ],
 
     algolia: {
-      appId: "YW66QXP0SL",
-      apiKey: "5adc7bceb43e099eaffc1bacb8b62f2d",
+      appId: "PQ4HIT202I",
+      apiKey: "425c313b3d611544d4e416ba7bee0a7c",
       indexName: "nimbit",
       contextualSearch: true,
-      externalUrlRegex: "external\.com|domain\.com",
-      replaceSearchResultPathname: {
-        from: "/docs/",
-        to: "/",
-      },
       searchParameters: {},
       searchPagePath: "search",
       insights: false,
+      // Ask AI answers from the index in the search box. It needs an Algolia AI assistant; the build
+      // turns it on when ALGOLIA_ASSISTANT_ID is set.
+      ...(process.env.ALGOLIA_ASSISTANT_ID ? { askAi: process.env.ALGOLIA_ASSISTANT_ID } : {}),
     },
     docs: {
       sidebar: {
@@ -210,60 +175,23 @@ const config: Config = {
         hideable: false,
       },
     },
-    image: "img/docusaurus-social-card.jpg",
+    image: "img/social-card.png",
     navbar: {
       title: "",
       logo: {
         alt: "NimBit Logo",
         src: "img/nimbit.svg",
+        srcDark: "img/nimbit-dark.svg",
       },
       items: [
-        {
-          label: "User Manual",
-          to: "/docs/user/overview",
-          position: "left",
-          className: "navbar-item-guides",
-        },
-        {
-          label: "API Docs",
-          type: "dropdown",
-          position: "left",
-          items: [
-            {
-              label: "API Documentation",
-              to: "/docs/developer/intro",
-            },
-            {
-              label: "OCB API Documentation",
-              to: "/docs/developer/api/ocb",
-            },
-            {
-              label: "DIP API Documentation",
-              to: "/docs/developer/api/dip",
-            },
-            {
-              label: "NBQ API Documentation",
-              to: "/docs/developer/api/nbq",
-            },
-          ],
-        },
-        {
-          label: "Changelog",
-          to: "/docs/changelog/index",
-          position: "left",
-        },
-        {
-          label: "Blog",
-          to: "/blog",
-          position: "left",
-        },
+        { label: "Get started", type: "docSidebar", sidebarId: "getStartedSidebar", position: "left" },
+        { label: "Docs", type: "docSidebar", sidebarId: "docsSidebar", position: "left" },
+        { label: "API", type: "docSidebar", sidebarId: "apiSidebar", position: "left" },
+        { label: "Changelog", type: "docSidebar", sidebarId: "changelogSidebar", position: "left" },
+        { label: "Blog", to: "/blog", position: "left" },
         { type: "search", position: "right" },
-        {
-          href: "https://outlook.office365.com/book/NimBitGmbHErstgesprchIhreDigitaleTransformation@cpars.de/",
-          label: "Book a Demo",
-          position: "right",
-          className: "navbar-book-demo",
-        },
+        // "Open IoT Breeze", on the reader's own address (src/lib/appUrl.ts).
+        { type: "custom-openApp", position: "right" },
         { type: "localeDropdown", position: "right" },
       ],
     },
@@ -274,16 +202,17 @@ const config: Config = {
         {
           title: "Documentation",
           items: [
-            { label: "User Manual", to: "/docs/user/overview" },
-            { label: "Developer Docs", to: "/docs/developer/intro" },
-            { label: "API Reference", to: "/docs/developer/api/dip" },
+            { label: "Get started", to: "/docs/get-started" },
+            { label: "Docs", to: "/docs" },
+            { label: "API", to: "/docs/api" },
           ],
         },
         {
           title: "Resources",
           items: [
             { label: "Blog", to: "/blog" },
-            { label: "Changelog", to: "/docs/changelog/index" },
+            { label: "Changelog", to: "/docs/changelog" },
+            { label: "Downloads", to: "/docs/downloads" },
           ],
         },
         {
@@ -297,7 +226,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} NimBit GmbH. All rights reserved.`,
+      copyright: `© ${new Date().getFullYear()} NimBit GmbH`,
     },
     prism: {
       theme: prismThemes.github,

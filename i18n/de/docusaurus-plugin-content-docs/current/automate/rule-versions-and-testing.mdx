@@ -1,0 +1,115 @@
+---
+title: Eine Regel versionieren, vergleichen und testen
+sidebar_position: 3.5
+description: Bearbeiten Sie eine Regel als Entwurf, veröffentlichen Sie sie und wählen Sie die Live-Version, vergleichen Sie zwei Versionen und testen Sie eine Regel mit gespeicherten und Live-Messwerten.
+type: how-to
+app:
+  routes: ["/automation/rule-designer/:id"]
+translated_from: 515fd96
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Eine Regel läuft weiter, wie sie veröffentlicht wurde, während Sie sie ändern. Ihre Änderungen sind ein Entwurf, bis Sie sie veröffentlichen, und Sie entscheiden, welche Version live ist. Vor dem Veröffentlichen können Sie die Regel auf gespeicherten Messwerten wiedergeben oder einen Messwert ausprobieren.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Eine Regel, zum Beispiel die aus [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx). Um sie zu ändern, brauchen Sie die Berechtigung, Regeln zu aktualisieren. Ohne sie öffnet sich die Regel schreibgeschützt.
+- Ein Desktop-Browser.
+
+## Die Statusanzeige lesen {#read-the-status-pill}
+
+Die Anzeige neben dem Regelnamen sagt, ob die Regel Messwerte prüft:
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| **Live** | Diese Version prüft jeden eingehenden Messwert und führt ihre Aktionen aus, wenn eine Bedingung zutrifft. |
+| **Aus** | Eine Version ist veröffentlicht, aber keine Version prüft die Messwerte. |
+| **Noch nicht live** | Diese Version wurde noch nie veröffentlicht. |
+
+Ist eine andere Version live, zeigt die Kopfzeile einen Link wie **Version 2 ist live**. Die Versionsnummer erscheint erst, wenn eine Regel mehr als eine Version hat.
+
+## Bearbeiten und veröffentlichen {#edit-and-publish}
+
+1. Öffnen Sie die Regel unter **Automatisierung › Regeln**. Zeigt sie **Bearbeiten**, wählen Sie es.
+2. Ändern Sie die Karten. Jede Änderung wird als Entwurf gespeichert: Die Kopfzeile zeigt **Speichern…**, dann **Gespeichert** mit der Uhrzeit. Zeigt sie **Speichern fehlgeschlagen**, wählen Sie **Erneut versuchen**. **Rückgängig** und **Wiederholen** gehen durch Ihre Änderungen.
+3. Prüfen Sie die Zahl der Änderungen neben dem Speicherstand, zum Beispiel **3 Änderungen**. Wählen Sie sie, um die Änderungen an der veröffentlichten Version zu sehen. **Live ansehen** oder **Veröffentlichte ansehen** zeigt die Version, wie sie läuft.
+4. Wählen Sie **Veröffentlichen**. Was dann passiert, hängt davon ab, was live ist:
+   - Diese Version ist live: Die Änderungen gehen sofort live.
+   - Keine Version ist live: **Auch einschalten?** Wählen Sie **Veröffentlichen und einschalten**, oder **Nur veröffentlichen**, um die Regel ausgeschaltet zu lassen.
+   - Eine andere Version ist live: **Version 3 live schalten?** zeigt, was **Jetzt live** ist und was **Danach** läuft. **Im Canvas vergleichen** zeigt die Änderungen. Wählen Sie **Veröffentlichen und live schalten**, oder **Nur veröffentlichen**, damit die Live-Version weiterläuft.
+
+Um Ihren Entwurf zu verwerfen, öffnen Sie den Pfeil neben **Veröffentlichen** und wählen Sie **Entwurf verwerfen…**. Das kann nicht rückgängig gemacht werden.
+
+**Veröffentlichen** bleibt deaktiviert, solange der Flow Probleme hat, der Entwurf gespeichert wird oder es nichts zu veröffentlichen gibt. Fahren Sie mit der Maus darüber, um den Grund zu lesen.
+
+## Versionen wechseln und die Regel ausschalten {#switch-versions-and-turn-the-rule-off}
+
+Wählen Sie die Statusanzeige, um das Versionsmenü zu öffnen:
+
+- Wählen Sie eine Version, um sie zu öffnen. Die Live-Version ist mit **Live** markiert.
+- **Version 2 live schalten** oder **Diese Version live schalten** schaltet eine veröffentlichte Version live. Die bisher laufende Version stoppt.
+- **Ausschalten…** stoppt die Regel, nachdem Sie bestätigt haben: Messwerte werden nicht mehr geprüft und keine Aktionen laufen, bis Sie **Einschalten** wählen.
+- **Versionen verwalten…** öffnet die **Versionsübersicht**. **Version erstellen** beginnt eine neue Version aus dem aktuellen Entwurf, mit einer **Notiz** dazu, was sich ändert. Die Live-Version läuft weiter, bis Sie die neue live schalten. In der Übersicht können Sie auch die Notiz einer Version bearbeiten, eine Version löschen oder **Version wechseln**.
+
+<Screenshot
+  page="automate/rule-versions-and-testing"
+  id="01-versions"
+  route="/automation/rule-designer/:id"
+  state="Rule with three versions, status pill open: version list with Version 2 marked Live, Compare with… submenu open"
+  alt="Das Versionsmenü einer Regel mit dem Untermenü Vergleichen mit"
+/>
+
+## Zwei Versionen vergleichen {#compare-two-versions}
+
+1. Öffnen Sie das Versionsmenü und wählen Sie **Vergleichen mit…**.
+2. Wählen Sie die andere Version.
+
+Der Canvas zeigt beide Versionen mit markierten und gezählten Änderungen, zum Beispiel **4 Änderungen**. Unterscheidet sich nichts, steht dort **Die beiden Versionen sind gleich.** Wählen Sie **Mit einer anderen Version vergleichen**, um die zweite Version zu wechseln, oder **Vergleich beenden**, um zurückzukehren. Ein Vergleich ist schreibgeschützt.
+
+## Die Regel testen {#test-the-rule}
+
+Der Bereich unter dem Canvas hat einen Tab **Test**. Wählen Sie **Bereich öffnen**, wenn er geschlossen ist.
+
+### Gespeicherte Messwerte wiedergeben {#replay-stored-readings}
+
+Die Wiedergabe führt die Regel so aus, wie sie im Editor steht, einschließlich Entwurf, auf gespeicherten Messwerten. Es wird nichts gespeichert, und keine Aktion läuft.
+
+1. Wählen Sie unter **Things** bis zu 20 Things.
+2. Wählen Sie unter **Zeitraum** **Letzte 24 h**, **Letzte 7 Tage** oder **Benutzerdefiniert**. Ein benutzerdefinierter Zeitraum umfasst höchstens 7 Tage und muss in der Vergangenheit beginnen.
+3. Wählen Sie **Wiedergeben**.
+
+Das Ergebnis zeigt, wie oft die Regel ausgeführt worden wäre, welcher Anteil der Messwerte die Bedingung erfüllt hat, und eine Tabelle mit **Zeit**, **Gelesene Werte** und **Trigger** jedes Laufs. Gab es zu viele Messwerte, wird nur ein Teil des Zeitraums wiedergegeben. Wählen Sie einen kürzeren Zeitraum oder weniger Things. Nachdem Sie die Regel geändert haben, geben Sie sie erneut wieder.
+
+Die Wiedergabe richtet sich nach der Zeit jedes Messwerts. Ein Messwert, der spät oder früh ankam, kann live anders gewirkt haben.
+
+<Screenshot
+  page="automate/rule-versions-and-testing"
+  id="02-test-dock"
+  route="/automation/rule-designer/:id"
+  state="Test dock open after a replay of one thing over Last 24 h: Would have run 3 times, share of readings matched, runs table with Time, Values read, Trigger"
+  alt="Der Bereich Test mit dem Ergebnis einer Wiedergabe"
+/>
+
+### Die Live-Regel prüfen {#check-the-live-rule}
+
+**Live** prüft den neuesten Messwert eines Things gegen die veröffentlichte Regel, so wie sie läuft, mit ihrem echten Trendfenster und Auslöserzustand. Es ändert sich nichts.
+
+1. Wählen Sie ein **Thing**.
+2. Wählen Sie **Mit der veröffentlichten Regel prüfen**.
+
+Das Ergebnis nennt die geprüfte Version und was Bedingung und Auslöser bei diesem Messwert tun, zum Beispiel **Die Aktionen laufen.** oder **Zurückgehalten durch eine Pause**. Enthält der Editor Änderungen, die nicht veröffentlicht sind, gehören sie nicht zu dieser Prüfung. Eine nicht veröffentlichte Regel lässt sich nicht live prüfen. Nutzen Sie stattdessen **Messwert ausprobieren** an einer Karte **Bedingung**. Siehe [Regelbedingungen und Funktionen](./conditions.mdx#try-a-reading).
+
+### Einen Test der Aktionen senden {#send-a-test-of-the-actions}
+
+Wählen Sie an einer Karte **Auslöser** **Test dieser Aktionen senden**. **Nur an mich senden** sendet E-Mails und Benachrichtigungen an Sie und lässt Webhooks, Kanalnachrichten und Gerätebefehle weg. **Alle senden** sendet auch diese, sodass sie andere Systeme und Personen erreichen. Nichts wird als Lauf der Regel protokolliert.
+
+## Die Fehler einer Regel sehen {#see-the-errors-of-a-rule}
+
+Dürfen Sie Pipeline-Fehler sehen, hat der Bereich auch den Tab **Fehler dieser Regel** mit einer Anzahl. Solange die Regel immer wieder fehlschlägt, zeigt er **Regel schlägt fehl** mit der Startzeit und wie viele Läufe fehlgeschlagen sind. Siehe [Pipeline-Fehler](../watch/errors.mdx).
+
+## Verwandte Seiten {#related}
+
+- [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx)
+- [Eine Regel löst nicht aus](../troubleshooting/rule-not-firing.mdx)
+- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)

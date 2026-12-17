@@ -1,0 +1,136 @@
+---
+title: Periscope in einem Container betreiben
+sidebar_label: In einem Container betreiben
+description: Ein geprüftes Periscope-Release als Podman-Quadlet-Unit, Docker-Container oder Compose-Dienst installieren, am Laufen halten und prüfen, ob es gesund ist.
+sidebar_position: 2
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+translated_from: ea70630
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+Betreiben Sie Periscope als Container, der mit der Box neu startet und seinen Zustand auf einem Volume hält. Diese Seite endet mit einem laufenden Agent, der noch nicht mit IoT Breeze verbunden ist; [richten Sie ihn](./onboard.mdx) als Nächstes ein.
+
+## Voraussetzungen {#before-you-start}
+
+- Eine Box, die die [Voraussetzungen](./requirements.mdx) erfüllt, mit Podman 5.2 oder neuer (Quadlet) oder Docker.
+- Das Release vom NimBit-Support: seine Version und sein Image-Digest (`sha256:` und 64 Hex-Ziffern). Periscope ist kein freier Download; der Support schickt es über einen einmaligen Download-Link.
+- Die Signatur des Images, geprüft wie unter [Periscope sicher aktualisieren](./updates-and-signed-releases.mdx#check-a-release-before-you-install-it). Starten Sie ein Image immer über seinen Digest. Es gibt kein Tag `latest`.
+- Eine Konfigurationsdatei mit dem Namen des Agents und Ihren Quellen, zum Beispiel die aus [Periscope installieren und die erste Quelle streamen](../install.mdx). Geheimnisse, die die Datei als `${NAME}` liest, gehören nach `/etc/periscope/periscope.env`, ein `NAME=value` pro Zeile, Modus 0600.
+
+## Schritte {#steps}
+
+<Tabs groupId="container">
+<TabItem value="quadlet" label="Podman Quadlet" default>
+
+Auf einem Raspberry Pi OS oder einer anderen Box der Debian-Familie mit systemd richtet das Installationsskript von Periscope die Podman-Quadlet-Unit und den Hardware-Watchdog des Hosts in einem Schritt ein. Führen Sie es als root aus:
+
+```sh
+sudo ./install.sh --dry-run --digest sha256:<digest> --version <version>   # prints every action, changes nothing
+sudo ./install.sh --digest sha256:<digest> --version <version>
+```
+
+- `--digest` ist erforderlich: Die Unit startet genau dieses Image. Eine Version allein wird abgelehnt, weil ein Tag wandern kann. `--version` ist nur eine Bezeichnung.
+- Das Skript lehnt ein Podman älter als 5.2 ab.
+- Es legt `/etc/periscope/periscope.toml` (nur `[agent]`; `--name` setzt `agent.name`, Vorgabe ist der Hostname) und eine leere `periscope.env` an, aber nur, wenn sie fehlen. Vorhandene Dateien werden nie überschrieben.
+- Auf einem Raspberry Pi fragt es nach, bevor es `dtparam=watchdog=on` zu `config.txt` hinzufügt (`--yes` beantwortet mit Ja). Die Box braucht danach einen Neustart.
+- Es lädt systemd neu und startet `periscope`, oder startet es neu, wenn sich die Unit geändert hat.
+
+Ein erneuter Lauf mit demselben Digest ändert nichts. `sudo ./install.sh --uninstall` entfernt, was es installiert hat, und behält `/etc/periscope` und das Volume `periscope-state`.
+
+Befehle im Container führen Sie mit `sudo podman exec periscope periscope <command>` aus.
+
+</TabItem>
+<TabItem value="docker" label="Docker">
+
+```sh
+docker run -d --name periscope --restart unless-stopped --stop-timeout 40 \
+  -v /etc/periscope:/etc/periscope:ro \
+  -v periscope-state:/var/lib/periscope \
+  --env-file /etc/periscope/periscope.env \
+  -p 127.0.0.1:8400:8080 \
+  <periscope-image>@sha256:<digest>
+```
+
+- `--stop-timeout 40` gibt dem Agent die Zeit, die er braucht, um beim Stoppen seine Warteschlangen zu leeren. Die Vorgabe von Docker, 10 Sekunden, ist zu kurz.
+- Der Agent lauscht im Container auf Loopback. `-p 127.0.0.1:8400:8080` reserviert nur einen Port für den Begleit-Container der Web-Oberfläche unten; dort antwortet nichts, bis er läuft.
+- Fügen Sie weder `--cap-add` noch `--privileged` hinzu. Der Agent braucht beides nicht. Eine serielle Schnittstelle für Modbus RTU ist die Ausnahme: Reichen Sie das Gerät mit `--device` durch.
+
+Befehle im Container führen Sie mit `docker exec periscope periscope <command>` aus.
+
+</TabItem>
+<TabItem value="compose" label="Docker Compose">
+
+Speichern Sie dies als `compose.yaml` neben einer Datei `.env`, die `PERISCOPE_IMAGE=<periscope-image>@sha256:<digest>` setzt:
+
+```yaml
+services:
+  periscope:
+    image: ${PERISCOPE_IMAGE:?set PERISCOPE_IMAGE}
+    restart: unless-stopped
+    stop_grace_period: 40s
+    env_file: /etc/periscope/periscope.env
+    volumes:
+      - /etc/periscope:/etc/periscope:ro
+      - periscope-state:/var/lib/periscope
+volumes:
+  periscope-state:
+```
+
+Starten Sie ihn mit `docker compose up -d`. Zum Aktualisieren ändern Sie `PERISCOPE_IMAGE` und führen denselben Befehl erneut aus.
+
+</TabItem>
+</Tabs>
+
+Prüfen Sie dann die Datei (unter Quadlet mit `sudo podman exec`):
+
+```sh
+docker exec periscope periscope validate -config /etc/periscope/periscope.toml -offline
+```
+
+Die Ausgabe endet mit `configuration is valid`. Das Log lesen Sie mit `docker logs periscope` (Docker) oder `journalctl -u periscope` (Quadlet). Eine nicht verbundene Box gibt ein Banner mit einem einmaligen Einrichtungscode aus. Sie brauchen ihn, um die Box [im Browser einzurichten](./onboard.mdx).
+
+## Die Web-Oberfläche öffnen {#open-the-web-ui}
+
+Das Image lauscht im Container auf `127.0.0.1:8400`, ein veröffentlichter Port erreicht also nichts. So bleibt die Oberfläche aus dem Anlagennetz heraus. Um sie auf einer Docker-Box zu nutzen, starten Sie einen Begleit-Container, der das Netzwerk des Agents teilt und den reservierten Port weiterleitet:
+
+```sh
+docker run --rm --name periscope-ui --network "container:periscope" \
+  alpine/socat TCP-LISTEN:8080,fork,reuseaddr TCP:127.0.0.1:8400
+```
+
+Öffnen Sie von Ihrem Laptop einen Tunnel mit `ssh -L 8400:127.0.0.1:8400 <box>` und gehen Sie zu `http://localhost:8400/ui`. Stoppen Sie den Begleit-Container, wenn Sie fertig sind; der Agent läuft weiter.
+
+Die Quadlet-Unit veröffentlicht keinen Port. Auf einer solchen Box verwenden Sie die Kommandozeile. {/* TODO(product): how does an operator reach the web UI of a Quadlet install? */}
+
+Um den Agent stattdessen im Netzwerk bereitzustellen, setzen Sie `server.listen`, ein `server.token` oder `[server.auth]` und `[server.tls]`. Ohne sie verweigert der Agent den Start mit einem Listener außerhalb von Loopback. Siehe [Konfigurationsreferenz](../configuration.mdx#server).
+
+## Was das Image tut {#what-the-image-does}
+
+- Es führt `periscope serve` aus, liest `/etc/periscope/periscope.toml` (`PERISCOPE_CONFIG`) und hält seinen Zustand im Volume unter `/var/lib/periscope`.
+- Es läuft mit der Benutzer-ID 1001. Das Volume muss für diesen Benutzer beschreibbar sein.
+- Relative Pfade in der Konfiguration beziehen sich auf `/etc/periscope`.
+- Sein Health-Check führt alle 30 Sekunden `periscope healthcheck` aus. Er schlägt fehl, solange der Agent nicht antwortet oder seine Pipeline steht. Der Check meldet nur: Ein festgefahrener Agent beendet sich selbst, und die Restart-Policy startet ihn neu. Siehe [Periscope am Laufen halten](../keeping-it-alive.mdx).
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+```sh
+docker ps --filter name=periscope
+```
+
+Die Statusspalte endet innerhalb etwa einer Minute mit `(healthy)`. Unter Quadlet zeigt `systemctl status periscope` `active (running)`. Der Container ist gesund, bevor er verbunden ist: Der Check prüft nur, ob der Agent läuft.
+
+## Wenn es nicht klappt {#if-it-doesnt-work}
+
+- **`install.sh` bricht mit „no image“ ab**: `--digest` fehlt.
+- **Der Container beendet sich sofort**: Führen Sie `docker logs periscope` aus. Eine abgelehnte Konfiguration wird mit dem falschen Schlüssel ausgegeben. Siehe [Periscope-Probleme beheben](../troubleshooting.mdx).
+- **`permission denied` im State-Verzeichnis**: Das Volume ist für die Benutzer-ID 1001 nicht beschreibbar. Verwenden Sie wie oben ein benanntes Volume oder ändern Sie den Besitzer des eingebundenen Verzeichnisses.
+- **`${NAME}` ist leer**: Der Container sieht nur die Variablen aus seiner Umgebungsdatei, nicht die des Hosts.
+
+## Verwandte Seiten {#related}
+
+- [Periscope als Dienst betreiben](./run-as-a-service.mdx) · [Eine Box aktualisieren](./upgrade.mdx)
+- [Was Periscope auf der Box aufbewahrt](./state-and-backup.mdx) · [Periscope am Laufen halten](../keeping-it-alive.mdx)

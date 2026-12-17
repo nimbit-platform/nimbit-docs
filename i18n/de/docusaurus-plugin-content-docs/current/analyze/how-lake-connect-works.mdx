@@ -1,0 +1,77 @@
+---
+title: So funktioniert Lake Connect
+description: Die Bausteine von Lake Connect, was ein Lake-Benutzer lesen darf, wie aktuell die Daten sind und wie Tenant-Trennung und Widerruf funktionieren.
+type: concept
+sidebar_position: 2
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+IoT Breeze legt die Langzeit-Historie Ihres Tenants als Apache-Iceberg-Tabellen in einem Objektspeicher ab (S3 oder ein S3-kompatibler Speicher wie RustFS). Mit Lake Connect lesen Ihre eigenen Tools diese Tabellen direkt dort. Jedes Tool meldet sich als **Lake-Benutzer** an: ein benannter, schreibgeschützter Zugang, der zu genau einem Tenant gehört. Ein Lake-Benutzer sieht nie die Daten eines anderen Tenants und kann nie schreiben.
+
+```mermaid
+flowchart LR
+  T[Your tool] -->|1 bearer token| R[Iceberg REST catalog /lake]
+  R -->|2 table metadata + scoped S3 keys| T
+  T -->|3 read Parquet files| S[(Object store, your tenant's prefix only)]
+  H[HTTP client] -->|SQL + bearer token| Q[SQL endpoint /lake-sql]
+  Q --> S
+```
+
+## Die Bausteine {#the-parts}
+
+| Baustein | Was er tut |
+| --- | --- |
+| **Lake-Benutzer** | Ein Zugang mit Namen, angelegt unter **Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten › Lake Connect**. Er hat ein Bearer-Token, das mit `nblk_` beginnt, und bei der statischen Form ein S3-Schlüsselpaar. Geheimnisse werden einmal angezeigt. |
+| **Iceberg-REST-Katalog** | Von nbq unter `/lake` bereitgestellt (meist `https://<host>/nbq/lake`). Er listet die Tabellen Ihres Tenants, liefert die Metadaten jeder Tabelle und gibt dazu schreibgeschützte Zugangsdaten für den Objektspeicher aus. DuckDB, PyIceberg, Spark und Trino verbinden sich hier. |
+| **SQL-Endpunkt** | Optional, unter `/lake-sql`. Nimmt ein schreibgeschütztes `SELECT` als JSON an und antwortet mit JSON-Zeilen. Für Skripte und Webhooks ohne Iceberg-Client. |
+| **Objektspeicher-Policy** | Jeder Schlüssel, den Lake Connect ausgibt, trägt eine schreibgeschützte Policy, die auf die Präfixe Ihres Tenants im Bucket beschränkt ist. |
+| **Nutzungszähler** | Zählt je Lake-Benutzer Katalog-Anfragen, ausgegebene Zugangsdaten und (wenn der Betreiber das Audit-Log des Speichers anbindet) Lesezugriffe auf Objekte, mit geschätzten Kosten. |
+
+## Was ein Lake-Benutzer lesen darf {#what-a-lake-user-can-read}
+
+- **Den ganzen Tenant.** Eine Speicherdatei enthält alle Things eines Thing-Typs, daher liest ein Lake-Benutzer alle Things des Tenants. Berechtigungen je Thing und Gruppensichtbarkeit aus IoT Breeze gelten nicht. Geben Sie Lake-Benutzer nur an Personen und Systeme, die alle Daten des Tenants sehen dürfen.
+- **Telemetrie, Rollups, Events und Pipeline-Fehler.** Siehe [Tabellen und Spalten](./tables-and-columns.mdx). Interne Tabellen (Namen, die mit `_` oder `.` beginnen, außer `__events` und `__errors`) sind ausgeblendet.
+- **Nur den gemeinsamen Teil des Lakes.** Daten, die noch auf der lokalen Platte des Ingestion-Dienstes liegen, sind noch nicht im Bucket. Siehe nächster Abschnitt.
+
+## Wie aktuell die Daten sind {#how-fresh-the-data-is}
+
+nbq beantwortet Abfragen auf jüngste Daten aus eigenen Speichern. Lake Connect liest nur, was den gemeinsamen Objektspeicher erreicht hat:
+
+- In einer Installation, in der die Ingestion Daten zuerst auf ihrer eigenen Platte ablegt, kommen Monate in den Bucket, wenn sie hochgestuft werden, standardmäßig wenn ein Monat vorbei ist. Ihr Betreiber kann Ihren Tenant stattdessen stündlich oder täglich hochstufen (`tenant_promote_age`, siehe [Konfigurationsreferenz](./operate/configuration.mdx#tsflux-settings)).
+- Wenn der Katalog weiß, wie weit eine Tabelle verschoben ist, trägt sie die Eigenschaft `nimbit.data-through` (eine UTC-Zeit nach RFC 3339). Daten bis zu dieser Zeit sind im Bucket. Lesen Sie sie, bevor Sie dem Ende eines Zeitraums vertrauen.
+- Neu eingetroffene Daten werden mindestens einmal geschrieben. Bis die Verdichtung sie zusammenführt, kann eine Tabelle denselben Messwert `(thing_id, time, tag_id)` doppelt enthalten. Die Verdichtung behält die Zeile mit dem neuesten `__ingest_ts`. Tun Sie in Ihrer Abfrage dasselbe, wenn Sie jüngste Dateien lesen.
+
+## Sicherheitsmodell {#security-model}
+
+- **Tenant aus dem Token.** Der Katalog nimmt den Tenant nur aus dem Bearer-Token, nie aus der Anfrage. Ihr Tenant ist der einzige Namespace. Eine Anfrage nach dem Namespace oder einer Tabelle eines anderen Tenants beantwortet er mit 404, genau wie bei einer Tabelle, die es nicht gibt. So lassen sich Tenants nicht ausforschen.
+- **Doppelt schreibgeschützt.** Der Katalog nimmt nur `GET` und `HEAD` an (alles andere ergibt 405), und jeder Objektspeicher-Schlüssel erlaubt nur `GetObject`, das Auflisten der Präfixe Ihres Tenants und `GetBucketLocation`. Schreiben und Löschen verbietet schon die Policy.
+- **Keine Schreib-Geheimnisse in Metadaten.** Tabellenmetadaten werden ohne `s3.*`-, `aws.*`- oder `client.*`-Eigenschaften ausgeliefert. Die Zugangsdaten in einer Katalog-Antwort sind die Ihres Lake-Benutzers.
+- **Geheimnisse im Ruhezustand.** IoT Breeze speichert einen Hash des Bearer-Tokens, nie das Token. Ein statisches S3-Secret wird verschlüsselt gespeichert (AES-256-GCM).
+- **Widerruf.** Rotieren, Deaktivieren oder Löschen eines Lake-Benutzers stoppt sein Bearer-Token sofort. Was mit bereits ausgegebenen Schlüsseln geschieht, hängt von der Form ab:
+
+| Form | Was das Tool bekommt | Nach Deaktivieren oder Löschen |
+| --- | --- | --- |
+| **Statischer Schlüssel** (`static`) | Ein dauerhaftes, schreibgeschütztes S3-Schlüsselpaar, einmal angezeigt und vom Katalog auch mit jeder Tabelle ausgegeben. | Der Schlüssel wird im Objektspeicher sofort deaktiviert oder gelöscht. |
+| **Kurzlebig** (`short_lived`) | Nur das Bearer-Token. Der Katalog gibt mit jeder Tabelle AWS-STS-Sitzungsschlüssel aus, die 15 Minuten gelten. | Bereits ausgegebene Sitzungsschlüssel funktionieren, bis sie ablaufen, höchstens 15 Minuten. |
+
+Welche Formen Sie anlegen können, hängt vom Objektspeicher ab: RustFS-Installationen geben nur die Form **Statischer Schlüssel** aus, AWS-STS-Installationen nur die Form **Kurzlebig**. Wählen Sie keine Form, um die Vorgabe der Installation zu bekommen.
+
+## Wie Sie sich verbinden {#choosing-how-to-connect}
+
+| Sie möchten | Nutzen Sie |
+| --- | --- |
+| Interaktive Analyse, Notebooks, Dashboards in DuckDB oder Python | Den Iceberg-REST-Katalog. Siehe [Analyse-Tool verbinden](./connect-tools.mdx). |
+| Große Batch-Jobs | Spark oder Trino am Iceberg-REST-Katalog. |
+| Eine Antwort aus einem Skript oder Webhook, ohne Client-Bibliothek | [SQL über HTTP](./sql-endpoint.mdx), wenn Ihr Betreiber es eingeschaltet hat. |
+| Einen Ordner-Mount, etwa eine OneLake-Verknüpfung in Microsoft Fabric | Einen Lake-Benutzer der Form **Statischer Schlüssel** auf den Tabellenordner. Vorschau, siehe [Analyse-Tool verbinden](./connect-tools.mdx#microsoft-fabric-preview). |
+
+## Grenzen {#limits}
+
+- Kopien, die Sie anlegen, müssen Sie selbst löschen. Wenn IoT Breeze ein Thing löscht oder Aufbewahrungsfristen anwendet, ändern sich die gemeinsamen Tabellen. Daten, die Sie in ein anderes System exportiert haben, bleiben dort.
+- Führen Sie nie Iceberg-Wartung (`expire_snapshots`, `remove_orphan_files`) auf diesen Tabellen aus. Die Schlüssel können nicht schreiben, und IoT Breeze pflegt die Tabellen.
+- Raten und Größen sind begrenzt. Siehe [Limits, Nutzung und Fehler](./limits-and-errors.mdx).
+
+## Verwandte Seiten {#related}
+- [Lake-Benutzer anlegen und verwalten](./lake-users.mdx) · [Tabellen und Spalten](./tables-and-columns.mdx) · [Lake Connect betreiben](./operate/index.mdx)

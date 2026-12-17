@@ -1,0 +1,112 @@
+---
+title: Eine Regel löst nicht aus
+description: Herausfinden, warum eine Regel still bleibt, von ausgeschalteten Regeln und fehlenden Auslösern über den Zustand des Auslösers, Bedingungen und verspätete Messwerte bis zu abgeschalteten Aktionen.
+sidebar_position: 4
+type: how-to
+app:
+  routes: ["/automation/rule-designer", "/automation/rule-designer/:id", "/monitor/events"]
+  primary: ["/monitor/events"]
+translated_from: 515fd96
+---
+
+Finden Sie heraus, warum eine Regel nicht tut, was Sie erwarten, wenn Daten eintreffen. Wie Regeln, Auslöser und Aktionen zusammenspielen, steht unter [Regeln, Aktionen und Berichte](../automate/rules-actions-reports.mdx).
+
+## Symptome {#symptoms}
+
+- Ein Wert überschreitet Ihr Limit, und es folgt keine Benachrichtigung, kein Event, keine E-Mail und kein Webhook.
+- Die Regel hat einmal ausgelöst und nie wieder.
+- Die Regel löst aus, aber eine ihrer Aktionen tut nichts.
+
+## In dieser Reihenfolge prüfen {#check-in-this-order}
+
+### 1. Die Regel ist live und die Änderung veröffentlicht {#1-the-rule-is-live-and-the-change-is-published}
+
+Öffnen Sie **Automatisierung › Regeln**. Die Liste zeigt **Aktiv** oder **Inaktiv**. Öffnen Sie die Regel: Die Statusanzeige in der Kopfzeile zeigt **Live**, **Aus** oder **Noch nicht live**.
+
+- **Noch nicht live**: Die Regel hat keine veröffentlichte Version. Wählen Sie **Veröffentlichen** und dann **Veröffentlichen und einschalten**.
+- **Aus**: Eine Version ist veröffentlicht, aber die Regel ist ausgeschaltet. Wählen Sie **Einschalten**.
+- Sie haben eine Live-Regel bearbeitet, aber das alte Verhalten bleibt: Ihre Änderungen sind ein Entwurf, bis Sie **Veröffentlichen** wählen. Die Kopfzeile zählt die Änderungen, die noch nicht live sind. Ist eine andere Version live, wählen Sie **Veröffentlichen und live schalten**, oder schalten Sie die Version über die Statusanzeige live.
+
+Von einer Regel ist jeweils eine Version live. Siehe [Eine Regel versionieren, vergleichen und testen](../automate/rule-versions-and-testing.mdx).
+
+### 2. Der Flow ist vollständig {#2-the-flow-is-complete}
+
+Solange der Flow unvollständig ist, zeigt die Kopfzeile eine Schaltfläche mit den Problemen, zum Beispiel **2 Probleme**, und **Veröffentlichen** ist deaktiviert. Wählen Sie die Schaltfläche, um zu sehen, was zu beheben ist:
+
+- **Fügen Sie eine Bedingung und einen Auslöser hinzu: Eine Regel braucht beides**
+- **Verbinden Sie jede Bedingung mit einem Auslöser**
+- **Fügen Sie nach jedem Auslöser eine Aktion hinzu**
+- **Fügen Sie eine Ereignis-Aktion hinzu: Eine Regel braucht sie, um festzuhalten, wann sie ausgelöst hat**
+- **Vervollständigen Sie die Karte mit dem Warnhinweis**
+
+Eine Regel ist eine Kette aus **Ziele**, **Bedingung**, **Auslöser** und Aktionen. Aktionen laufen nur nach einem Auslöser.
+
+### 3. Die Daten sind im Geltungsbereich {#3-the-data-is-in-scope}
+
+Wählen Sie die Karte **Ziele** und prüfen Sie den Thing-Typ oder die Tags. Der Bereich zeigt, wie viele Thing-Typen und Things passen. Das Thing, das Daten gesendet hat, muss eines davon sein. Prüfen Sie dann, ob sein Datensatz den Messwert enthält, den die Bedingung liest. Ein Datensatz ohne den Messwert trifft nie auf eine Zeile zu. Kommen keine Daten an, siehe [Ein Gerät zeigt kein Signal](./no-signal.mdx).
+
+### 4. Der Auslöser lässt sie laufen {#4-the-trigger-lets-it-run}
+
+Die Karte **Auslöser** macht aus „Bedingung trifft zu“ ein „Aktionen ausführen“. Prüfen Sie, wie sie läuft.
+
+| Aktionen ausführen | Läuft | Typische Überraschung |
+| --- | --- | --- |
+| **Jedes Mal, wenn die Bedingung zutrifft** | Bei jedem passenden Messwert | Zu viele Läufe, nicht zu wenige. |
+| **Einmal, dann pausieren** | Einmal, dann erst wieder nach Ablauf der Pause | Treffer während der Pause werden übersprungen, auch wenn die Bedingung zwischendurch nicht mehr zutraf. |
+| **Wenn sie eine Zeit lang zutrifft** | Sobald die Bedingung so lange zutrifft, dann jedes Mal wieder nach dieser Zeit | Eine kürzere Phase führt nie zu einem Lauf. |
+| **Nach mehreren Messwerten in Folge** | Nach so vielen passenden Messwerten in Folge | Ein einziger nicht passender Messwert startet die Zählung neu. |
+| **Wenn sie beginnt und wenn sie endet**, **Beginn** | Wenn die Bedingung zu gelten beginnt | Sie galt schon, bevor Sie die Regel veröffentlicht oder geändert haben. Sie läuft erst nach einem nicht passenden Messwert wieder. |
+| **Wenn sie beginnt und wenn sie endet**, **Ende** | Wenn die Bedingung nicht mehr zutrifft | Solange die Bedingung zutrifft, passiert nichts. |
+
+Mit **Nur einmal pro Phase** läuft ein Auslöser nach Dauer oder nach Messwerten in Folge einmal und wartet dann, bis die Bedingung nicht mehr zutrifft.
+
+Um einen Auslöser bei Beginn zu testen, senden Sie einen Wert, der die Bedingung nicht erfüllt, dann einen, der sie erfüllt. Siehe [Ein Gerät simulieren](../connect/simulate.mdx).
+
+### 5. Die Bedingung trifft zu {#5-the-condition-matches}
+
+Wählen Sie die Karte **Bedingung**.
+
+- Wählen Sie **Messwert ausprobieren**, um die Bedingung gegen einen Messwert eines der Things der Regel zu prüfen. Die Antwort lautet **Würde ausgeführt.** oder **Würde nicht ausgeführt:** mit dem Grund.
+- Eine Zeile über ein Zeitfenster zeigt **Braucht Messwerte aus 15m, bevor sie zutreffen kann**. Ein neues Thing oder ein Zeitfenster, das länger ist als sein Verlauf, trifft nicht zu. Dasselbe gilt für **Steigt** und **Fällt**.
+- Mit **alle** muss jede Zeile zutreffen.
+- Die Karte führt bearbeitetes GRL aus: Sie zeigt **Der Baukasten ist gesperrt**. Nur das GRL läuft. In GRL liefert das Lesen eines fehlenden Felds `0`, `""` oder `false`. Sichern Sie es mit dem passenden `Has`-Aufruf ab.
+
+Messwerte und Funktionen: [Regelbedingungen und Funktionen](../automate/conditions.mdx).
+
+### 6. Der Messwert kam rechtzeitig an {#6-the-reading-arrived-in-time}
+
+Ein Messwert, der viel später als sein eigener Zeitstempel ankommt, wird gespeichert, aber keine Regel handelt danach: kein Event, keine Änderung am Auslöser, keine Aktion. Das passiert, wenn ein Gerät oder Gateway gepufferte Daten sendet, nachdem es offline war, oder wenn seine Uhr falsch geht. **Überwachung › Fehler** führt ihn als **Verspäteter Messwert von Regeln ignoriert**. Siehe [Pipeline-Fehler](../watch/errors.mdx).
+
+### 7. Die Aktionen sind eingeschaltet und vollständig {#7-the-actions-are-on-and-complete}
+
+Die Regel läuft, aber nichts erreicht Sie:
+
+- Aktion **Ereignis**: Öffnen Sie **Überwachung › Events** und suchen Sie das Event. Sie sehen es eventuell nicht, wenn die **Gruppen** des Event-Typs keine Ihrer Gruppen enthalten. Prüfen Sie dann den Tab **Aktionen** dieses Event-Typs unter **Alarmierung › Ereignistypen**. Eine dort hinzugefügte Aktion wird mit ausgeschaltetem Schalter **Aktiv** angelegt. Eine ausgeschaltete Aktion läuft nicht.
+- **Benachrichtigung**: **An** muss Sie oder eine Ihrer Gruppen enthalten. Eine Benachrichtigung erreicht nur Personen, die das Thing sehen dürfen.
+- **E-Mail**, **Benachrichtigung**, **Kanalnachricht** mit **Solange es zutrifft, erinnern**: Die Aktion wiederholt sich höchstens so oft, solange die Bedingung zutrifft. **Automatisierung › Aktionen** zeigt solche Läufe mit dem letzten Ergebnis **Zurückgehalten**.
+- **Webhook**: Ein `405` bedeutet, dass die Methode falsch ist, `401` oder `403` die Anmeldung, und ein Timeout, dass der Empfänger nicht rechtzeitig geantwortet hat. Ein Lauf mit **Abgelehnt** oder **Blockiert** wurde nie gesendet. Siehe [Aus einer Regel ein anderes System aufrufen](../automate/webhook-from-rule.mdx).
+- **Benachrichtigungskanal**: Prüfen Sie, ob der Kanal eingeschaltet ist und seine Filter die Nachricht durchlassen. Siehe [Eine Alarm-E-Mail kommt nie an](./email-not-arriving.mdx).
+
+**Automatisierung › Aktionen** zeigt das **Letzte Ergebnis** jeder Aktion, mit dem Fehlertext eines fehlgeschlagenen Laufs. Siehe [Aktionen und Destinationen](../automate/actions.mdx).
+
+Ein Event, das eine Episode beendet, etwa wenn ein Thing wieder online ist, führt keine Aktionen des Event-Typs aus.
+
+### 8. Wo ein Lauf oder ein Fehler erscheint {#8-where-a-run-or-a-failure-shows}
+
+- **Events**: Ein Lauf der Regel zeichnet ein Event auf. Öffnen Sie es unter **Überwachung › Events**. **Grund der Auslösung** zeigt die Zeit des Messwerts, wann er ankam, die Uhr, die der Auslöser verwendet hat, die letzten Messwerte der Bedingung und den Zustand des Auslösers davor und danach.
+- **Fehler dieser Regel**: Öffnen Sie im Regel-Designer den Bereich unter dem Canvas. Der Tab listet die letzten Fehler der Regel, und **Alle Fehler dieser Regel** öffnet sie unter **Überwachung › Fehler**. Solange die Regel immer wieder fehlschlägt, zeigt der Bereich **Regel schlägt fehl** und wie viele Läufe fehlgeschlagen sind.
+- **Überwachung › Fehler**: Filtern Sie nach **Regel**. **Regel ausgelassen** bedeutet, dass die Regel einen Fehler hat, etwa eine when-Klausel, die sich nicht übersetzen lässt, und nicht läuft, bis Sie ihn beheben und erneut veröffentlichen. **Regel fehlgeschlagen** bedeutet, dass sie bei einem Messwert fehlgeschlagen ist.
+
+## Immer noch nicht gelöst? {#still-stuck}
+
+Schreiben Sie an info@nimbit.de mit:
+
+- dem Namen Ihres Arbeitsbereichs, dem Namen der Regel und dem, was ihre Statusanzeige zeigt,
+- dem Thing, das sie hätte auslösen sollen, und der Zeit des Messwerts mit Zeitzone,
+- dem Messwert, den Sie gesendet haben, zum Beispiel `temperature` mit `26`,
+- einem Screenshot der Karten **Bedingung** und **Auslöser**.
+
+## Verwandte Seiten {#related}
+
+- [Alarmieren, wenn ein Wert eine Grenze überschreitet](../automate/threshold-alert.mdx) · [Aktionstypen](../automate/action-types.mdx)
+- [Event-Typen](../watch/event-types.mdx)

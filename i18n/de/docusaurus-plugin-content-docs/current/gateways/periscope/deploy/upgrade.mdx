@@ -1,0 +1,64 @@
+---
+title: Eine Box aktualisieren
+description: Ein neueres, geprüftes Periscope-Release auf einer laufenden Box installieren, über seinen Digest oder Hash, und ihren Zustand behalten.
+sidebar_position: 6
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+translated_from: ea70630
+---
+
+Bringen Sie eine laufende Box auf ein neueres Periscope-Release. Sie prüfen das Release, installieren es erneut mit seinem Digest oder Hash, und die Box behält ihren Zustand, ihre Gateway-Identität und ihre gepufferten Werte. Wie Releases signiert werden, erklärt [Periscope sicher aktualisieren](./updates-and-signed-releases.mdx).
+
+## Voraussetzungen {#before-you-start}
+
+- Das neue Release vom NimBit-Support: seine Version und sein Image-Digest oder das SHA-256 des Binarys.
+- Das Release geprüft: die Signatur des Images mit cosign oder den Hash des Binarys gegen das signierte Release-Dokument. Siehe [Ein Release vor der Installation prüfen](./updates-and-signed-releases.mdx#check-a-release-before-you-install-it).
+- root-Zugriff auf die Box und das Installationsskript `install.sh` des neuen Release.
+- Beginnen Sie mit einer Box. Aktualisieren Sie die anderen, wenn sie **Online** ist und ihre Things Werte erhalten.
+
+## Schritte {#steps}
+
+1. Sichern Sie das [State-Verzeichnis](./state-and-backup.mdx) der Box, bei gestopptem Agent für eine konsistente Kopie.
+2. Prüfen Sie die Konfiguration, bevor die neue Version sie ausführt. Sie kann eine Einstellung ablehnen, die die alte Version akzeptiert hat:
+
+   ```sh
+   periscope validate -config /etc/periscope/periscope.toml
+   ```
+
+   Führen Sie es mit dem neuen Binary oder Image aus. Eine Konfiguration, die es ablehnt, würde nicht starten; beheben Sie das zuerst.
+3. Installieren Sie das neue Release in der Form, die die Box schon verwendet:
+   - **Podman Quadlet**: `sudo ./install.sh --digest sha256:<new digest> --version <new version>`. Das Skript schreibt das Image der Unit neu und startet `periscope` neu.
+   - **Docker**: Entfernen Sie den Container und starten Sie ihn mit dem neuen Digest und demselben Volume neu, wie unter [Periscope in einem Container betreiben](./run-in-a-container.mdx). Der Zustand bleibt im Volume.
+   - **Docker Compose**: Setzen Sie `PERISCOPE_IMAGE` auf den neuen Digest und führen Sie `docker compose up -d` aus.
+   - **Binary mit systemd**: `sudo ./install.sh --form binary --version <new version> --binary <file> --sha256 <sha256>`. Das Skript stellt `/opt/periscope/current` auf das neue Release um, behält das alte als `/opt/periscope/previous` und startet den Dienst neu.
+4. Prüfen Sie die Version:
+
+   ```sh
+   periscope version
+   ```
+
+   Ein veröffentlichter Build gibt seine Release-Version aus.
+5. Aktualisieren Sie jede weitere Box auf dieselbe Weise.
+
+## Zum vorigen Release zurückkehren {#go-back-to-the-previous-release}
+
+- **Binary mit systemd**: `sudo ./install.sh --form binary --version <previous version>`. Das Release liegt noch unter `/opt/periscope/releases/`.
+- **Container-Formen**: Installieren Sie den vorigen Digest auf dieselbe Weise wie den neuen.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+In IoT Breeze ist das Gateway **Online**, und seine Karte **Datenverkehr** zeigt **Nachrichten pro Minute** über null und **Verworfen pro Minute** bei 0. Auf der Box endet `periscope verify -since 5m` mit 0. Siehe [Prüfen, ob Daten angekommen sind](../verify.mdx). Die Zustandsmeldung des Gateways meldet die neue Version.
+
+## Wenn es nicht klappt {#if-it-doesnt-work}
+
+- **Das Quadlet-Skript meldet, dass die Einstellung des Updaters das Image überschreibt**: Die Box wurde mit `periscope-updater` eingerichtet, und das Skript ändert nichts, was läuft. Siehe [Periscope sicher aktualisieren](./updates-and-signed-releases.mdx#the-updater-not-usable-yet).
+- **`exists with other bytes: a release is never rewritten`**: Ein Binary dieser Version ist schon mit anderem Inhalt installiert. Prüfen Sie, ob Sie die richtige Datei haben; ein anderes Binary braucht eine neue Version.
+- **Der Agent startet nach dem Update nicht**: Lesen Sie `journalctl -u periscope` oder `docker logs periscope`. Eine abgelehnte Einstellung wird mit ihrem Schlüssel genannt. Kehren Sie zum vorigen Release zurück, beheben Sie die Konfiguration und versuchen Sie es erneut.
+
+Eine Box, die sich noch mit einem Servicekonto statt als Gateway anmeldet, wird gesondert umgestellt; siehe [Eine Box von einem Servicekonto auf ein Gateway umstellen](./move-to-a-gateway.mdx).
+
+## Verwandte Seiten {#related}
+
+- [Periscope sicher aktualisieren](./updates-and-signed-releases.mdx) · [Eine Box ersetzen](./replace-a-box.mdx)
+- [Gateway-Referenz](../../gateway-reference.mdx)

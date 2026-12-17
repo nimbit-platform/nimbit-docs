@@ -1,0 +1,127 @@
+---
+title: Regelbedingungen und Funktionen
+sidebar_position: 7
+description: Der Baukasten für Bedingungen einer Regel, seine Messwerte und Vergleiche und die GRL-Funktionen dahinter.
+type: reference
+app:
+  routes: ["/automation/rule-designer/:id"]
+translated_from: 515fd96
+---
+
+Die Karte **Bedingung** einer Regel bauen Sie im **Baukasten** als Sätze. IoT Breeze übersetzt sie in einen GRL-Ausdruck, den die Regel-Engine ausführt. Wo erweiterte Regeln eingeschaltet sind, können Sie im Tab **GRL** diesen Ausdruck sehen und bearbeiten.
+
+## Baukasten {#builder}
+
+Die Karte beginnt mit **Wenn alle davon zutreffen**. Wählen Sie **alle**, um auf **mindestens eine** umzustellen. Jede Zeile ist ein Satz: ein Messwert, wie er gelesen wird, ein Vergleich und womit verglichen wird.
+
+- **Bedingung hinzufügen** fügt eine Zeile hinzu.
+- **Gruppe hinzufügen** fügt eine verschachtelte Gruppe mit eigenem **alle** oder **mindestens eine** hinzu. Mit **Optionen der Gruppe** ändern oder entfernen Sie sie.
+- **Optionen der Bedingung** an einer Zeile entfernt sie.
+- Schalten Sie **Auch Messwerte anzeigen, die nur manche Things haben** ein, um einen Messwert zu wählen, den nicht jedes Ziel-Thing sendet.
+
+Eine Zeile trifft nur zu, wenn der Messwert im Datensatz enthalten ist. Ein Datensatz ohne den Messwert trifft nie auf die Zeile zu.
+
+Ist die Bedingung vollständig, zeigt die Karte **Bereit zur Ausführung.** Nutzt sie gespeicherten Verlauf, nennt sie zusätzlich, welche Messwerte sie liest.
+
+### Wie gelesen wird {#how-to-read-it}
+
+| Gruppe | Option | Was die Zeile vergleicht |
+| --- | --- | --- |
+| **Messwert** | **Jetzt** | Den Wert des aktuellen Messwerts. Das ist die Vorgabe. |
+| | **Änderung seit dem vorigen Messwert** | Den aktuellen Wert minus den vorigen. |
+| | **Zeit seit dem vorigen Messwert** | Die Sekunden zwischen dem vorigen Messwert und diesem. |
+| **Über ein Zeitfenster** | **Durchschnitt**, **Minimum**, **Maximum**, **Summe**, **Anzahl Messwerte** | Den Wert über das Zeitfenster, einschließlich des aktuellen Messwerts. |
+| | **Trend pro Stunde** | Die Änderung nach der Methode der kleinsten Quadrate über das Zeitfenster, in Einheiten pro Stunde. |
+| **Richtung** | **Steigt**, **Fällt** | Ob der Messwert über das Zeitfenster gestiegen oder gefallen ist, optional um mehr als eine **Mindeständerung**. |
+
+Text- und Wahr/Falsch-Messwerte bieten nur **Jetzt**. **Steigt** und **Fällt** sind für sich wahr oder falsch, deshalb hat die Zeile keinen Vergleich.
+
+**Zeitfenster** bietet `1m`, `5m`, `15m`, `30m`, `1h`, `6h` und `24h`, oder Sie tippen eine Dauer wie `90s` oder `1h30m`. Die Vorgabe ist `15m`. Eine Zeile über ein Zeitfenster zeigt **Braucht Messwerte aus 15m, bevor sie zutreffen kann**: Sie trifft erst zu, wenn der gespeicherte Verlauf das Zeitfenster abdeckt.
+
+### Vergleiche {#comparisons}
+
+| Messwert | Vergleiche |
+| --- | --- |
+| Zahl | **ist über**, **ist unter**, **ist mindestens**, **ist höchstens**, **ist**, **ist nicht**, **liegt zwischen**, **ist teilbar durch**, **lässt beim Teilen durch** |
+| Text | **ist**, **ist nicht**, **enthält**, **enthält nicht**, **beginnt mit**, **endet mit**, **ist eines von**, **ist keines von** |
+| Wahr/Falsch | **ist**, dann wahr oder falsch |
+
+### Vergleichen mit {#compare-with}
+
+| Option | Angeboten für | Vergleicht mit |
+| --- | --- | --- |
+| **Ein Wert** | Jede Zeile | Einem Wert, den Sie eingeben, in der Einheit des Messwerts. |
+| **Ein anderer Messwert** | **Jetzt** | Einem anderen Messwert aus demselben Datensatz. |
+| **Der vorige Messwert** | **Jetzt** bei einer Zahl | Dem vorigen Messwert oder dem Messwert eine Anzahl **Messwerte zurück**. |
+| **Dasselbe Zeitfenster früher** | Einer Lesart über ein Zeitfenster | Demselben Zeitfenster, **Zurückverschoben um** eine Dauer. Die Vorgabe ist 1 Stunde, so vergleichen Sie diese Stunde mit der davor. |
+
+Vergleiche mit mehreren Werten, etwa **liegt zwischen** oder **ist eines von**, nehmen nur Werte. Für **ist über**, **ist unter**, **ist mindestens** und **ist höchstens** gegen einen Messwert oder einen früheren Messwert legt **Unterschied** fest: **Um mehr als** einen Betrag oder **Um mehr als %**.
+
+### Messwert ausprobieren {#try-a-reading}
+
+**Messwert ausprobieren** unten an der Karte prüft die Bedingung gegen einen Messwert eines der Things der Regel, gefüllt aus seinem Verlauf der letzten 24 Stunden. Sie können jeden Wert ändern und erneut **Ausprobieren** wählen. Die Antwort lautet **Würde ausgeführt.** oder **Würde nicht ausgeführt:** mit dem Grund. **Neuester Messwert** lädt die neuesten Werte des Things.
+
+## Tab GRL {#grl-tab}
+
+Der Tab **GRL** erscheint nur, wo erweiterte Regeln für Ihre Installation eingeschaltet sind. Er zeigt den aus dem Baukasten erzeugten Ausdruck: **Aus dem Baukasten erzeugt. Eine Bearbeitung sperrt den Baukasten.** Wählen Sie **GRL bearbeiten**, um ihn zu ändern. Solange das GRL bearbeitet ist, zeigt die Karte **Der Baukasten ist gesperrt**. **Zurück zum Baukasten** verwirft die Bearbeitung, nachdem Sie mit **Bearbeitung verwerfen** bestätigt haben.
+
+Enthält eine Bedingung bearbeitetes GRL und sind erweiterte Regeln ausgeschaltet, zeigt die Karte das GRL schreibgeschützt.
+
+Der Editor öffnet sich als **Grule-when-Klausel**. Wählen Sie **Testen**, um den Ausdruck gegen eine Beispiel-JSON-Payload zu prüfen. Er meldet **Gültig** oder **Ungültiger Ausdruck**. **Testen** hat keinen Verlauf, daher lesen sich Fensterfunktionen als fehlend: Testen Sie sie stattdessen mit **Messwert ausprobieren** oder im Bereich **Test**.
+
+```
+event.HasNumeric("temperature") && event.Numeric("temperature") > 25.0
+```
+
+Die Daten des Things sind das Objekt `event`. Operatoren sind `&&`, `||`, `!`, `==`, `!=`, `<`, `<=`, `>`, `>=` und `%`. Sichern Sie jeden Lesezugriff mit dem passenden `Has`-Aufruf ab: Das Lesen eines fehlenden Felds liefert `0`, `""` oder `false`, keinen Fehler.
+
+### Felder lesen {#reading-fields}
+
+| Funktion | Liefert | Wenn fehlend oder anderer Typ |
+| --- | --- | --- |
+| `event.HasField("m")` | true, wenn das Feld existiert, beliebiger Typ | false |
+| `event.HasNumeric("m")`, `event.HasString("m")`, `event.HasBool("m")` | true, wenn das Feld mit diesem Typ existiert | false |
+| `event.Numeric("m")` | Zahl | `0` |
+| `event.Str("m")` | Zeichenkette. Unterstützt `.HasPrefix("x")`, `.HasSuffix("x")` und `.Contains("x")`. | `""` |
+| `event.Bool("m")` | Boolescher Wert | `false` |
+
+### Identität, Tags und Labels {#identity-tags-and-labels}
+
+| Funktion | Liefert |
+| --- | --- |
+| `event.DeviceID()`, `event.ThingType()`, `event.Tenant()`, `event.Timestamp()` | Das Thing, seinen Thing-Typ, den Arbeitsbereich und die Zeit des Messwerts. |
+| `event.HasTag("k")`, `event.TagValue("k")` | Ob der Datensatz oder das Thing das Tag `k` trägt, und seinen Wert. |
+| `event.HasLabel("l")` | Ob das Thing das Label trägt. |
+
+### Fensterfunktionen {#window-functions}
+
+`m` ist ein Messwertname, `w` und `offset` sind Dauer-Zeichenketten wie `"15m"`, `n` ist eine ganze Zahl ab 1, und `minDelta` ist eine Zahl ab 0.
+
+| Funktion | Bedeutung |
+| --- | --- |
+| `event.Avg(m, w)`, `Min`, `Max`, `Sum`, `Slope`, `Count` | Der Wert der Samples von `w` vor dem aktuellen Messwert bis zu ihm, plus der aktuelle Wert. `Slope` ist pro Sekunde; der **Trend pro Stunde** des Baukastens ist `Slope` mal 3600. `Count` liefert eine ganze Zahl. Leere Zeitfenster liefern `0`. |
+| `event.Avg(m, w, offset)` und dasselbe für die anderen | Dasselbe über das Zeitfenster, das `offset` früher endet. Der aktuelle Wert ist nicht enthalten. |
+| `event.HasPrev(m)`, `event.HasPrev(m, n)` | Ob das n-te vorige Sample existiert. `n` ist standardmäßig 1. |
+| `event.Prev(m)`, `event.Prev(m, n)` | Sein Wert. |
+| `event.Delta(m)` | Aktueller Wert minus voriges Sample. `0`, wenn eines fehlt. |
+| `event.Span(m, n)` | Sekunden vom n-ten vorigen Sample bis zum aktuellen Messwert, als Dezimalzahl. |
+| `event.Rising(m)`, `event.Rising(m, minDelta)` | True, wenn der Messwert über das Standard-Zeitfenster der Plattform für den Thing-Typ um mehr als `minDelta` gestiegen ist. |
+| `event.RisingFor(m, w)`, `event.RisingFor(m, w, minDelta)` | Dasselbe über das angegebene Zeitfenster. |
+| `event.Falling(m)`, `event.FallingFor(m, w)` | Gegenstück zu den Funktionen für Anstieg. |
+
+```
+event.Count("temperature", "1h") >= 10 && event.Avg("temperature", "1h") > event.Avg("temperature", "1h", "1h") + 2.0
+```
+
+Regeln für Argumente:
+
+- Messwertnamen, Dauern, `n` und `minDelta` müssen Literale sein. Eine Variable oder ein verschachtelter Aufruf wird nicht akzeptiert.
+- Dauern sind Go-Dauern: `"30s"`, `"15m"`, `"2h"`.
+- Vergleichen Sie `Span` mit einer Dezimalzahl wie `900.0`. Vergleichen Sie `Count` mit einer ganzen Zahl.
+- Fensterfunktionen nutzen nur numerische Samples. Es gibt keinen Verlauf von Zeichenketten oder booleschen Werten.
+
+## Verwandte Seiten {#related}
+
+- [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx)
+- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)
+- [Aktionstypen](./action-types.mdx)

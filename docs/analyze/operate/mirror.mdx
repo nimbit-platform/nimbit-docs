@@ -1,0 +1,86 @@
+---
+title: Mirror a tenant to another bucket
+sidebar_label: Mirror to a bucket
+description: Run tsflux lake mirror to copy one tenant's Iceberg tables incrementally into a customer-owned S3 bucket with its own credentials.
+type: how-to
+sidebar_position: 6
+---
+
+Some customers want the tables in their own bucket instead of reading them through Lake Connect. `tsflux lake mirror` copies one tenant's tables into another S3 bucket and rewrites the Iceberg metadata to point there. Run it again, for example on a schedule, to copy only what changed.
+
+## Before you start
+
+- The tsflux configuration with the lake sink (`-conf`, else `$TSFLUX_APP_CONF`, else `config.yml`; or remote config). The source catalog is opened read-only, so tsflux can keep running.
+- A destination bucket that is **not** one of the lake's own buckets, and an access key for it that may read, write, list and delete under the destination prefix.
+- The destination endpoint, if it isn't AWS S3.
+
+## Steps
+
+1. Put the destination key in two environment variables. The command uses only these: it never falls back to the lake's own keys, endpoint or the pod's IAM role.
+
+   ```bash
+   export CUSTOMER_S3_AK=<access-key-id>
+   export CUSTOMER_S3_SK=<secret-access-key>
+   ```
+
+2. Run the mirror:
+
+   ```bash
+   tsflux lake mirror \
+     -tenant <tenant-id> \
+     -dest-bucket customer-lake \
+     -dest-prefix nimbit-export \
+     -dest-endpoint https://s3.example.com \
+     -dest-region eu-west-1 \
+     -dest-access-key-env CUSTOMER_S3_AK \
+     -dest-secret-key-env CUSTOMER_S3_SK \
+     -dest-path-style
+   ```
+
+3. Give the customer the destination path of each table (printed after `->`). Their tools read the latest `metadata/vN.metadata.json` there.
+
+## Options
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-tenant` | required | Tenant to mirror. |
+| `-dest-bucket` | required | Destination bucket. Must differ from every source bucket. |
+| `-dest-prefix` | none | Key prefix in the destination bucket. |
+| `-thing-type` | all tables | Mirror one table only. |
+| `-dest-endpoint` | AWS S3 | Destination S3 URL. Must be `https://`. |
+| `-dest-region` | `us-east-1` | Destination region. |
+| `-dest-access-key-env`, `-dest-secret-key-env` | required | Names of the environment variables holding the destination key. Both must be set and non-empty. |
+| `-dest-path-style` | off | Path-style addressing (RustFS, MinIO, OVH). |
+| `-dest-allow-http` | off | Allow an `http://` endpoint. |
+| `-dest-allow-private-endpoint` | off | Allow an endpoint on a private network (see below). |
+| `-concurrency` | `4` | Data files copied in parallel per table, at most 64. Negative values are refused. |
+| `-include-internal` | off | Also mirror the internal tables `__errors` and `__dedup` on a full run. |
+| `-conf` | see above | tsflux configuration file. |
+
+### Endpoint guard
+
+So that the mirror can't be pointed at internal services, a `-dest-endpoint` is refused if its host is `localhost`, ends in `.localhost` or `.internal`, is a cloud metadata name (`metadata`, `metadata.google.internal`, `instance-data`), or resolves to a loopback, link-local, private, CGNAT or multicast address. The check runs on the URL and again on every connection. For an on-premises bucket on a private network, add `-dest-allow-private-endpoint`.
+
+## What it does
+
+- **Incremental.** Each table's state is checkpointed in `<dest-prefix>/_mirror_state/<tenant>/<table>.json`. If the source snapshot hasn't changed, the table is `up_to_date` and nothing is written. Otherwise only new data files are copied, and manifests and `metadata.json` are rewritten with destination paths.
+- **Deletes follow.** Data files the source no longer uses (after compaction or deletion jobs) are deleted in the destination right after the new metadata is written. There is no grace period for readers still on the previous version. A full run also removes tables that no longer exist in the source.
+- **No overwrites.** Each `vN.metadata.json` is written only if it doesn't exist yet. Two overlapping runs, or a run after a lost checkpoint, fail for that table instead of overwriting.
+- **Tenant only.** Every source path is checked against the tenant's prefixes before it is read.
+- **One failure doesn't stop the run.** The remaining tables are mirrored, and the command exits non-zero.
+
+{/* TODO(product): -include-internal matches only the literal table names __errors and __dedup; per-table <uuid>__dedup exports are mirrored on every full run. Confirm the intended behavior. */}
+
+## Check that it worked
+
+One line per table, with status `mirrored`, `up_to_date`, `empty`, `removed` or `failed`:
+
+```text
+mirrored  <tenant-id>/<thing-type-uuid>  -> s3://customer-lake/nimbit-export/... (copied=12 skipped=30 manifests=2)
+up_to_date  <tenant-id>/__events  -> s3://customer-lake/nimbit-export/... (copied=0 skipped=0 manifests=0)
+```
+
+A failed table prints `(error: …)` and the run ends with `tsflux lake mirror: N of M tables failed`.
+
+## Related
+- [Move tables to the colocated layout](./relocate.mdx) · [Troubleshooting](./troubleshooting.mdx)

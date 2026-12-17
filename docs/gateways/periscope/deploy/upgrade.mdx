@@ -1,0 +1,63 @@
+---
+title: Upgrade a box
+description: Install a newer, checked Periscope release on a box that already runs, by its digest or hash, and keep its state.
+sidebar_position: 6
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+---
+
+Move a running box to a newer Periscope release. You check the release, install it again with its digest or hash, and the box keeps its state, its gateway identity and its queued values. How releases are signed is explained in [Update Periscope safely](./updates-and-signed-releases.mdx).
+
+## Before you start
+
+- The new release from NimBit support: its version, and its image digest or the binary's SHA-256.
+- The release checked: the image's signature with cosign, or the binary's hash against the signed release document. See [Check a release before you install it](./updates-and-signed-releases.mdx#check-a-release-before-you-install-it).
+- Root access on the box, and Periscope's install script, `install.sh`, of the new release.
+- Start with one box. Upgrade the others when it is **Online** and its things receive values.
+
+## Steps
+
+1. Back up the box's [state directory](./state-and-backup.mdx), with the agent stopped for a consistent copy.
+2. Check the new configuration before the new version runs it. It may refuse a setting the old version accepted:
+
+   ```sh
+   periscope validate -config /etc/periscope/periscope.toml
+   ```
+
+   Run it with the new binary or image. A configuration it refuses would not start; fix it first.
+3. Install the new release, in the form the box already uses:
+   - **Podman Quadlet**: `sudo ./install.sh --digest sha256:<new digest> --version <new version>`. The script rewrites the image of the unit and restarts `periscope`.
+   - **Docker**: remove the container and run it again with the new digest and the same volume, as in [Run Periscope in a container](./run-in-a-container.mdx). The state stays in the volume.
+   - **Docker Compose**: set `PERISCOPE_IMAGE` to the new digest and run `docker compose up -d`.
+   - **Binary with systemd**: `sudo ./install.sh --form binary --version <new version> --binary <file> --sha256 <sha256>`. The script switches `/opt/periscope/current` to the new release, keeps the old one as `/opt/periscope/previous` and restarts the service.
+4. Check the version:
+
+   ```sh
+   periscope version
+   ```
+
+   A released build prints its release version.
+5. Upgrade every other box the same way.
+
+## Go back to the previous release
+
+- **Binary with systemd**: `sudo ./install.sh --form binary --version <previous version>`. The release is still under `/opt/periscope/releases/`.
+- **Container forms**: install the previous digest the same way as the new one.
+
+## Check that it worked
+
+In IoT Breeze, the gateway is **Online** and its **Traffic** card shows **Messages per minute** above zero and **Discards per minute** at 0. On the box, `periscope verify -since 5m` exits 0. See [Verify that data arrived](../verify.mdx). The gateway's health message reports the new version.
+
+## If it doesn't work
+
+- **The Quadlet script prints that the updater's setting overrides the image**: the box was set up with `periscope-updater`, and the script changes nothing that runs. See [Update Periscope safely](./updates-and-signed-releases.mdx#the-updater-not-usable-yet).
+- **`exists with other bytes: a release is never rewritten`**: a binary of that version is already installed with other content. Check that you have the right file; a different binary needs a new version.
+- **The agent doesn't start after the upgrade**: read `journalctl -u periscope` or `docker logs periscope`. A refused setting is named with its key. Go back to the previous release, fix the configuration, and try again.
+
+A box that still signs in with a service account rather than as a gateway moves over separately; see [Move a box from a service account to a gateway](./move-to-a-gateway.mdx).
+
+## Related
+
+- [Update Periscope safely](./updates-and-signed-releases.mdx) · [Replace a box](./replace-a-box.mdx)
+- [Gateway reference](../../gateway-reference.mdx)

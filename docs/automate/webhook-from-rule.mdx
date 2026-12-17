@@ -1,0 +1,71 @@
+---
+title: Call another system from a rule
+sidebar_position: 5
+description: Add a Webhook action to a rule so IoT Breeze sends an HTTP request when its condition holds.
+type: how-to
+app:
+  routes: ["/automation/rule-designer/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Add a **Webhook** action to a rule so IoT Breeze sends an HTTP request that you define whenever the rule's trigger runs. To post IoT Breeze's own alert message to Teams, Slack or a webhook receiver instead, use a [notification channel](../watch/alert-channels.mdx).
+
+## Before you start
+
+- A rule with a **Targets**, **Condition** and **Trigger** card, for example the one in [Alert when a value crosses a limit](./threshold-alert.mdx).
+- The URL, method and sign-in details of the receiving system. If the receiver already has a destination under **Automation › Actions › Destinations**, use it: the destination keeps the base URL and the login. See [Actions and destinations](./actions.mdx).
+- To send through a destination, the Execute permission for destinations.
+
+## Steps
+
+1. Open **Automation › Rules** and open the rule. If the header shows **Edit**, select it.
+2. Select **+** on the **Trigger** card and choose **Webhook**. A trigger can run several actions.
+3. Under **Send to**, choose **Its own URL** or a destination.
+4. Choose the method and enter where to send:
+   - With **Its own URL**, enter the full URL. Write the scheme, host and port as fixed text: a rule step sends only to the origin of its URL. Placeholders work in the path and the query only. **Sent as** shows the URL as it will be sent.
+   - With a destination, enter only the path after the destination's base URL, or leave it empty to send to the base URL.
+5. On **Body**, enter the body for `POST`, `PUT` or `PATCH`. These methods require one. A `GET` request has no body. Use **Insert value** to add values of the reading or the thing.
+
+   ```json
+   {"source": "iot-breeze", "rule": "Room too warm"}
+   ```
+
+6. On **Headers**, add the headers the receiver needs. Add `Content-Type` with the value `application/json` when the body is JSON.
+7. With **Its own URL**, choose on **Authorization** how the call signs in: **None**, **Basic**, **Bearer**, **Query** or **OAuth2**. With a destination, the destination brings the login and the tab is not shown.
+8. Select **Send test request** and confirm with **Send test**. The receiver acts on a test request like on a real one. IoT Breeze shows the status and the time the receiver took to answer. Check that the receiver got it.
+9. Select **Publish**. If the rule is not live yet, choose **Publish and turn on**.
+
+<Screenshot
+  page="automate/webhook-from-rule"
+  id="01-webhook-request"
+  route="/automation/rule-designer/:id"
+  state="Webhook card panel: Send to Its own URL, method POST, URL filled in, Body tab with a JSON body, one header on Headers, the answer of Send test request below"
+  alt="The panel of a Webhook action in a rule"
+/>
+
+If the step keeps its own credentials, the panel shows **This step keeps its own credentials**. Select **Move to destination** to keep them once, encrypted, in a destination: choose **Existing destination** or **New destination** and select **Move**. Only the draft changes. The running rule keeps its credentials until you publish.
+
+{/* TODO(product): Which placeholder names can a Webhook action's URL, headers and body use when a rule fires it? Insert value offers groups Event, Measures, Rule and Thing; list the values per group. */}
+
+## Check that it worked
+
+Make the rule fire, for example with **Simulate device…** on a thing in scope. The receiver logs one request. If the trigger runs **When it starts and when it ends** on **Start**, it logs one per time the condition starts to hold, not one per reading.
+
+Under **Automation › Actions**, the step's row shows its **Last result**, for example **Sent** or **Failed**.
+
+## If it doesn't work
+
+- **The receiver never gets a request**: the rule is not **Live**, or its trigger did not run. See [A rule doesn't fire](../troubleshooting/rule-not-firing.mdx).
+- **The receiver answers 401 or 403**: the login does not match what it expects. Correct **Authorization**, or the destination's login, and select **Send test request** again.
+- **Saving or testing is refused because the host must be fixed**: a placeholder sits in the scheme, user info, host or port of the URL, or the URL holds a raw `{{{x}}}` or `{{& x}}`. Move the placeholder into the path or query and use `{{x}}`.
+- **The last result is Blocked or Refused**: nothing was sent. The row under **Automation › Actions** shows the reason. See [Where a webhook can send](./action-types.mdx#where-a-webhook-can-send). Fix the host in the URL and publish.
+- **The call fails with `REDIRECT_LIMIT`**: the receiver redirected more often than IoT Breeze follows. Use the final URL.
+- **The call fails with a gateway error**: a `405` means the method is wrong, and a timeout means the receiver did not answer in time. Failed runs also appear under **Monitoring › Errors**. See [Pipeline errors](../watch/errors.mdx).
+- **You see a request for every reading**: the trigger runs **Every time the condition holds**. Choose **Once, then pause** or **When it starts and when it ends**.
+
+## Related
+
+- [Action types](./action-types.mdx)
+- [Actions and destinations](./actions.mdx)
+- [Webhook payloads](../api/webhooks.mdx): the payload of a notification channel of type Webhook, which is different

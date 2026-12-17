@@ -1,0 +1,262 @@
+---
+title: Konfigurationsreferenz
+description: Jede Tabelle und jeder Schlüssel von periscope.toml mit Vorgaben, den Gateway-Einstellungen, dem Verhalten beim Neuladen und dem State-Verzeichnis.
+type: reference
+sidebar_position: 12
+app:
+  routes: ["/devices/gateways"]
+translated_from: 95000a2
+---
+
+Periscope liest eine TOML-Datei: `-config`, sonst `$PERISCOPE_CONFIG`, sonst `periscope.toml` im Arbeitsverzeichnis. Der Agent liefert seine vollständige Dokumentation, einschließlich jedes Plugin-Schlüssels, unter `http://<listen>/ui/docs` mit Suche aus. Sie ist im Binary enthalten, Sie können sie also an der Edge-Box ohne Internetzugang lesen.
+
+## Dateiregeln {#file-rules}
+
+- `${NAME}` in einem String-Wert wird durch die Umgebungsvariable `NAME` ersetzt, leer, wenn sie nicht gesetzt ist. Nur String-Werte werden expandiert, nie Schlüssel. Ein Wert mit Anführungszeichen, Backslash oder Zeilenumbruch wird abgelehnt.
+- Unbekannte Schlüssel sind überall Fehler. `periscope validate` gibt den aufgelösten Plan ohne Geheimnisse aus.
+- Dauern sind Strings in Go-Form: `"500ms"`, `"1s"`, `"1h"`. Eine bloße Zahl wird abgelehnt.
+- Ein Schlüssel, der eine Datei benennt, muss eine reguläre Datei von höchstens 16 MiB (Tag-Dateien, Registertabellen, Importe) oder 1 MiB (Konfigurationen, Zuordnungen) benennen. Relative Pfade werden gegen das Verzeichnis der Konfigurationsdatei aufgelöst.
+- Der Einrichtungsbildschirm der Web-Oberfläche schreibt in `periscope.toml`, wenn sie beschreibbar ist, sonst in das Overlay `state_dir/config.ui.toml`. `periscope.toml` gewinnt Schlüssel für Schlüssel.
+
+## `[agent]` {#agent}
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `name` | erforderlich | Connector-Name, `A-Za-z0-9_-`, 1 bis 64 Zeichen. Steht vor jeder Alternate-ID, außer bei einem Gateway, wo der Namespace davorsteht. Dient als Suffix der MQTT-Client-ID. |
+| `state_dir` | `/var/lib/periscope` | Wo der Agent seinen Zustand ablegt. Angelegt mit Modus 0700, Dateien 0600. |
+| `interval` | `1s` | Flush-Intervall des Batchers: Ausstehende Werte werden mindestens so oft geschrieben. |
+| `max_batch` | `100` | Ein Thing wird bei dieser Zahl ausstehender Werte vorzeitig geflusht. |
+| `discovery_interval` | `1h` | `serve`: wie oft neu erkannt und angewendet wird. |
+| `log_level` | `info` | `debug`, `info`, `warn` oder `error`. |
+| `log_encoding` | `json` | `json` oder `console`. |
+| `dry_run` | `false` | Im Probelauf starten: Nichts wird an die Plattform geschrieben, und kein Ausgang sendet. Der Plan bleibt in `plan.json`. |
+| `watch_config` | `true` | `serve`: neu laden, wenn sich `periscope.toml` oder das Overlay ändert. |
+| `health_interval` | `5m` | Nur Gateway: wie oft die Zustandsmeldung gesendet wird. von `1m` bis `5m`. Ein längeres Intervall wird abgelehnt: Das Gateway-Thing geht nach 15 Minuten ohne Meldung auf Offline und würde sonst flackern. Eine Änderung gilt ab der nächsten Meldung. |
+| `source_down_after` | `60s` | Die Quelle eines Eingangs gilt als `down`, sobald sie so lange gescheitert ist, `10s` bis `1h`. |
+| `source_down_polls` | `3` | Und mindestens so viele Versuche in Folge, `1` bis `1000`. Bis dahin ist die Quelle `reconnecting`. |
+| `source_rearm_after` | `60s` | Nur Gateway: So lange muss eine Quelle verbunden gewesen sein, bevor ihr nächster Ausfall ihre Things wieder als getrennt meldet, `0s` bis `1h`. |
+| `disconnect_events` | `true` | Nur Gateway: die Things einer Quelle, die `down` ist, sofort als getrennt melden statt erst bei ihrem Offline-Timeout. |
+| `allow_govarsel` | `false` | Die Umgebungsvariable `REMOTE_CONFIG_URL` akzeptieren. Auf Gateways, die NimBit liefert, nicht unterstützt, weil ihre Werte nicht signiert sind. Ohne diesen Schlüssel wird ein gesetztes `REMOTE_CONFIG_URL` abgelehnt; mit ihm warnt der Agent bei jedem Start. Nur in `periscope.toml`. |
+
+### `[agent.watchdog]` {#agentwatchdog}
+
+Wie sich der Agent am Leben hält. Die Vorgaben starten nichts neu, was gesund ist. Jeder Schlüssel wird beim Start gelesen; eine Änderung braucht einen Neustart. Was jede Ebene tut, steht unter [Periscope am Laufen halten](./keeping-it-alive.mdx).
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `exit_on_hang` | `true` | Den Prozess mit Exit-Status 75 beenden, wenn die Pipeline-Schleife `exit_after` lang steht, damit der Supervisor ihn neu startet. `false` meldet nur. |
+| `stall_after` | `45s` | So lange hat die Pipeline-Schleife nicht iteriert: Der Health-Check schlägt fehl und die systemd-Keep-alives hören auf. `10s` bis `1h`. |
+| `exit_after` | `5m` | Ein Stillstand dieser Länge beendet den Prozess. Mindestens `stall_after`. |
+| `disk_min_free_mb` | `64` | Unter diesem freien Platz im State-Verzeichnis meldet der Agent knappen Speicherplatz, und die Warteschlangen wachsen nicht weiter. Er beendet sich dafür nie. `-1` schaltet die Prüfung ab. |
+| `memory_limit_mb` | `0` | `0`: Die Speichergrenze des Containers stimmt den Agent nur ab. Über 0 (mindestens 32) beendet sich der Agent mit Exit-Status 76, nachdem er `memory_exit_after` lang über 95 % davon lag. |
+| `memory_exit_after` | `2m` | Wie lange der Prozess über 95 % von `memory_limit_mb` bleiben darf. |
+| `plugin_stuck_after` | `2m` | Ein so lange offener Plugin-Aufruf macht das Plugin hängend: Es wird in der Zustandsmeldung und im Log gemeldet. Jedes Plugin-Timeout muss 10 Sekunden davor enden. |
+| `plugin_recover_after` | `5m` | Ein so lange hängendes Plugin wird wiederhergestellt: Ein Eingang startet im Prozess neu, ein Ausgang beendet den Prozess mit Exit-Status 75. |
+| `boot_loop_after` | `3` | Nach so vielen schnellen Neustarts in Folge wartet der nächste Start, bevor die Pipeline startet. `-1` schaltet die Prüfung ab. |
+| `boot_loop_quick_run` | `2m` | Ein kürzerer Lauf zählt als schneller Neustart. |
+| `boot_loop_backoff_min`, `boot_loop_backoff_max` | `10s`, `5m` | Die erste Wartezeit, verdoppelt für jeden weiteren schnellen Neustart, und die längste Wartezeit. |
+
+Die Alternate-ID jedes Things beginnt mit `agent.name` – auf einem Gateway mit dem Namespace des Gateways – und kann den eigenen `mount` eines Eingangs enthalten. Eine Änderung legt neue Things an und benennt alte nie um. Wählen Sie sie vor dem ersten Anwenden.
+
+## `[ocb]` {#ocb}
+
+Die Verbindung zur Plattform. Mit einer `url` ist genau eine Zugangsdaten-Art erforderlich.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `url` | leer | Die Basis-URL der Plattform, etwa `https://nimbit.example.com`. |
+| `path_prefix` | `/ocb` | Zwischen `url` und `/rest/...`. Verwenden Sie `""`, wenn `url` direkt auf das Backend zeigt. |
+| `gateway` | `false` | Als das Gateway anmelden, das `periscope enroll -code` eingerichtet hat: eigener Schlüssel in `state_dir`, kein Passwort. Siehe unten. |
+| `email` | leer | Servicekonto-Modus: ein Benutzer Ihrer Organisation. |
+| `password` | leer | Das Passwort des Servicekontos, optional. Ohne es speichert `periscope enroll` eine Refresh-Sitzung. Ein Passwort ohne `email` wird abgelehnt. |
+| `token` | leer | Ein Bearer-Token, unverändert verwendet und nie erneuert. Für Tests. |
+| `timeout` | `30s` | Pro Anfrage. |
+| `mode` | `confirm` | `confirm`: Vorschläge warten auf eine Person. `zero-touch`: alles Vorgeschlagene wird angewendet. |
+| `mount` | leer | Pfadpräfix für alles, was dieser Agent erkennt, etwa `lenneform/werk-altena`. |
+| `levels` | `[]` | Namen für die Platzierungselemente, etwa `["site", "area", "line"]`. Kleinbuchstaben `a-z`, `0-9`, `_`. |
+| `features_ttl` | `10m` | Wie lange die Features der Organisation zwischengespeichert werden. |
+| `provisioner` | `ocb`, wenn `url` gesetzt ist, sonst `file` | Siehe die Tabelle unten. |
+| `allow_insecure` | `false` | `http://` zu einem Host akzeptieren, der nicht Loopback ist, für `url`, `[auth] url`, `[contexus] url` und `[nbq] url`. Zugangsdaten gehen dann im Klartext über die Leitung. |
+| `ca` | leer | Das CA-Bundle Ihrer Plattform (PEM): das aktuelle Root-Zertifikat und, vor einem Wechsel, das nächste. Der NimBit-Support oder Ihre Plattform-Administration liefert es mit dem Onboarding-Code. Erforderlich, um ein Gateway über `https://` einzurichten, und für MQTT über WebSocket. |
+
+Mit gesetztem `ca` vertraut die Box für Plattform, Identitätsverzeichnis, `tsflux`, `tsflux_stream`, `periscope verify` und den MQTT-Broker nur diesen Roots. Das eigene `tls_ca` und `tls_insecure` eines Ausgangs werden dann abgelehnt; auf einem Gateway wird `tls_insecure` in jedem Fall abgelehnt. Der Agent meldet den frühesten Ablauf des Bundles in der Zustandsmeldung und warnt ab 90 Tagen davor. Ein geändertes Bundle gilt ohne Neustart.
+
+`gateway = true` bedeutet:
+
+- Der Agent meldet sich mit einem eigenen Schlüsselpaar und ohne Passwort an. Sein Token gilt 5 Minuten und nur für das Plattform-Backend. Der Schlüssel ist ein Jahr gültig, und der Agent registriert den nächsten 30 Tage vor Ablauf selbstständig.
+- Der Namespace des Gateways steht statt `agent.name` vor jeder Alternate-ID: `<namespace>/<address>` oder `<namespace>/<input mount>/<address>`. `enroll` liest den Namespace und behält ihn in `gateway.json`. Bis die Plattform geantwortet hat, erkennt und wendet der Agent nichts an und fragt jede Minute erneut. Eine Plattform ohne die Route `gateways.me` behält `agent.name` als Präfix.
+- Der Agent sendet alle `agent.health_interval` eine Zustandsmeldung.
+- Die Plattform-Ausgänge veröffentlichen mit den eigenen Zugangsdaten des Gateways auf den Topics des Gateways. Siehe [Ausgänge-Referenz](./outputs.mdx#the-gateway-credential).
+- Eine Datei, die zusätzlich `email`, `password` oder `token` setzt, wird abgelehnt: Es ist genau eine Zugangsart erlaubt.
+- `require_input = false` beim Prozessor `heartbeat` wird abgelehnt.
+- Die Platzierung in Contexus ist aus, weil das Token nur für das Backend gilt.
+
+Einfaches HTTP wird nur zu einem Loopback-Host akzeptiert, außer bei `allow_insecure = true`.
+
+### Provisioner {#provisioners}
+
+| Provisioner | „Anwenden“ tut | Verwenden, wenn |
+| --- | --- | --- |
+| `ocb` | Legt Thing-Typen und Things mit Namen, Einheiten, `path`, Ebenen und `sourcePath` an und erweitert sie. | Der Normalfall: Die Plattform hat saubere Namen, bevor der erste Wert eintrifft. |
+| `tsflux` | Schreibt nichts in die Plattform. Markiert Vorschläge als angewendet und schreibt die Zuordnung. | Daten fließen müssen, bevor jemand Things benennt. Die Plattform legt unbekannte Things beim Schreiben an, ohne Einheiten oder Pfade. `periscope verify` liest dann jedes Thing als „nichts empfangen“, bis der Provisioner `ocb` gelaufen ist. |
+| `file` | Schreibt in `provisioned-file.json`. | Tests und Offline-Versuche. |
+
+### Platzierung {#placement}
+
+Der `path` eines Things ist `mount` plus sein Knotenpfad, mit `/` verbunden. Die Ebenen benennen diese Elemente, beginnend beim letzten Element des Mounts. Mit `mount = "lenneform/werk-altena"`, `levels = ["site", "area", "line"]` und einer Presse unter `Pressing/Line1/Press 1` erhält die Presse `site = werk-altena`, `area = Pressing`, `line = Line1`. Jede Ebene wird zu einer Eigenschaft des Thing-Typs, die auch ein Serien-Tag ist.
+
+Ein Mount besteht aus Pfadelementen, mit `/` verbunden: kein leeres Element, kein `.` oder `..`, kein Leerzeichen um ein Element, kein Steuerzeichen. Ein Eingang kann einen eigenen `mount` setzen.
+
+## `[auth]` {#auth}
+
+Das Identitätsverzeichnis der Plattform, verwendet für das Servicekonto und die Anmeldung an der Web-Oberfläche.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `url` | `ocb.url`, wenn `ocb.path_prefix` nicht leer ist | Wo die Token-API des Verzeichnisses antwortet. |
+
+Der Proxy der Plattform leitet die Token-API nur über `https://`. Für eine Plattform mit einfachem HTTP setzen Sie `[auth] url` auf die eigene Adresse des Verzeichnisses, etwa `http://identity-directory:8300`.
+
+## `[contexus]` {#contexus}
+
+Nach dem Anwenden kann Periscope die Platzierung der angewendeten Things an Contexus senden.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `url` | `ocb.url` + `/contexus`, wenn `path_prefix` gesetzt ist | Basis-URL ohne `/v1`. Leer: Es wird nichts gesendet. |
+| `source` | `periscope` | Basisname der beiden Staging-Quellen: `<source>-assets` und `<source>-things`. |
+| `timeout` | `30s` | Pro Anfrage. |
+| `enabled` | nicht gesetzt | Nicht gesetzt folgt dem Contexus-Feature der Organisation. `false` sendet nie. `true` sendet immer. |
+
+Ein Contexus-Fehler lässt ein Anwenden nie scheitern.
+
+## `[nbq]` {#nbq}
+
+Wo `periscope verify` nbq, den Abfragedienst der Plattform, fragt, ob Werte angekommen sind. Es meldet sich mit den Zugangsdaten aus `[ocb]` an.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `url` | `ocb.url` + `/nbq`, wenn `ocb.path_prefix` gesetzt ist | Basis-URL von nbq. `-nbq-url` überschreibt sie. Mit `path_prefix = ""` gibt es keine Vorgabe: Setzen Sie `url`. |
+
+## `[suggest]` {#suggest}
+
+Der Suggest-Schritt bietet für Vorschläge Anzeigenamen, Einheiten und Datentypen aus Wörterbüchern an, die im Agent eingebaut sind. Er ist standardmäßig aus, und jeder Schlüssel gilt ab dem nächsten Lauf ohne Neustart. Siehe [Namen und Einheiten von Periscope vorschlagen lassen](./suggest-names.mdx).
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `enabled` | `false` | Den Suggest-Schritt nach jeder Erkennung ausführen. |
+| `mode` | `dictionary` | `dictionary`: nur die eingebauten Wörterbücher, nichts verlässt die Box. `model`: zusätzlich den Sprachmodell-Server aus `[suggest.model]` fragen, nur mit Namen und Pfaden. |
+| `hints` | `off` | `ocb`: Thing-Typen, Messwerte und Thing-Namen Ihrer Organisation zu Beginn eines Laufs von der Plattform lesen. Sie bleiben auf der Box. |
+| `hints_max_types`, `hints_max_measures`, `hints_max_things` | `500`, `64`, `200` | Die meisten Thing-Typen, Messwerte pro Typ und Thing-Namen, die behalten werden. |
+| `hints_max_pages`, `hints_max_mb`, `hints_timeout` | `20`, `8`, `30s` | Grenzen beim Lesen der Hinweise. Ein Lauf geht ohne das weiter, was nicht gelesen wurde. |
+
+`[suggest.model]` nennt einen OpenAI-kompatiblen Server, den Sie selbst betreiben. Periscope liefert und lädt kein Modell.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `base_url` | `http://127.0.0.1:8080` | Der Server, ohne `/v1`. |
+| `model` | leer | Der Modellname, der mit jeder Anfrage gesendet wird. |
+| `api_key` | leer | Wird als Bearer-Token gesendet. Ein Geheimnis, überall maskiert. |
+| `allow_remote` | `false` | Eine `base_url` akzeptieren, die nicht Loopback ist. Namen und Pfade verlassen dann die Box. |
+| `allow_insecure` | `false` | `http://` zu einem Host akzeptieren, der nicht Loopback ist. |
+| `timeout`, `wall_clock` | `3m`, `15m` | Die längste Anfrage und der längste Durchgang. |
+| `batch_points`, `max_requests`, `max_tokens`, `max_output_tokens` | `25`, `60`, `200000`, `2048` | Grenzen pro Anfrage und pro Durchgang. `max_output_tokens` muss mindestens `96 + 64 × batch_points` sein. |
+
+## `[server]` {#server}
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `listen` | `127.0.0.1:8400` oder `PERISCOPE_LISTEN` | Probes, `/version`, die Erkennungs- und `/api/v1`-API und die Web-Oberfläche. Das Image behält die Loopback-Vorgabe. Außerhalb von Loopback verweigert der Agent den Start ohne `token` oder `[server.auth]` und ohne `[server.tls]`. |
+| `internal_listen` | `127.0.0.1:<listen port + 1>` | `/metrics` und `/debug/*`. |
+| `token` | leer | Bearer-Token für `/snapshot`, `/proposals` und `/api/v1/*` und die Anmeldung an der Web-Oberfläche ohne `[server.auth]`. Mindestens 16 Zeichen, zum Beispiel aus `openssl rand -base64 32`. Ohne es werden Schreibzugriffe abgelehnt, und Lesezugriffe sind offen, außer `[server.auth]` ist gesetzt. |
+| `allow_insecure_listen` | `false` | `listen` außerhalb von Loopback ohne `token` und ohne `[server.auth]` akzeptieren, in einem geschlossenen Netz. Wer den Port erreicht, liest Anlagenstruktur, Logs und Konfiguration. Der Agent warnt bei jedem Start. |
+| `allow_plaintext_listen` | `false` | `listen` außerhalb von Loopback ohne `[server.tls]` akzeptieren. Token und Passwörter gehen dann im Klartext über HTTP durchs Netz. Nur für einen Port, den nichts außer einem TLS terminierenden Proxy erreicht. |
+| `probe_listen` | `127.0.0.1:<listen port + 2>` | Nur mit `[server.tls]`: stellt die Health-Probes zusätzlich über einfaches HTTP auf Loopback bereit. |
+| `trusted_proxies` | `[]` | Reverse Proxies, deren `X-Forwarded-For` den Client nennt. |
+| `ui` | `true` | Die Web-Oberfläche unter `/ui` bereitstellen. |
+
+`[server.tls]` schaltet HTTPS ein, auch leer. Ohne `cert_file` und `key_file` erzeugt es ein selbstsigniertes Zertifikat in `state_dir`. Schlüssel: `cert_file`, `key_file`, `hsts`. Das Paar wird ohne Neustart neu geladen.
+
+`[server.auth]` lässt Personen sich mit ihrem Plattformkonto an der Oberfläche anmelden. Tenant-Admins ändern Dinge, alle anderen in der Organisation lesen.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `url` | `[auth] url` | Die Basis-URL des Identitätsverzeichnisses. |
+| `cell` | erforderlich | Der Name der Plattform-Zelle, zur Prüfung von Tokens verwendet. Fragen Sie Ihren Plattformadministrator. |
+| `admin_roles` | `["admin"]` | Rollen, die etwas ändern dürfen. Wird exakt verglichen. |
+| `session_ttl` | `12h` | Eine Sitzung endet so lange nach der Anmeldung. |
+| `issuer` | Der der Zelle | Das `iss` des Tokens. |
+| `basic_cache` | `5m` | Wie lange die Basic-Anmeldung eines Skripts gemerkt wird. |
+| `allow_insecure` | `false` | `http://` zu einem Host akzeptieren, der nicht Loopback ist. |
+
+## Plugins {#plugins}
+
+Jede Plugin-Instanz ist eine Tabelle in einem Array: `[[inputs.<name>]]`, `[[processors.<name>]]` oder `[[outputs.<name>]]`. Jede Tabelle akzeptiert `alias`, den Namen der Instanz: 1 bis 64 Zeichen aus `A-Za-z0-9_.-`, beginnend mit einem Buchstaben oder einer Ziffer. Jeder Eingang akzeptiert auch `mount`. Prozessoren laufen in der Reihenfolge der Datei. Benennen Sie den Alias eines Eingangs nach einem Anwenden um, löst sich seine Zuordnung ab.
+
+| Plugin | Seite |
+| --- | --- |
+| `inputs.opcua` | [Einen OPC-UA-Server verbinden](./opc-ua.mdx) |
+| `inputs.modbus` | [Modbus-Register lesen](./modbus.mdx) |
+| `inputs.s7` | [Eine Siemens-S7-SPS lesen](./s7.mdx) |
+| `inputs.sparkplug`, `inputs.mqtt` | [Sparkplug B oder einen MQTT-Broker abonnieren](./sparkplug-and-mqtt.mdx) |
+| `inputs.http` | [Eine HTTP-Quelle abfragen](./http.mdx) |
+| `processors.*` | [Werte transformieren, bevor sie die Edge verlassen](./processors.mdx) |
+| `outputs.*` | [Ausgänge-Referenz](./outputs.mdx) |
+
+## Neu laden {#reloading}
+
+`serve` übernimmt eine geänderte Konfiguration ohne Neustart. Drei Auslöser teilen sich einen Weg: SIGHUP, die Dateiüberwachung (`agent.watch_config`) und `POST /api/v1/agent/reload` oder die Schaltfläche **Reload** auf der Seite **Config** der Oberfläche.
+
+Ein Neuladen wird zuerst validiert. Eine Konfiguration, die nicht lädt, hält den Agent nie an: Er läuft mit der letzten guten weiter, protokolliert den Fehler und zeigt ihn auf der **Overview**. Nur die Plugin-Instanzen, deren Einstellungen sich geändert haben, starten neu. Ein Ausgang, der neu startet, verliert nichts, weil seine Warteschlange geschlossen wird und die neue Instanz sendet, was sie hält. Eine Änderung unter `[ocb]`, auch an `gateway`, startet jeden Ausgang neu, der dann die passenden Zugangsdaten anfordert.
+
+### Die Remote-Ebene {#the-remote-layer}
+
+Auf einem Gateway kann die Plattform eine freigegebene Konfigurationsversion für die Box halten. Der Agent fragt sie beim Start und alle 5 Minuten ab und schreibt sie nach `state_dir/config.remote.toml`. Sie gilt über `periscope.toml` und dem Overlay, und nur für eine Positivliste von Schlüsseln, die bestimmen, wie die Box abtastet, nie wohin sie sich verbindet oder was sie lesen darf: `agent.log_level` und `health_interval`, Intervalle der Eingänge, OPC-UA-Listen `subscribe`, MQTT-`topics`, das Abschalten eines Eingangs sowie die Einstellungen von `deadband`, `scale`, `filter` und `throttle`. Ein Eintrag nennt eine Instanz über ihren `alias`. Eine Ebene, die eine lokale Grenze verletzt, wird als Ganzes abgelehnt, und der Agent läuft mit seiner lokalen Konfiguration. Läuft der Agent mit einer neuen Ebene nicht gut, setzt der nächste Start die letzte gute wieder ein. Versionen prüfen und freigeben Sie im Tab **Konfiguration** des Gateways: siehe [Die Konfiguration eines Gateways prüfen und freigeben](../remote-configuration.mdx).
+
+`[remote_config]` setzt die eigenen Grenzen der Box für diese Ebene. Nur `periscope.toml` kann sie setzen.
+
+| Schlüssel | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `min_interval` | `1s` | Das kürzeste `interval` oder `publishing_interval`, das die Ebene setzen darf. |
+| `min_sampling_interval` | `100ms` | Das kürzeste OPC-UA-`sampling_interval`, das sie setzen darf. |
+| `max_subscribe_entries`, `max_topics_per_input` | `1000`, `100` | Die meisten Einträge einer OPC-UA-Liste `subscribe` oder einer MQTT-Liste `topics`. |
+| `allowed_node_roots`, `allowed_topic_prefixes` | `[]` | Browse-Pfade und Topic-Präfixe, die eine Remote-Liste über die lokale Liste des Eingangs hinaus nennen darf. Leer: nur eine Teilmenge der lokalen Liste. |
+
+### Schlüssel, die einen Neustart brauchen {#keys-that-need-a-restart}
+
+Diese Schlüssel gelten erst beim nächsten Start, und die **Overview** zeigt `restart required`, bis die Datei dem laufenden Wert entspricht:
+
+`agent.name`, `agent.state_dir`, `agent.log_level`, `agent.log_encoding`, `[agent.watchdog]`, `server.listen`, `server.internal_listen`, `server.token`, `server.ui`, `server.trusted_proxies`, `[server.auth]` und die Pfade in `[server.tls]`.
+
+## State-Verzeichnis {#state-directory}
+
+Alles, was der Agent aufbewahrt, liegt in `agent.state_dir`. Sichern Sie es: Es enthält die Identität des Agents gegenüber der Plattform.
+
+| Datei | Enthält | Löschen unbedenklich |
+| --- | --- | --- |
+| `snapshot-<input>.json` | Die letzte Erkennung jedes Eingangs. | Ja. |
+| `proposals.yaml` | Thing-Typen und Things mit ihrem Status. | Nur, um von vorn zu beginnen. |
+| `edits.yaml` | Umbenennungen, Zusammenführungen, Einheiten und Skalierungen aus der Oberfläche. | Um zu den erkannten Namen zurückzukehren. |
+| `mapping.json` | Adresse zu Thing, Thing-Typ und Messwert. | Das nächste Anwenden baut sie neu auf. |
+| `apply-log.jsonl` | Eine Zeile pro angewendetem, übersprungenem oder fehlgeschlagenem Element. | Es ist ein Audit-Trail. |
+| `gateway_key.pem`, `gateway.json` | Der Schlüssel eines Gateways und seine IDs, Namespace, Gateway-Thing und Endpunkte. | Nur mit einem neuen Onboarding-Code. |
+| `gateway_key.next.pem` | Der nächste Schlüssel, solange eine Rotation ihn registriert. | Nicht, solange eine Rotation läuft. |
+| `tenant.json` | Die Organisation, an die dieser State gebunden ist. | Nur, um sich mit einer anderen Organisation zu verbinden. |
+| `nimbit-gateway-credential.json` | Die zwischengespeicherten Datenzugangsdaten eines Gateways. | Ja. Neue werden angefordert. |
+| `nimbit-mqtt-credential.json` | Die zwischengespeicherten Tenant-Zugangsdaten einer Servicekonto-Box. | Ja. Neue werden angefordert. |
+| `setup-code.json` | Der Hash des einmaligen Codes des Einrichtungsbildschirms. | Ja. |
+| `enrollment.json` | Die Sitzung des Servicekontos. | `periscope enroll -revoke` beendet sie. |
+| `config.ui.toml` | Das vom Einrichtungsbildschirm geschriebene Overlay. | Der Agent verliert dann beim nächsten Neuladen die Verbindung. |
+| `tsflux-stream/<output>/` | Die Platten-Warteschlange des Stream-Ausgangs. | Verliert noch nicht gesendete Werte. |
+| `spool/<output>/` | Der Platten-Spool von `tsflux` und `nimbit_mqtt`. | Verliert noch nicht gesendete Werte. |
+| `opcua-<input>.crt`, `.key`, `.pin` | Das OPC-UA-Client-Zertifikat und das angeheftete Serverzertifikat. | Nur wenn der Server einem neuen vertrauen soll. |
+| `ui.db` | Die Sitzungen und das Audit-Log der Oberfläche. | Beendet jede Sitzung. |
+| `restarts.json` | Starts, schnelle Neustarts und wie der letzte Lauf endete. | Ja, bei gestopptem Agent: Der nächste Start zählt als erster Start. |
+| `suggestions.json`, `suggest-feedback.jsonl` | Die Einträge des Suggest-Schritts und das Log der Entscheidungen. | `periscope suggest purge` löscht das Log. |
+| `config.remote.toml` | Die Konfigurationsebene der Plattform, nur vom Agent geschrieben. | Nein: Bearbeiten Sie hier nichts von Hand. |
+
+## Verwandte Seiten {#related}
+
+- [Kommandozeilen-Referenz](./commands.mdx) · [Ausgänge-Referenz](./outputs.mdx)
+- [Was Periscope auf der Box aufbewahrt](./deploy/state-and-backup.mdx) · [Periscope bereitstellen](./deploy/index.mdx)
+- [Wie Periscope funktioniert](./how-periscope-works.mdx)

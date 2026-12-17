@@ -1,0 +1,193 @@
+---
+title: Analyse-Tool verbinden
+sidebar_label: Tool verbinden
+description: Setups zum Kopieren für DuckDB, PyIceberg, Polars, Apache Spark, Trino und ClickHouse am Iceberg-REST-Katalog von Lake Connect.
+type: how-to
+sidebar_position: 4
+app:
+  routes: ["/workspace/settings"]
+translated_from: d6a87f6
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+Richten Sie Ihr Tool mit dem Bearer-Token eines Lake-Benutzers auf den Iceberg-REST-Katalog von Lake Connect aus und lesen Sie die Tabellen Ihres Tenants. Welche Versionen geprüft sind, steht in [Unterstützte Tools](./supported-tools.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Ein Lake-Benutzer und seine Geheimnisse. Siehe [Lake-Benutzer anlegen und verwalten](./lake-users.mdx).
+- Der **Iceberg-REST-Endpunkt** aus der Karte **Lake Connect**, meist `https://<host>/nbq/lake`. Unten heißt er `<catalog-url>`.
+- Ihre Tenant-ID: der einzige Namespace im Katalog. Sie steht als **Tenant Id** im Tab **Allgemein** der **Arbeitsbereich-Einstellungen**, und jedes Tool unten listet sie.
+- Ein Tabellenname: die UUID des Thing-Typs oder sein lesbarer Alias. Siehe [Tabellen und Spalten](./tables-and-columns.mdx). Für gespeicherte Abfragen und geplante Jobs nehmen Sie die UUID.
+
+Jede Anfrage läuft über HTTPS mit `Authorization: Bearer <token>`. Der Katalog gibt Ihrem Tool mit jeder Tabelle Endpunkt, Region, Pfadstil und schreibgeschützte Schlüssel des Objektspeichers mit, sodass die meisten Tools nichts weiter brauchen.
+
+## Schritte {#steps}
+
+<Tabs groupId="lake-tool">
+<TabItem value="duckdb" label="DuckDB" default>
+
+```sql
+INSTALL httpfs;
+INSTALL iceberg;
+LOAD httpfs;
+LOAD iceberg;
+
+CREATE OR REPLACE SECRET nimbit_lake (
+    TYPE iceberg,
+    TOKEN '<token>'
+);
+
+ATTACH '' AS nimbit_cold (
+    TYPE iceberg,
+    ENDPOINT '<catalog-url>',
+    SECRET nimbit_lake
+);
+
+SHOW ALL TABLES;
+
+-- time has no time zone in the table; it is UTC.
+SELECT thing_id, time, temp_f
+FROM nimbit_cold."<tenant-id>"."<table>"
+WHERE time >= TIMESTAMP '2026-11-01 00:00:00'
+  AND time <  TIMESTAMP '2026-11-02 00:00:00'
+LIMIT 100;
+```
+
+</TabItem>
+<TabItem value="pyiceberg" label="PyIceberg">
+
+```python
+from pyiceberg.catalog.rest import RestCatalog
+
+catalog = RestCatalog(
+    name="nimbit",
+    uri="<catalog-url>",
+    token="<token>",
+)
+
+ns = ("<tenant-id>",)
+print("Tables:", catalog.list_tables(ns))
+
+tbl = catalog.load_table((*ns, "<table>"))
+print("Data through:", tbl.properties.get("nimbit.data-through"))
+
+scan = tbl.scan(
+    row_filter="time >= '2026-11-01T00:00:00' and time < '2026-11-02T00:00:00'",
+    selected_fields=("thing_id", "time", "temp_f"),
+)
+df = scan.to_pandas()
+```
+
+</TabItem>
+<TabItem value="polars" label="Polars">
+
+Laden Sie die Tabelle mit PyIceberg wie im Tab PyIceberg, dann:
+
+```python
+import polars as pl
+
+df = (
+    pl.scan_iceberg(tbl)
+      .filter(pl.col("time").is_between(pl.datetime(2026, 11, 1), pl.datetime(2026, 11, 2)))
+      .select(["thing_id", "time", "temp_f"])
+      .collect()
+)
+```
+
+</TabItem>
+<TabItem value="spark" label="Apache Spark">
+
+Für Spark 3.5 mit Iceberg 1.7.1:
+
+```bash
+spark-sql \
+  --packages org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.7.1,org.apache.iceberg:iceberg-aws-bundle:1.7.1 \
+  --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions \
+  --conf spark.sql.catalog.nimbit=org.apache.iceberg.spark.SparkCatalog \
+  --conf spark.sql.catalog.nimbit.type=rest \
+  --conf spark.sql.catalog.nimbit.uri=<catalog-url> \
+  --conf spark.sql.catalog.nimbit.token=<token> \
+  --conf spark.sql.catalog.nimbit.header.X-Iceberg-Access-Delegation=vended-credentials \
+  --conf spark.sql.catalog.nimbit.io-impl=org.apache.iceberg.aws.s3.S3FileIO \
+  -e 'SELECT count(*) FROM nimbit.`<tenant-id>`.`<table>`'
+```
+
+Für Spark 4.0 nehmen Sie `iceberg-spark-runtime-4.0_2.13:1.10.0` und das passende `iceberg-aws-bundle`.
+
+- **AWS S3**: Nichts ergänzen. Die Region kommt mit der Tabelle, und Pfadstil-Zugriff würde virtuell gehostete Buckets stören.
+- **S3-kompatibler Speicher (RustFS, MinIO), den Spark unter einer anderen Adresse erreicht** als der, die der Katalog ausgibt: Ergänzen Sie `--conf spark.sql.catalog.nimbit.s3.endpoint=<s3-url>` und `--conf spark.sql.catalog.nimbit.s3.path-style-access=true`.
+
+</TabItem>
+<TabItem value="trino" label="Trino">
+
+Legen Sie dies in `etc/catalog/iceberg.properties` ab.
+
+Auf einem S3-kompatiblen Speicher mit der Form **Statischer Schlüssel** (RustFS):
+
+```properties
+connector.name=iceberg
+iceberg.catalog.type=rest
+iceberg.rest-catalog.uri=<catalog-url>
+iceberg.rest-catalog.security=OAUTH2
+iceberg.rest-catalog.oauth2.token=<token>
+fs.native-s3.enabled=true
+s3.path-style-access=true
+s3.endpoint=<s3-url>
+s3.region=<region>
+s3.aws-access-key=<s3-access-key-id>
+s3.aws-secret-key=<s3-secret-access-key>
+```
+
+Auf AWS S3 mit der Form **Kurzlebig** lassen Sie `s3.endpoint`, `s3.path-style-access` und die beiden Schlüsselzeilen weg und ergänzen `iceberg.rest-catalog.vended-credentials-enabled=true`.
+
+Fragen Sie dann mit Namen in doppelten Anführungszeichen ab:
+
+```sql
+SELECT count(*) FROM iceberg."<tenant-id>"."<table>";
+```
+
+</TabItem>
+<TabItem value="clickhouse" label="ClickHouse">
+
+ClickHouse liest einen Tabellenordner direkt mit einem Schlüssel der Form **Statischer Schlüssel**. Es braucht das colocated-Tabellenlayout, bei dem jede Tabelle ihr `metadata/` neben ihrem `data/` hat; fragen Sie Ihren Betreiber, ob Ihre Tabellen es haben.
+
+```sql
+SELECT thing_id, time, temp_f
+FROM icebergS3(
+    '<s3-url>/<bucket>/<rung-prefix>/<tenant-id>/asset_type=<table-uuid>/',
+    '<s3-access-key-id>',
+    '<s3-secret-access-key>'
+)
+ORDER BY time DESC
+LIMIT 100;
+```
+
+`<bucket>` und die Präfixe, die Ihr Schlüssel lesen darf, stehen in der Antwort der API beim Anlegen (`storageCredentials.bucket` und `prefixes`, siehe [Lake-Benutzer anlegen und verwalten](./lake-users.mdx#manage-lake-users-through-the-api)). ClickHouse `DataLakeCatalog` am REST-Katalog wird nicht unterstützt.
+
+</TabItem>
+</Tabs>
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Das Auflisten der Tabellen zeigt die Tabellen Ihres Tenants, etwa UUIDs von Thing-Typen, ihre Aliasse, `cagg_…`-Rollups, `__events` und `__errors`. Ein `SELECT count(*)` auf eine Tabelle liefert eine Zahl. Eine Anfrage nach dem Namespace eines anderen Tenants schlägt mit „does not exist“ fehl.
+
+## Microsoft Fabric (Vorschau) {#microsoft-fabric-preview}
+
+Ein Fabric-Lakehouse kann einen Tabellenordner als OneLake-Verknüpfung einbinden. Das ist noch nicht an einer echten Fabric-Kapazität geprüft.
+
+1. Fragen Sie Ihren Betreiber, ob die Tabellen das colocated-Layout nutzen. Die Verknüpfung braucht `metadata/` im Tabellenordner.
+2. Legen Sie einen Lake-Benutzer mit **Statischer schreibgeschützter Storage-Schlüssel (für Microsoft Fabric / OneLake)** an.
+3. Wählen Sie im Lakehouse **New shortcut** › **Amazon S3 compatible** (oder **Amazon S3**).
+4. Richten Sie sie auf `s3://<bucket>/<rung-prefix>/<tenant-id>/asset_type=<table-uuid>/` aus, mit Pfadstil-Adressierung bei RustFS oder OVH, und geben Sie das statische Schlüsselpaar ein.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **401 `NotAuthorizedException`**: Das Token ist falsch, rotiert, deaktiviert oder gelöscht. Beim Rotieren wird ein neues angezeigt.
+- **403 `ForbiddenException`, „lake access is disabled for this tenant“**: Der Lake-Speicher des Tenants ist inaktiv. Fragen Sie Ihren Betreiber.
+- **404 `NoSuchTableException`**: Der Name ist falsch, gehört einem anderen Tenant, oder ein lesbarer Alias hat sich nach einer Umbenennung geändert. Nehmen Sie die UUID.
+- **503 mit `Retry-After`**: Ein Backend, das der Katalog braucht, ist kurz nicht erreichbar. Versuchen Sie es erneut. Weitere Codes stehen in [Limits, Nutzung und Fehler](./limits-and-errors.mdx#status-codes).
+
+## Verwandte Seiten {#related}
+- [Tabellen und Spalten](./tables-and-columns.mdx) · [Mit SQL über HTTP abfragen](./sql-endpoint.mdx) · [Unterstützte Tools](./supported-tools.mdx)

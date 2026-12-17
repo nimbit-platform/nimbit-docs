@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves the static Docusaurus build at docs.nimbit.ai.
+// Build with DOCUSAURUS_URL=https://docs.nimbit.ai DOCUSAURUS_BASE_URL=/ (see the Worker's build command).
+{
+  "name": "nimbit-docs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "docs.nimbit.ai", "custom_domain": true }]
+}

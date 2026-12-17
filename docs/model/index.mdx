@@ -1,0 +1,35 @@
+---
+title: Model your data
+sidebar_position: 1
+description: Describe your devices once as thing types, register the real devices as things, and share field definitions through interfaces.
+type: landing
+app:
+  routes: ["/devices/thing-types", "/devices/things", "/devices/interfaces"]
+---
+
+How do I describe my devices so IoT Breeze knows what they send? Define a thing type per kind of device, register each real device as a thing, and share fields between thing types through interfaces. All three are under **Devices**.
+
+```mermaid
+flowchart LR
+  I[Interface] -.->|attached to| TT[Thing type]
+  TT -->|schema for| T[Thing]
+  T -->|sends data| D[Dashboards, rules, reports]
+```
+
+## Understand
+- [Thing types, things and interfaces](./things-and-types.mdx): what each object is and when you need an interface.
+- [Drafts, publishing and versions](./drafts-and-versions.mdx): why your schema edits don't reach devices until you publish.
+
+## Do
+- [Create a thing type](./create-thing-type.mdx): define the measures and properties of a kind of device.
+- [Register a thing](./register-thing.mdx): add one real device or asset.
+- [Reuse an interface across thing types](./reuse-interface.mdx): share fields, map differing names, get Smart dashboards.
+- [Clean up incoming data](./clean-up-data.mdx): convert, check or enrich messages before they are stored.
+- [Add a calculated measure](./calculated-measures.mdx): work out a measure from a formula over other measures when it is read.
+- [Combine things into an aggregate thing](./aggregate-things.mdx): sum or average the measures of member things, such as all inverters of a plant.
+- [Install and update packs](./packs.mdx): starter content from NimBit, and resetting it to NimBit's version.
+
+## Look up
+- [Measure and property types](./measure-types.mdx): every data type, option and validation rule.
+- [Shipped interfaces](./shipped-interfaces.mdx): the interfaces that come with the platform.
+- [Formula reference](./formula-reference.mdx): operators, functions and aggregations of calculated measures and series.

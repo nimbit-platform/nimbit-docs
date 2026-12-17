@@ -1,0 +1,219 @@
+---
+title: Command-line reference
+description: Every periscope command with its flags, defaults and exit codes.
+type: reference
+sidebar_position: 14
+app:
+  routes: ["/devices/gateways"]
+---
+
+`periscope` is one binary with subcommands. In a running installation, `periscope serve` does discovery, apply and streaming by itself. The other commands set up, check and troubleshoot.
+
+Every command that reads the configuration takes `-config`. Without it, the file is `$PERISCOPE_CONFIG`, else `periscope.toml` in the working directory. Logs go to standard error and results to standard output. In the container, run a command with `docker exec periscope periscope <command>`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `periscope validate` | Check the configuration and print the resolved plan without secrets. |
+| `periscope discover` | Read the plant, write snapshots and proposals. |
+| `periscope apply` | Create what is confirmed in the platform, write the mapping. |
+| `periscope run` | Stream the mapped values. No discovery, no web UI. |
+| `periscope serve` | The agent: `run`, plus discovery, apply, the HTTP API and the web UI. |
+| `periscope verify` | Ask the platform whether every applied thing received values. |
+| `periscope enroll` | Onboard as a gateway, or store a service account's session. |
+| `periscope import telegraf-s7` | Import a Telegraf S7 address list as proposals. |
+| `periscope import telegraf-modbus` | Turn a Telegraf Modbus configuration into register maps and input tables. |
+| `periscope import modicon` | Turn a Schneider Modicon variable export into a register map. |
+| `periscope export telegraf` | Write the applied S7 model back as Telegraf configuration. |
+| `periscope opcua reset-pin` | Forget a pinned OPC UA server certificate. |
+| `periscope suggest` | Run the Suggest step and decide on its suggestions. |
+| `periscope decommission` | End the session and delete all local data and settings. |
+| `periscope healthcheck` | Probe the agent's liveness, for a container health check. |
+| `periscope sim` | Run a test plant: `sparkplug`, `uns` or `modbus`. |
+| `periscope version` | Print the version. |
+
+## validate
+
+Checks every plugin table, where an unknown key is an error, and reads the files a plugin names. It never connects to the plant. Exit 0 when the configuration is valid.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-offline` | off | Don't sign in and don't read the tenant's features. |
+
+## discover
+
+Runs every input's discovery once, writes `snapshot-<input>.json`, derives proposals, replays the web UI's edits, and writes `proposals.yaml`. An input whose discovery fails keeps its previous proposals. Flag: `-config`.
+
+## apply
+
+Creates the confirmed proposals, thing types first and then their things, and rebuilds `mapping.json`. In `zero-touch` mode it also creates the proposed ones. A failed item stays `confirmed` and is retried.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-dry-run` | off | Print what would be created or updated. Writes nothing. |
+| `-json` | off | With `-dry-run`: print the plan as JSON. |
+
+## run and serve
+
+`run` streams with the stored mapping until stopped with Ctrl-C or SIGTERM. It writes `stats.json` every 30 seconds. `serve` is what the container image starts. It also discovers at start and every `agent.discovery_interval`, applies after every discovery and confirmation, and serves the HTTP API and web UI on `[server] listen`. It reloads when the file changes, on SIGHUP, and at `POST /api/v1/agent/reload`. Flag: `-config`.
+
+### Run as a systemd service
+
+Install the binary and its unit with the install script, as [Run Periscope as a service](./deploy/run-as-a-service.mdx) describes. The unit runs `/opt/periscope/current/periscope serve`.
+
+## verify
+
+Asks nbq, the platform's query service, whether every applied thing received values in a window that ends now. See [Verify that data arrived](./verify.mdx).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-since` | `5m` | The window to look for values in. |
+| `-nbq-url` | `[nbq] url` | nbq's base URL, to bypass the platform's proxy. |
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Every applied thing received values, and none lies in the future. |
+| 1 | A thing received nothing, a value lies in the future, or nothing is applied. |
+| 2 | nbq couldn't be asked. Nothing was verified. |
+
+## enroll
+
+With `-code`, onboards the agent as a gateway: it generates an ES256 key pair in `agent.state_dir/gateway_key.pem` (mode 0600), redeems the one-time code with the public half, and keeps the gateway's IDs in `gateway.json`. Then set `[ocb] gateway = true`. A code works once.
+
+Without `-code`, it signs the service account (`[ocb] email`) in once and stores the session in `agent.state_dir/enrollment.json`. The password comes from the first line of stdin or from `PERISCOPE_PASSWORD`, and is never stored.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-code` | off | Onboard as a gateway with this code. `-` reads it from stdin. |
+| `-email` | `[ocb] email` | The service account. |
+| `-password-stdin` | off, uses `$PERISCOPE_PASSWORD` | Read the password from the first line of stdin. |
+| `-force` | off | Replace an existing enrollment and end its session at the platform. A running `serve` signs in with the new key at its next token. |
+| `-revoke` | off | End the stored service-account session and remove `enrollment.json`. |
+
+Exit 0 on success, 1 when the sign-in or the file fails, and 2 for a usage error, such as no password or `-code` combined with `-email`, `-password-stdin` or `-revoke`.
+
+## import telegraf-s7 and export telegraf
+
+`import telegraf-s7 <file>` reads the `[[inputs.s7comm]]` of a Telegraf configuration, with field names `<thingType>/<thing>/<measure>[:<decimals>]`, into an S7 source that is confirmed and applied as usual. It reads no PLC.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-overrides` | none | The payload sender's `config.json`. |
+| `-alias` | The plugin's `alias`, else its metric name | The source's name. |
+| `-mount` | `[ocb] mount` | Place the things under this path instead. |
+| `-path-from` | `type` | A thing's path: `type` for `<mount>/<thingType>/<thing>`, or `thing` for `<mount>/<thing>`. |
+| `-dry-run` | off | Print what would change. Writes nothing. |
+
+`export telegraf` writes the applied model of the imported sources and the `[[inputs.s7]]` inputs back as Telegraf configuration.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file. |
+| `-input` | every source | The imported source or S7 input to export. |
+| `-o` | standard output | Write the configuration here, and `config.json` next to it. |
+| `-config-out` | next to `-o` | Write `config.json` here. |
+
+## import telegraf-modbus
+
+`periscope import telegraf-modbus <file>` reads every `[[inputs.modbus]]` of a Telegraf configuration and writes one register map `<alias>.csv` per plugin and the matching `[[inputs.modbus]]` tables as `periscope-modbus.toml`. Points are named `<thingType>/<thing>/<measure>`. A setting with no Periscope equivalent is refused with its key, and nothing is written. It reads no device.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-thing-tag` | none | The tag whose value names the thing. Without it, a thing is `<name>_<slave_id>`. |
+| `-alias` | The plugin's `alias`, else its `name` | The source's name. |
+| `-o` | `.` | The directory for the maps and `periscope-modbus.toml`. |
+| `-dry-run` | off | Print the tables and point counts. Writes nothing. |
+| `-force` | off | Overwrite files that exist. |
+
+## import modicon
+
+`periscope import modicon <file>` reads a variable export of Schneider EcoStruxure Control Expert (Unity Pro): XSY, the data block of an XEF, the text export, or a CSV with `name`, `address` and `type` columns. Variables located at `%MW`, `%MD`, `%MF`, `%M` or a `0xxxx`, `1xxxx`, `3xxxx` or `4xxxx` reference become a register map `<alias>.csv`, with the matching input table in `periscope-modbus.toml`. Everything else is skipped with a warning. It reads no PLC.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-address` | required | The PLC's Modbus TCP server, `host:port`. |
+| `-alias` | The export's file name | The source's name and the map's file name. |
+| `-thing-type`, `-thing` | `modicon`, the alias | The thing type and the thing of every point. |
+| `-split` | none | Split a variable's name at the first separator into thing and measure. |
+| `-unit-id` | `255` | The unit ID the PLC answers on. |
+| `-order`, `-string-order` | `CDAB`, `BADC` | Word order of 32- and 64-bit values, byte order of strings. |
+| `-o`, `-dry-run`, `-force` | `.`, off, off | As for `import telegraf-modbus`. |
+
+## opcua reset-pin
+
+`periscope opcua reset-pin <input>` removes `state_dir/opcua-<input>.pin`, the certificate an input pinned at its first connection, so the next connection pins what the server presents then. Run it after replacing a server's certificate on purpose and checking the new fingerprint, then restart `serve`. An input with `server_cert_sha256` has no pin file: change the key instead.
+
+## suggest
+
+The Suggest step and your decisions on it, as on the **Proposals** screen. See [Let Periscope suggest names and units](./suggest-names.mdx).
+
+| Subcommand | Does |
+| --- | --- |
+| `run` | Runs the step now, also while `[suggest] enabled` is off. |
+| `list` | The pending suggestions. `-all` adds the decided and out-of-date ones. |
+| `accept <id>` | Writes the suggestion as an edit. `-value` corrects it. |
+| `reject <id>` | Remembers the suggestion as rejected. Nothing is written. |
+| `export` | Prints the log of decisions: names and paths, never values. |
+| `purge` | Deletes the log of decisions. |
+
+```text
+$ periscope suggest list
+ID                ITEM           FIELD        FROM    SUGGESTED  STATUS   WHY
+8f301a88f06c196a  Pump1          displayName  Pump1   Pump 1     pending  words expanded
+$ periscope suggest accept 8f301a88f06c196a -value "Pump 1 hall 2"
+```
+
+Exit 0 on success, 1 on an error such as an unknown or decided ID, 2 for a usage error.
+
+## decommission
+
+Removes the agent's data and settings for good, for a box that is sold, returned or scrapped. It ends a service account's session at the platform, then deletes everything in `agent.state_dir` and the configuration files beside `-config`. It never follows a symbolic link, refuses while `serve` or `run` holds the state directory, and prints what it removed and what it left. A gateway can't remove itself from the platform: delete it in IoT Breeze. See [Retire or hand over a box](./deploy/decommission.mdx).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml`, else `/etc/periscope/periscope.toml` | The configuration file. |
+| `-yes` | off | Required: confirms the removal. |
+| `-offline` | off | Go on when the platform can't be reached. The session then ends when it expires. |
+| `-keep-config` | off | Factory reset: keep `periscope.toml` and `periscope.env`. |
+| `-state-dir` | `agent.state_dir` of `-config` | The state directory to empty. |
+
+Exit 0 when everything was removed, also on a second run. 1 when something couldn't be removed, the configuration doesn't parse, or the platform didn't end the session (nothing is deleted then). 2 without `-yes`.
+
+## healthcheck
+
+Exits 0 when the agent answers its liveness probe and its pipeline isn't stalled, and 1 otherwise, including a usage error, because Docker reserves exit code 2.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `-config` | `$PERISCOPE_CONFIG`, else `periscope.toml` | The configuration file, read without `-url`. |
+| `-url` | The configured listener's liveness probe | The URL to probe. |
+| `-timeout` | `3s` | The request timeout. |
+| `-ca` | system roots | A PEM file trusted for an `https` URL. |
+| `-insecure` | off | Skip certificate verification. |
+| `-update` | off | After both probes pass, print the agent's release version and whether the platform accepted a health message, as one line of JSON. |
+
+## sim
+
+Test plants for a trial without hardware. They run until stopped.
+
+| Command | Serves | Flags and defaults |
+| --- | --- | --- |
+| `sim sparkplug` | One Sparkplug B edge node with devices | `-broker tcp://localhost:1883`, `-group altena`, `-edge edge-7`, `-devices 2`, `-metrics 5`, `-interval 1s` |
+| `sim uns` | A retained ISA-95 topic tree | `-broker tcp://localhost:1883`, `-root lenneform/werk-altena`, `-interval 1s` |
+| `sim modbus` | A Modbus TCP server with changing values | `-listen 127.0.0.1:5020`, `-map` (default: sample plant), `-interval 1s` |
+
+## version
+
+Prints the release version and the commit the binary was built from. A local build prints `periscope dev (unknown)`. `periscope help` lists the commands.
+
+## Related
+
+- [Install Periscope and stream your first source](./install.mdx)
+- [Configuration reference](./configuration.mdx)
+- [Troubleshoot Periscope](./troubleshooting.mdx)

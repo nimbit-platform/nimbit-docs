@@ -1,0 +1,87 @@
+---
+title: Einen Tenant in einen anderen Bucket spiegeln
+sidebar_label: In einen Bucket spiegeln
+description: Mit tsflux lake mirror die Iceberg-Tabellen eines Tenants inkrementell in einen S3-Bucket des Kunden kopieren, mit dessen eigenen Zugangsdaten.
+type: how-to
+sidebar_position: 6
+translated_from: d6a87f6
+---
+
+Manche Kunden möchten die Tabellen in ihrem eigenen Bucket haben, statt sie über Lake Connect zu lesen. `tsflux lake mirror` kopiert die Tabellen eines Tenants in einen anderen S3-Bucket und schreibt die Iceberg-Metadaten so um, dass sie dorthin zeigen. Führen Sie ihn erneut aus, etwa nach Zeitplan, um nur Änderungen zu kopieren.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Die tsflux-Konfiguration mit der Lake-Senke (`-conf`, sonst `$TSFLUX_APP_CONF`, sonst `config.yml`; oder die Remote-Konfiguration). Der Quellkatalog wird schreibgeschützt geöffnet, tsflux kann also weiterlaufen.
+- Ein Ziel-Bucket, der **nicht** zu den Buckets des Lakes gehört, und ein Zugangsschlüssel dafür, der unter dem Ziel-Präfix lesen, schreiben, listen und löschen darf.
+- Der Ziel-Endpunkt, wenn es nicht AWS S3 ist.
+
+## Schritte {#steps}
+
+1. Legen Sie den Ziel-Schlüssel in zwei Umgebungsvariablen ab. Der Befehl nutzt nur diese: Er greift nie auf die Schlüssel des Lakes, seinen Endpunkt oder die IAM-Rolle des Pods zurück.
+
+   ```bash
+   export CUSTOMER_S3_AK=<access-key-id>
+   export CUSTOMER_S3_SK=<secret-access-key>
+   ```
+
+2. Starten Sie die Spiegelung:
+
+   ```bash
+   tsflux lake mirror \
+     -tenant <tenant-id> \
+     -dest-bucket customer-lake \
+     -dest-prefix nimbit-export \
+     -dest-endpoint https://s3.example.com \
+     -dest-region eu-west-1 \
+     -dest-access-key-env CUSTOMER_S3_AK \
+     -dest-secret-key-env CUSTOMER_S3_SK \
+     -dest-path-style
+   ```
+
+3. Geben Sie dem Kunden den Zielpfad jeder Tabelle (ausgegeben nach `->`). Seine Tools lesen dort das neueste `metadata/vN.metadata.json`.
+
+## Optionen {#options}
+
+| Flag | Standard | Bedeutung |
+| --- | --- | --- |
+| `-tenant` | Pflicht | Zu spiegelnder Tenant. |
+| `-dest-bucket` | Pflicht | Ziel-Bucket. Muss sich von jedem Quell-Bucket unterscheiden. |
+| `-dest-prefix` | keiner | Schlüssel-Präfix im Ziel-Bucket. |
+| `-thing-type` | alle Tabellen | Nur eine Tabelle spiegeln. |
+| `-dest-endpoint` | AWS S3 | S3-URL des Ziels. Muss `https://` sein. |
+| `-dest-region` | `us-east-1` | Region des Ziels. |
+| `-dest-access-key-env`, `-dest-secret-key-env` | Pflicht | Namen der Umgebungsvariablen mit dem Ziel-Schlüssel. Beide müssen gesetzt und nicht leer sein. |
+| `-dest-path-style` | aus | Pfadstil-Adressierung (RustFS, MinIO, OVH). |
+| `-dest-allow-http` | aus | Einen `http://`-Endpunkt erlauben. |
+| `-dest-allow-private-endpoint` | aus | Einen Endpunkt in einem privaten Netz erlauben (siehe unten). |
+| `-concurrency` | `4` | Parallel kopierte Datendateien je Tabelle, höchstens 64. Negative Werte werden abgelehnt. |
+| `-include-internal` | aus | Bei einem vollständigen Lauf auch die internen Tabellen `__errors` und `__dedup` spiegeln. |
+| `-conf` | siehe oben | tsflux-Konfigurationsdatei. |
+
+### Endpunkt-Schutz {#endpoint-guard}
+
+Damit die Spiegelung nicht auf interne Dienste gerichtet werden kann, wird ein `-dest-endpoint` abgelehnt, wenn sein Host `localhost` ist, auf `.localhost` oder `.internal` endet, ein Cloud-Metadatenname ist (`metadata`, `metadata.google.internal`, `instance-data`) oder auf eine Loopback-, Link-Local-, private, CGNAT- oder Multicast-Adresse auflöst. Die Prüfung läuft auf der URL und bei jeder Verbindung erneut. Für einen Bucket vor Ort in einem privaten Netz ergänzen Sie `-dest-allow-private-endpoint`.
+
+## Was er tut {#what-it-does}
+
+- **Inkrementell.** Der Stand jeder Tabelle wird in `<dest-prefix>/_mirror_state/<tenant>/<table>.json` festgehalten. Hat sich der Quell-Snapshot nicht geändert, ist die Tabelle `up_to_date`, und nichts wird geschrieben. Sonst werden nur neue Datendateien kopiert, und Manifeste sowie `metadata.json` werden mit Zielpfaden neu geschrieben.
+- **Löschungen folgen.** Datendateien, die die Quelle nicht mehr nutzt (nach Verdichtung oder Löschjobs), werden im Ziel gleich nach dem Schreiben der neuen Metadaten gelöscht. Für Leser, die noch auf der vorigen Version sind, gibt es keine Karenzzeit. Ein vollständiger Lauf entfernt auch Tabellen, die es in der Quelle nicht mehr gibt.
+- **Kein Überschreiben.** Jedes `vN.metadata.json` wird nur geschrieben, wenn es noch nicht existiert. Zwei überlappende Läufe oder ein Lauf nach verlorenem Checkpoint schlagen für diese Tabelle fehl, statt zu überschreiben.
+- **Nur der Tenant.** Jeder Quellpfad wird vor dem Lesen gegen die Präfixe des Tenants geprüft.
+- **Ein Fehler stoppt den Lauf nicht.** Die übrigen Tabellen werden gespiegelt, und der Befehl endet mit einem Exit-Code ungleich null.
+
+{/* TODO(product): -include-internal matches only the literal table names __errors and __dedup; per-table <uuid>__dedup exports are mirrored on every full run. Confirm the intended behavior. */}
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Eine Zeile je Tabelle, mit dem Status `mirrored`, `up_to_date`, `empty`, `removed` oder `failed`:
+
+```text
+mirrored  <tenant-id>/<thing-type-uuid>  -> s3://customer-lake/nimbit-export/... (copied=12 skipped=30 manifests=2)
+up_to_date  <tenant-id>/__events  -> s3://customer-lake/nimbit-export/... (copied=0 skipped=0 manifests=0)
+```
+
+Eine fehlgeschlagene Tabelle gibt `(error: …)` aus, und der Lauf endet mit `tsflux lake mirror: N of M tables failed`.
+
+## Verwandte Seiten {#related}
+- [Tabellen ins colocated-Layout verschieben](./relocate.mdx) · [Fehlerbehebung](./troubleshooting.mdx)

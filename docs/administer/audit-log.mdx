@@ -1,0 +1,79 @@
+---
+title: Audit log
+description: What the audit log records, its columns and filters, and what the change dialog shows.
+type: reference
+sidebar_position: 11
+app:
+  routes: ["/workspace/audit-log"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+The audit log records who created, changed or deleted things, thing types, gateways, users, groups, roles, invitations, API keys and tenant settings. It is read only and lists the newest entries first. Open it at **Workspace › Audit log**. Only the **Admin** role can read it.
+
+## What is recorded
+
+| Resource | Recorded changes |
+| --- | --- |
+| Things, thing types, groups, users | Created, updated, deleted, with the fields that changed. |
+| Roles | A role's permissions, and the roles given to or taken from a member or service account, by role name. |
+| API keys | A key created (also for an AI assistant a member connected), changed (for example its allowed networks) or revoked, and who revoked it. A revoked key shows **Revoked**. No key secret is recorded. |
+| Invitations | **Invitation revoked**, **Invitation replaced by a new one**, **Invitation sent again**, **Invitation accepted**, **Invitation declined**. |
+| Gateways | Added, changed or removed, **Key revoked**, **Onboarding code created**, **Onboarded with its code**, and the same for a gateway's updater. |
+| Tenant | Workspace settings, and the **Key policy**, **Sign-in policy** and **MCP policy**. |
+
+Changes a tenant admin makes in user management, API keys and sign-in security are recorded with that admin as the actor. Other changes, such as to rules, files or dashboards, are not recorded here.
+
+## Columns
+
+| Column | Shows |
+| --- | --- |
+| **Time** | When the change happened. |
+| **Resource** | The kind of record. |
+| **Reference** | The record's name or ID. |
+| **Action** | **Created**, **Updated** or **Deleted**. |
+| **What changed** | The fields that changed in this save. |
+| **Actor** | A person, an **API key**, the system, or an **Operator** (NimBit staff acting from the platform console). |
+
+<Screenshot
+  page="administer/audit-log"
+  id="01-list"
+  route="/workspace/audit-log"
+  state="Last 7 days, mixed entries: a thing updated by a person, a role change, an API key Revoked, a Sign-in policy change; What changed filled"
+  alt="The audit log with changes to things, roles and API keys"
+/>
+
+## Filters
+
+| Filter | Values |
+| --- | --- |
+| **Resource** | One or more of **Things**, **Thing Types**, **Groups** and **Users**. |
+| **Action** | One or more of **Created**, **Updated**, **Deleted**. |
+| **Actor** | One person. |
+| Time range | Last 24 hours, 7, 30 or 90 days, last year, or all time. |
+| **Record** | The history of one record. Things, thing types, groups and users can be picked by name; other records are found by their ID. |
+
+**Clear filters** resets them. The filters are kept in the page address, so a link opens the filtered list from its first page.
+
+## Change dialog
+
+Select an entry to see its change.
+
+| Element | Shows |
+| --- | --- |
+| **Field** | Each field that changed. |
+| **Last recorded value** | The value from the previous entry for that record. |
+| **New value** | The value after this change. |
+| **Open** | The record, if it still exists. The button names its kind, for example **Open Thing**. |
+| **Show raw change (JSON)**, **Copy JSON** | The stored change. |
+
+The last recorded value comes from earlier entries. If older changes are not loaded, a value can be missing. A field cleared to nothing is not recorded. When no field differs from the earlier state, the dialog says so and shows the recorded values once. Settings and policy fields show readable names, such as **Second factor required** or **Maximum key lifetime (days)**.
+
+Each thing's detail page also has an **Audit log** tab with the changes to that one thing. It needs the same permission.
+
+{/* TODO(product): How long are audit log entries kept? */}
+
+## Related
+
+- [Roles and permissions](./roles.mdx)
+- [Delete data](./delete-data.mdx)

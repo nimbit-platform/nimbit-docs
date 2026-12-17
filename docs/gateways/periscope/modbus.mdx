@@ -1,0 +1,114 @@
+---
+title: Read Modbus registers
+description: Describe Modbus points in a register map, add an input for Modbus TCP or RTU, and check what Periscope proposes.
+type: how-to
+sidebar_position: 5
+app:
+  routes: ["/devices/gateways"]
+---
+
+Modbus has no address space to browse, so you describe each point in a register map. The map is the discovery: Periscope proposes one thing type, thing and measure per row, and the stream polls the map. For the stages, read [How Periscope works](./how-periscope-works.mdx).
+
+## Before you start
+
+- Periscope is installed and connected. See [Install Periscope and stream your first source](./install.mdx).
+- For Modbus TCP, the device's `host:port`, usually 502.
+- For Modbus RTU, the serial device on the box (`/dev/ttyUSB0`), baud rate, parity and stop bits, and the unit IDs on the line. The agent's user needs access to the serial device, usually the `dialout` group.
+- The register list from the device manual. Use protocol addresses, which start at 0: holding register 40001 is address `0`.
+
+Already polling the device with Telegraf? `periscope import telegraf-modbus telegraf.conf -o ./periscope` turns its `[[inputs.modbus]]` into a register map and the input table. For a Schneider Modicon (M340, M580), export its variables from Control Expert and run `periscope import modicon pumpstation.xsy -address 192.168.10.20:502 -o ./periscope`. See the [Command-line reference](./commands.mdx#import-telegraf-modbus).
+
+## Steps
+
+1. Write the register map as CSV, one row per point. The name is `<thingType>/<thing>/<measure>`:
+
+   ```csv
+   name,unit_id,register,address,type,length,bit,order,scale,offset,unit,display_name,description
+   Pump/P01/Pressure,1,holding,0,float32,,,CDAB,,,bar,Pressure,Discharge pressure
+   Pump/P01/Speed,1,holding,2,uint16,,,,0.1,,rpm,Speed,
+   Pump/P01/Running,1,coil,0,bool,,,,,,,Running,
+   Pump/P01/Serial,1,holding,10,string,12,,BADC,,,,Serial number,
+   Meter/M01/DoorOpen,3,holding,200,bool,,3,,,,,Door open,Bit 3 of the status word
+   ```
+
+   | Column | Meaning |
+   | --- | --- |
+   | `unit_id` | The unit on the line. Default: the input's `unit_id`, 1. |
+   | `register` | `coil`, `discrete`, `input` or `holding` (default). |
+   | `address` | The 0-based protocol address. |
+   | `type` | `bool`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, `float64` or `string`. |
+   | `length` | For a `string`: its length in bytes, 1 to 250. It reads half as many registers, rounded up. A string ends at its first NUL byte; trailing spaces are removed. |
+   | `order` | Byte and word order: `ABCD` (Modbus' own), `CDAB` (low word first), `BADC`, `DCBA`. For a string, `BADC` and `DCBA` swap the bytes within each register. |
+   | `scale`, `offset` | `value × scale + offset`. |
+   | `bit` | For a `bool` inside a register: the bit, 0 to 15. |
+   | `unit`, `display_name`, `description` | The measure's unit, display name and description. |
+
+2. Add an input for each device or line to `periscope.toml`:
+
+   ```toml
+   [[inputs.modbus]]
+   alias    = "pumps"
+   address  = "192.168.10.40:502"      # Modbus TCP
+   map      = "/etc/periscope/pumps.csv"
+   interval = "1s"
+
+   [[inputs.modbus]]
+   alias    = "meters"
+   port     = "/dev/ttyUSB0"           # Modbus RTU
+   baud     = 9600
+   parity   = "E"
+   map      = "/etc/periscope/meters.csv"
+   interval = "5s"
+   ```
+
+3. To read some points more often than others, add a poll cycle that names its points by glob. The input's own `interval` reads every point no cycle names:
+
+   ```toml
+   [[inputs.modbus.cycles]]
+   name     = "fast"
+   interval = "200ms"
+   names    = ["Pump/*/Pressure"]
+   ```
+
+4. Mind the device's load. All cycles and connections of one input together send at most `max_requests_per_second` read requests (default 20). `validate` refuses polling that needs more and names the cycles. Raise it only for a device known to take more. If the device answers reads with "device busy" (exception 6), set `busy_retries` to repeat such a read, each after `busy_retries_wait` (default 100 ms).
+5. Validate and discover:
+
+   ```sh
+   periscope validate -config /etc/periscope/periscope.toml
+   periscope discover -config /etc/periscope/periscope.toml
+   ```
+
+6. Check the word order before you apply. For every 32- and 64-bit point, the **Snapshot**, **Proposals** and **Mapping** screens show the value in all four orders, with the configured one marked, and warn when it gives an implausible value while another order doesn't. Compare with the device's display or a value you know, fix `order` in the map and discover again. Nothing changes the order for you.
+7. Review and confirm the proposals. See [Approve what Periscope discovers](./approve-discoveries.mdx).
+
+To try the setup without hardware, run `periscope sim modbus`. It serves a sample map on `127.0.0.1:5020`.
+
+## Check that it worked
+
+`periscope discover` lists a thing type per first segment and a thing per second segment, with the units and names from the map:
+
+```text
+KIND       NAME   TYPE        STATUS    NOTE
+thingType  Pump   6 measures  proposed  -
+thing      P01    Pump        proposed  -
+```
+
+After apply, a point's address in the mapping and metrics is `<unit>:<table><address>[.<bit>]`, for example `1:hr0` or `3:hr200.3`.
+
+## If it doesn't work
+
+- **`validate` names a map line**: the row can't be used, for example it has two name segments or a `bit` on a coil. `validate` reports all of them at once.
+- **Values are wildly wrong**, such as `1.2e-38` or `16384`: wrong byte or word order, or a 1-based address. Try `CDAB`, and subtract 1 from a Modicon-style address.
+- **`illegal data address` (exception 2)**: the device has no register there. That read fails and the others continue.
+- **`read_errors` grows, or RTU times out**: wrong baud rate or parity, or a unit that doesn't answer.
+- **`overruns` grows on the Metrics screen**: a poll takes longer than `interval`, or the request cap holds it back. Raise `interval` or `max_gap`, reduce the points, or move points to a slower cycle.
+- **`polling sends … read requests per second …, above max_requests_per_second`**: the cycles together need more requests than the cap. Lengthen the intervals, or raise `max_requests_per_second` where the device is known to take it.
+- **A string is refused as wider than `max_registers`**: its `length` needs more registers than one read may take. Shorten it, or set `max_registers` (default 125, the protocol's limit) no lower than the string needs.
+- **A changed map has no effect**: the map is read at start. Restart the agent.
+
+More in [Troubleshoot Periscope](./troubleshooting.mdx).
+
+## Related
+
+- [How Periscope works](./how-periscope-works.mdx) · [Configuration reference](./configuration.mdx)
+- [Transform values before they leave the edge](./processors.mdx)

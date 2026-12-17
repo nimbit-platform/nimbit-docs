@@ -1,0 +1,60 @@
+---
+title: Die Konfiguration eines Gateways prüfen und freigeben
+sidebar_label: Gateway-Konfiguration freigeben
+description: Die Versionen der Fernkonfiguration eines Periscope-Gateways sehen, sie Schlüssel für Schlüssel vergleichen und eine freigeben, damit die Box sie übernimmt.
+type: how-to
+sidebar_position: 7.6
+translated_from: 180f9d1
+app:
+  routes: ["/devices/gateways/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Stellen Sie von der Plattform aus ein, wie eine Periscope-Box ihre Quellen abtastet, mit der Freigabe einer zweiten Person. Die eigene `periscope.toml` der Box legt weiterhin fest, wohin sie sich verbindet und was sie lesen darf; die Plattform setzt nur eine kleine, per Allow-List begrenzte Ebene darüber, die **Fernkonfiguration**. Welche Schlüssel sie setzen darf, steht in der [Konfigurationsreferenz](./periscope/configuration.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Das Gateway ist ein **Periscope**-Gateway. MQTT-Geräte-Gateways haben keinen Tab **Konfiguration**.
+- Sie brauchen Leserecht auf die Gateway-Konfiguration, um den Tab zu sehen, und Ausführungsrecht, um freizugeben. Standardmäßig hat sie nur die Rolle **Admin**.
+- Es gibt eine Version. Versionen entstehen über die API (`POST /gateways/{id}/config-versions`) oder durch die Box, wenn jemand auf der Box selbst einen erlaubten Schlüssel ändert.
+
+## Eine Version prüfen {#review-a-version}
+
+1. Öffnen Sie **Geräte › Gateways**, öffnen Sie das Gateway und wählen Sie den Tab **Konfiguration**.
+2. Die Liste zeigt die Versionen, neueste zuerst, mit **Version**, **Quelle** (**Plattform** oder **Box** für eine auf der Box gemachte Änderung), **Status**, **Autor**, **Erstellt** und **Nachricht**. Der Status ist **Soll-Stand** für die Version, die die Box ausführen soll, **Freigegeben** für eine ältere freigegebene und **Wartet auf Freigabe**. Wählen Sie **Ältere Versionen**, um mehr zu laden.
+3. Wählen Sie eine Version. Neben der Liste sehen Sie, wer sie geschrieben und freigegeben hat, die Version, auf der sie basiert (**Basiert auf v…**), und **Benötigt Periscope … oder neuer**, wenn sie eine neuere Box braucht.
+4. Lesen Sie **Änderungen**: jeden **Schlüssel** mit seinem Wert **Vorher** und **Nachher**, markiert als **Hinzugefügt**, **Geändert** oder **Entfernt**. Vergleichen Sie **Gegenüber der Basis** oder **Gegenüber dem Soll-Stand**. **Fernkonfiguration (TOML)** zeigt die ganze Version mit ihrem **Hash**.
+
+<Screenshot
+  page="gateways/remote-configuration"
+  id="01-configuration"
+  route="/devices/gateways/:id"
+  state="Configuration tab of a Periscope gateway: a Box version Awaiting approval selected, with the Changes table showing one changed sampling interval"
+  alt="Die Konfigurationsversionen eines Gateways mit dem Vergleich einer wartenden Version"
+/>
+
+## Sie freigeben {#approve-it}
+
+1. Wählen Sie bei ausgewählter Version mit **Wartet auf Freigabe** **Freigeben**.
+2. Lesen Sie den Dialog und wählen Sie **Freigeben**.
+
+Die Box übernimmt die neueste freigegebene Version beim nächsten Abruf, innerhalb von etwa 5 Minuten. Sie behält die Version 2 Minuten zur Probe und nimmt sie zurück, wenn das Neuladen fehlschlägt oder eine Instanz, die die Version betrifft, hängt. Die Freigabe einer **Box**-Version macht die lokale Änderung der Box zum Soll-Stand. Die Freigabe einer Version, die älter ist als eine bereits freigegebene, ändert nichts an dem, was die Box ausführt.
+
+Eine Version, die Sie selbst geschrieben haben, können Sie nicht freigeben: Das muss eine andere Person tun.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Die Version zeigt **Freigegeben von** Ihnen mit dem Datum, und in der Liste **Soll-Stand**, sobald sie die neueste freigegebene ist.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Es gibt keinen Tab Konfiguration**: Das Gateway ist ein MQTT-Geräte-Gateway, oder Ihnen fehlt das Leserecht auf die Gateway-Konfiguration.
+- **Eine Version, die Sie geschrieben haben, muss eine andere Person freigeben.** Bitten Sie eine Kollegin oder einen Kollegen mit Freigaberecht.
+- **Die Version besteht die Remote-Allow-List nicht mehr**: Sie setzt einen Schlüssel, den die Fernkonfiguration nicht setzen darf. Legen Sie eine neue Version ohne ihn an.
+- **Die Box übernimmt die Version nicht**: Sie führt ein älteres Periscope aus, als **Benötigt Periscope … oder neuer** nennt, oder die Version verletzte ein lokales Limit und die Box hat sie abgelehnt. Prüfen Sie die Box; siehe [Periscope-Probleme beheben](./periscope/troubleshooting.mdx).
+
+## Siehe auch {#related}
+
+- [Konfigurationsreferenz](./periscope/configuration.mdx) · [Zustand und Datenverkehr von Gateways prüfen](./fleet-health.mdx)
+- [Gateway-Referenz](./gateway-reference.mdx)

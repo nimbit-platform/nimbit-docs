@@ -1,0 +1,80 @@
+---
+title: Prüfprotokoll
+description: Was das Prüfprotokoll aufzeichnet, seine Spalten und Filter und was der Änderungsdialog zeigt.
+type: reference
+sidebar_position: 11
+app:
+  routes: ["/workspace/audit-log"]
+translated_from: c8c3652
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Das Prüfprotokoll zeichnet auf, wer Things, Thing-Typen, Gateways, Benutzer, Gruppen, Rollen, Einladungen, API-Schlüssel und Tenant-Einstellungen erstellt, geändert oder gelöscht hat. Es ist schreibgeschützt und listet die neuesten Einträge zuerst. Sie öffnen es unter **Arbeitsbereich › Prüfprotokoll**. Nur die Rolle **Administrator** darf es lesen.
+
+## Was aufgezeichnet wird {#what-is-recorded}
+
+| Ressource | Aufgezeichnete Änderungen |
+| --- | --- |
+| Things, Thing-Typen, Gruppen, Benutzer | Erstellt, aktualisiert, gelöscht, mit den geänderten Feldern. |
+| Rollen | Die Berechtigungen einer Rolle und die Rollen, die ein Mitglied oder Dienstkonto erhält oder verliert, mit Rollennamen. |
+| API-Schlüssel | Ein Schlüssel erstellt (auch für einen KI-Assistenten, den ein Mitglied verbunden hat), geändert (etwa seine erlaubten Netze) oder widerrufen, und wer ihn widerrufen hat. Ein widerrufener Schlüssel zeigt **Widerrufen**. Kein Schlüssel-Secret wird aufgezeichnet. |
+| Einladungen | **Einladung widerrufen**, **Einladung durch eine neue ersetzt**, **Einladung erneut gesendet**, **Einladung angenommen**, **Einladung abgelehnt**. |
+| Gateways | Hinzugefügt, geändert oder entfernt, **Schlüssel widerrufen**, **Onboarding-Code erstellt**, **Mit dem Code eingerichtet**, und dasselbe für den Updater eines Gateways. |
+| Tenant | Arbeitsbereich-Einstellungen sowie **Schlüsselrichtlinie**, **Anmelderichtlinie** und **MCP-Richtlinie**. |
+
+Änderungen, die ein Tenant-Admin in der Benutzerverwaltung, bei API-Schlüsseln und in der Anmeldesicherheit vornimmt, werden mit diesem Admin als Ausführendem aufgezeichnet. Andere Änderungen, etwa an Regeln, Dateien oder Dashboards, werden hier nicht protokolliert.
+
+## Spalten {#columns}
+
+| Spalte | Zeigt |
+| --- | --- |
+| **Zeit** | Wann die Änderung stattfand. |
+| **Ressource** | Die Art des Datensatzes. |
+| **Referenz** | Name oder ID des Datensatzes. |
+| **Aktion** | **Erstellt**, **Aktualisiert** oder **Gelöscht**. |
+| **Was geändert wurde** | Die Felder, die sich in dieser Speicherung geändert haben. |
+| **Ausgeführt von** | Eine Person, ein **API-Schlüssel**, das System oder ein **Operator** (NimBit-Mitarbeiter, die über die Plattformkonsole handeln). |
+
+<Screenshot
+  page="administer/audit-log"
+  id="01-list"
+  route="/workspace/audit-log"
+  state="Last 7 days, mixed entries: a thing updated by a person, a role change, an API key Revoked, a Sign-in policy change; What changed filled"
+  alt="Das Prüfprotokoll mit Änderungen an Things, Rollen und API-Schlüsseln"
+/>
+
+## Filter {#filters}
+
+| Filter | Werte |
+| --- | --- |
+| **Ressource** | Eines oder mehrere von **Things**, **Thing Typen**, **Gruppen** und **Benutzer**. |
+| **Aktion** | Eines oder mehrere von **Erstellt**, **Aktualisiert**, **Gelöscht**. |
+| **Ausgeführt von** | Eine Person. |
+| Zeitraum | Letzte 24 Stunden, 7, 30 oder 90 Tage, letztes Jahr oder gesamter Zeitraum. |
+| **Datensatz** | Der Verlauf eines einzelnen Datensatzes. Things, Thing-Typen, Gruppen und Benutzer lassen sich nach Namen wählen; andere Datensätze finden Sie über ihre ID. |
+
+**Filter zurücksetzen** setzt sie zurück. Die Filter stehen in der Seitenadresse, deshalb öffnet ein Link die gefilterte Liste ab ihrer ersten Seite.
+
+## Änderungsdialog {#change-dialog}
+
+Wählen Sie einen Eintrag, um seine Änderung zu sehen.
+
+| Element | Zeigt |
+| --- | --- |
+| **Feld** | Jedes Feld, das sich geändert hat. |
+| **Zuletzt erfasster Wert** | Der Wert aus dem vorherigen Eintrag für diesen Datensatz. |
+| **Neuer Wert** | Der Wert nach dieser Änderung. |
+| **Öffnen** | Den Datensatz, falls er noch existiert. Die Schaltfläche nennt seine Art, zum Beispiel **Thing öffnen**. |
+| **Rohdaten der Änderung anzeigen (JSON)**, **JSON kopieren** | Die gespeicherte Änderung. |
+
+Der zuletzt erfasste Wert stammt aus früheren Einträgen. Sind ältere Änderungen nicht geladen, kann ein Wert fehlen. Ein Feld, das auf leer gesetzt wurde, wird nicht erfasst. Unterscheidet sich kein Feld vom früheren Stand, sagt der Dialog das und zeigt die erfassten Werte einmal. Einstellungs- und Richtlinienfelder zeigen lesbare Namen, etwa **Zweiter Faktor erforderlich** oder **Maximale Schlüssellaufzeit (Tage)**.
+
+Die Detailseite jedes Things hat außerdem einen Tab **Prüfprotokoll** mit den Änderungen an genau diesem Thing. Er braucht dieselbe Berechtigung.
+
+{/* TODO(product): How long are audit log entries kept? */}
+
+## Verwandte Seiten {#related}
+
+- [Rollen und Berechtigungen](./roles.mdx)
+- [Daten löschen](./delete-data.mdx)

@@ -1,0 +1,98 @@
+---
+title: Tables and columns
+description: Table names, readable aliases, column naming, rollup partials, events and errors tables, and the nimbit.data-through property in Lake Connect.
+type: reference
+sidebar_position: 6
+app:
+  routes: ["/workspace/settings"]
+---
+
+What the Lake Connect catalog shows for your tenant: one namespace, its tables, and their columns.
+
+## Namespace
+
+The catalog has one namespace: your tenant ID. It has no child namespaces. Every table below is inside it, for example `"<tenant-id>"."<table>"`.
+
+## Table names
+
+| Table | Name | Holds |
+| --- | --- | --- |
+| Telemetry | `<thing-type-uuid>` | One row per thing, time and tag for the thing type. |
+| Rollup | `cagg_<thing-type-uuid>_<bucket>`, for example `cagg_…_15m`, `cagg_…_1h`, `cagg_…_24h` | Pre-aggregated partial statistics per thing and bucket start. A day is written `24h`. |
+| Deduplicated export | `<thing-type-uuid>__dedup` | A copy of the telemetry table with one row per `(thing_id, time, tag_id)`. Carries the properties `nimbit.dedup-export` and `nimbit.source-snapshot-id`. {/* TODO(product): no job on this release builds __dedup tables yet; confirm when they appear. */} |
+| Events | `__events` | Your tenant's events. |
+| Pipeline errors | `__errors` | Errors the ingestion pipeline recorded. |
+
+Tables whose names start with `_` or `.` are internal and not listed, except `__events` and `__errors`.
+
+## Readable aliases
+
+Next to each UUID name, the catalog lists a readable alias made from the thing type's display name, if the operator left aliases on (the default):
+
+- Lowercase, umlauts spelled out (`ä` becomes `ae`, `ß` becomes `ss`) and accents dropped. Letters, digits, `-` and `_` stay; each run of other characters becomes one `_`. "Kühlschrank Halle 2" becomes `kuehlschrank_halle_2`.
+- If two thing types end up with the same alias, each gets `_` and six hex characters added.
+- An alias never looks like a UUID, a `cagg_` name or a `__dedup` name.
+- Rollups get `<alias>_<bucket>`, for example `kuehlschrank_halle_2_15m`. Deduplicated exports get `<alias>_dedup`.
+- `__events` and `__errors` have no alias.
+
+An alias and its UUID name return the same table. An alias changes when someone renames the thing type, so use the UUID in saved queries, scheduled jobs and dashboards.
+
+## Telemetry columns
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `thing_id` | string | The thing that sent the reading. |
+| `time` | timestamp without time zone | Reading time, in UTC. |
+| `tag_id` | string | The tag (series) of the reading. |
+| `__ingest_ts` | integer | When the platform received the row, in nanoseconds since 1970-01-01 UTC. Use it to pick the latest of duplicate rows. |
+| `<measure>_f` | double | A numeric measure, for example `temp_f`. |
+| `<measure>_s` | string | A text measure. |
+| `<measure>_b` | boolean | A true/false measure. |
+| `__tags_<key>` | string | A tag key attached to the reading. |
+| `__geo_latitude`, `__geo_longitude`, `__geo_altitude`, `__geo_heading`, `__geo_speed` | double | Location, if the thing sends one. |
+
+The suffix shows the type of a measure, so the same measure name can exist as `_f` and `_s`. A measure that was never sent in a period has no value there.
+
+## Rollup columns
+
+A rollup row holds `thing_id`, `time` (the bucket start, UTC) and, for each numeric measure, composable partials named `<measure>__<stat>`, for example `temp__sum`.
+
+| Stat | Meaning |
+| --- | --- |
+| `sum`, `count` | Sum and number of values. The average over any range is `sum(temp__sum) / sum(temp__count)`, not the average of averages. |
+| `m2`, `m3`, `m4` | Sums of the 2nd to 4th powers of the distance to the bucket's own mean. For variance, skewness and kurtosis. |
+| `min`, `max` | Smallest and largest value. |
+| `first_val`, `first_ts`, `last_val`, `last_ts` | First and last value in the bucket and their times. |
+| `num_resets`, `counter_delta` | For counters: number of resets and the increase across resets. |
+| `tw_sum`, `tw_dt` | Time-weighted average: `sum(tw_sum) / sum(tw_dt)`. |
+| `p_sketch` | A KLL quantile sketch (Apache DataSketches, k = 200) as binary. Merge it with the DuckDB `datasketches` extension for percentiles. |
+
+## Events columns
+
+`__events` has `id`, `time`, `event_type_id`, `severity`, `resource`, `reference_id`, `thing_type`, `phase`, `series_key`, `title`, `status`, `source`, `producer`, `correlation_id`, `external_id`, `i18n_code`, `payload`, `created_by` and `ingest_ts`.
+
+## Errors columns
+
+`__errors` has `id`, `time`, `last_time`, `count`, `stage`, `code`, `message`, `thing_id`, `thing_type_id`, `rule_ids`, `consumer`, `source`, `sample`, `sample_truncated`, `producer`, `instance` and `ingest_ts`. Pipeline errors are kept for 7 days by default.
+
+## Table properties
+
+| Property | Meaning |
+| --- | --- |
+| `nimbit.data-through` | RFC 3339 UTC time. Data up to this time has reached the shared object store. Missing when the catalog has no watermark for the table. |
+| `nimbit.dedup-export`, `nimbit.source-snapshot-id` | Only on `__dedup` tables: marks the export and the telemetry snapshot it was built from. |
+
+Properties with object-store settings (`s3.*`, `aws.*`, `client.*`) are removed from what the catalog returns.
+
+## Duplicates
+
+Until compaction runs, recent files can hold the same `(thing_id, time, tag_id)` twice. To read only the latest:
+
+```sql
+SELECT *
+FROM "<table>"
+QUALIFY row_number() OVER (PARTITION BY thing_id, time, tag_id ORDER BY __ingest_ts DESC) = 1;
+```
+
+## Related
+- [Connect your analytics tool](./connect-tools.mdx) · [Query with SQL over HTTP](./sql-endpoint.mdx) · [How Lake Connect works](./how-lake-connect-works.mdx#how-fresh-the-data-is)

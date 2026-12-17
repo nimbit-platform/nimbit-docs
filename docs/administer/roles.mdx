@@ -1,0 +1,148 @@
+---
+title: Roles and permissions
+description: What the four system roles Admin, Manager, Modeler and Viewer may do, per resource type, and how custom roles work.
+type: reference
+sidebar_position: 9
+app:
+  routes: ["/access/roles"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+The permissions of the four system roles in every tenant, per resource type. Roles say what kind of action is allowed. [Groups](./access.mdx) say on which things.
+
+## Reading the tables
+
+| Letter | Action | Matrix column |
+| --- | --- | --- |
+| `c` | Create | **Create** |
+| `r` | Read | **Read** |
+| `u` | Update | **Update** |
+| `d` | Delete | **Delete** |
+| `x` | Execute | **Execute** |
+
+A dash means the role has no permission on that resource. Resource names are as the permission matrix in **People & access › Roles** shows them. System roles cannot be changed. A user with several roles holds all their permissions together.
+
+<Screenshot
+  page="administer/roles"
+  id="01-matrix"
+  route="/access/roles"
+  state="The Viewer system role open: the permission matrix with Create, Read, Update, Delete and Execute columns, read-only"
+  alt="The permission matrix of a system role"
+/>
+
+## Things and models
+
+| Resource | Admin | Manager | Modeler | Viewer |
+| --- | --- | --- | --- | --- |
+| Thing | `crudx` | `crudx` | `crudx` | `r` |
+| Thing type | `crudx` | `crudx` | `crudx` | `r` |
+| Interface | `crudx` | `crudx` | `crudx` | `r` |
+| Label | `crudx` | `crudx` | `crudx` | `r` |
+| Search | `crudx` | `crudx` | `r` | `r` |
+| Resource Hierarchy | `crudx` | `crudx` | `crudx` | `r` |
+| Device Authentication | `crudx` | `r` | `crudx` | `r` |
+| Subscription | `crudx` | `crudx` | `crudx` | `r` |
+| Asset Administration Shell | `ru` | `r` | – | `r` |
+| Product link | `ru` | `r` | – | – |
+| Lock | `crd` | `cr` | – | `r` |
+
+## Dashboards, data and files
+
+| Resource | Admin | Manager | Modeler | Viewer |
+| --- | --- | --- | --- | --- |
+| Dashboard | `crudx` | `crudx` | `crudx` | `r` |
+| Query | `crudx` | `crudx` | `crudx` | `r` |
+| Canvas | `crudx` | `crudx` | `crudx` | `r` |
+| Report | `crudx` | `r` | `crudx` | `r` |
+| File | `crudx` | `crudx` | `crud` | `r` |
+| Data deletion | `crud` | – | – | – |
+
+## Events, rules and automation
+
+| Resource | Admin | Manager | Modeler | Viewer |
+| --- | --- | --- | --- | --- |
+| Event | `crudx` | `crudx` | `crudx` | `r` |
+| Event Type | `crudx` | `crudx` | `crudx` | `r` |
+| Rule | `crudx` | `crudx` | – | – |
+| Action | `crudx` | `crudx` | `crudx` | `rx` |
+| Action log | `crudx` | `crudx` | `crudx` | – |
+| Notification | `crudx` | `crudx` | `ru` | `r` |
+| Destination | `crudx` | `crudx` | – | – |
+| Job | `crudx` | `crudx` | – | – |
+| Geofence | `crudx` | `crudx` | `crudx` | `r` |
+| Schedule | `crudx` | – | – | – |
+| Task Schedule | `crudx` | – | – | – |
+| Mail Template | `crudx` | `crudx` | – | – |
+| Mail template block | `crudx` | `crudx` | – | – |
+| Incident | `crudx` | `crux` | – | `cr` |
+| Incident policy | `crudx` | `r` | – | – |
+| VNC Server | `crudx` | `crudx` | `crudx` | `rx` |
+| Knowledge | `crudx` | `crudx` | `crudx` | `rx` |
+| Context | `crudx` | – | – | – |
+| Action request | `rux` | `rx` | – | `r` |
+| Checklist template | `crudx` | `cru` | – | `r` |
+| Checklist | `crudx` | `crux` | – | `cr` |
+
+## People, access and tenant
+
+| Resource | Admin | Manager | Modeler | Viewer |
+| --- | --- | --- | --- | --- |
+| User | `rudx` | `rud` | `r` | `r` |
+| Invitation | `crudx` | – | – | – |
+| Group | `crudx` | `crudx` | `r` | `r` |
+| Organization | `crudx` | `crudx` | `r` | `r` |
+| Role | `crudx` | `r` | `r` | `r` |
+| Tenant | `rudx` | `r` | `r` | `r` |
+| Api Client | `crudx` | – | – | – |
+| API key | `crud` | – | `c` | – |
+| Service account | `crud` | – | – | – |
+| Gateway | `crud` | `r` | `r` | `r` |
+| Gateway release | `cru` | – | – | – |
+| Gateway configuration | `rux` | – | – | – |
+| Audit log | `r` | – | – | – |
+
+The permission list also holds Property set, Time series, Widget, Account and Rule version. No system role has permissions on them.
+
+## What the letters mean for some resources
+
+| Resource | Meaning |
+| --- | --- |
+| Action | `x` runs an action, such as a command to a thing. |
+| VNC Server | `x` opens a VNC connection. |
+| Knowledge | `r` reads the knowledge graph and its documents. `c`, `u` and `d` create, change and delete records and the Knowledge setup. `x` asks NimBit AI and uses the MCP tools. |
+| Incident | `c` creates an incident by hand. `x` resolves and merges incidents. Only Admin can delete. |
+| Incident policy | The same letters, for the policies and automations that open incidents, and for incident statuses, resolution reasons and custom fields. |
+| API key | `c` creates a key, `r` lists the tenant's keys, `u` changes a key or the key policy, `d` revokes a key. Modeler's `c` covers personal keys. |
+| Gateway | `r` lists gateways, their keys and the gateway releases, `c` creates one, `u` issues an onboarding code or revokes a key, `d` removes one. |
+| Gateway release | `c` creates a rollout, `r` reads rollouts, `u` starts, pauses, resumes and aborts one. A rollout is never deleted. |
+| Gateway configuration | `r` reads a gateway's configuration versions and their differences, `u` creates a version, `x` approves one. |
+| Lock | `c` places a lockout on a thing you can read and removes your own. `r` reads a thing's lock history. `d` removes another person's lockout. Everyone who can read a thing sees its active locks. |
+| Checklist template | `c` creates a template and publishes a version, `r` reads templates and assignments, `u` edits and publishes a draft, `d` removes an assignment, `x` archives a template. |
+| Checklist | `c` starts, fills in and submits your own run, `r` reads runs (you also need to read the thing), `x` voids or supersedes a run. |
+
+## Notes on the system roles
+
+| Role | Note |
+| --- | --- |
+| **Admin** | Only role with Invitation, API key (except Modeler's `c`), Service account, Data deletion, Audit log, Gateway release and Gateway configuration, and the only one that may change gateways. Has no create permission on User and Tenant; people join through invitations. |
+| **Manager** | Reads reports but cannot create or change them. Works incidents and reads incident policies. Builds checklist templates but cannot delete or archive them. Reads gateways. |
+| **Modeler** | Has no Rule, Destination, Job, Incident, Asset Administration Shell, Product link, Lock or checklist permission. Grant them through a custom role. Reads gateways. |
+| **Viewer** | Dashboards and saved queries are read-only: a Viewer cannot create or change them. May create incidents, run actions, open VNC connections, ask NimBit AI and fill in checklists. Reads gateways. |
+
+Older installations may also show roles taken over from earlier user management, such as **System Admin** or **Invitation**. They appear as custom roles. The Theme permission is retired: no role holds it, and it is no longer in the matrix.
+
+## Custom roles
+
+| Rule | Detail |
+| --- | --- |
+| Type | Shown as **Custom** in the **Type** column. System roles show **System**. |
+| Granting | You can only tick permissions you hold yourself. The others are locked. |
+| Changing or deleting | Only a member who holds all permissions of the role can change or delete it. |
+| Deleting | Users who had the role lose its permissions. |
+
+## Related
+
+- [Users, groups and roles](./access.mdx)
+- [Invite a colleague](./invite.mdx)
+- [Give a team access to its things](./team-access.mdx)

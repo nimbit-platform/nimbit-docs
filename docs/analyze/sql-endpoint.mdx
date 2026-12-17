@@ -1,0 +1,81 @@
+---
+title: Query with SQL over HTTP
+sidebar_label: SQL over HTTP
+description: Send one read-only SELECT to the Lake Connect SQL endpoint with a lake user's token and get JSON rows back.
+type: how-to
+sidebar_position: 5
+app:
+  routes: ["/workspace/settings"]
+---
+
+Send one `SELECT` in a JSON body and get the result as JSON, without an Iceberg client. It suits scripts, webhooks and small dashboards. For large reads, use a [catalog client](./connect-tools.mdx).
+
+## Before you start
+
+- The operator has turned the SQL endpoint on. The **Lake Connect** card then shows the **Managed SQL endpoint**, usually `https://<host>/nbq/lake-sql`.
+- A lake user's bearer token. See [Create and manage lake users](./lake-users.mdx).
+- The table names you want. The SQL endpoint can't list tables: list them through the catalog (see [Tables and columns](./tables-and-columns.mdx)).
+
+## Steps
+
+1. Write one query that starts with `SELECT` or `WITH`. Refer to tables by thing type UUID or readable alias, in double quotes when the name has a hyphen.
+2. Post it:
+
+   ```bash
+   curl -fsS -X POST "<sql-url>" \
+     -H "Authorization: Bearer <token>" \
+     -H "Content-Type: application/json" \
+     -d '{"sql": "SELECT thing_id, time, temp_f FROM \"<table>\" ORDER BY time DESC LIMIT 100"}'
+   ```
+
+3. Read the answer:
+
+   ```json
+   {
+     "columns": [{"name": "thing_id", "type": "VARCHAR"}, {"name": "time", "type": "TIMESTAMP"}, {"name": "temp_f", "type": "DOUBLE"}],
+     "rows": [["th-1", "2026-11-26T09:00:00Z", 21.4]],
+     "row_count": 1,
+     "truncated": false,
+     "elapsed_ms": 412
+   }
+   ```
+
+## What a query may do
+
+- **One statement.** A single trailing semicolon is allowed, a second statement is not. Comments are stripped.
+- **Read only.** Refused keywords include `ATTACH`, `COPY`, `CREATE`, `INSERT`, `UPDATE`, `DELETE`, `PRAGMA`, `SET`, `INSTALL`, `LOAD`, `EXPLAIN`, `DESCRIBE`, `SHOW` and `SUMMARIZE`.
+- **Only your tables.** File and database readers (`read_parquet`, `parquet_scan`, `iceberg_scan`, `glob`, `postgres_scan`, `http_get` and the like), settings and system catalog functions (`duckdb_tables()`, `duckdb_secrets()`, `current_setting`, `getenv`) are refused. So are the row generators `range()`, `generate_series()`, `repeat()` and `repeat_row()`. String literals may not contain `..`.
+- **UTC.** The session's time zone is UTC. Times come back as RFC 3339 strings, `NaN` and infinities as `null`, binary values as `base64:<data>`.
+
+A refused query answers 400 with the reason, for example `keyword SET is not permitted`.
+
+## How it runs
+
+Each request opens a fresh in-memory DuckDB for your tenant alone. It gets one view per table you name (under its UUID and its alias) over the Parquet files of that table in the object store, with your lake user's read-only key. Then the session is locked: no local files, no other network access, no setting changes.
+
+The views read the files as they are, so recent data can hold duplicates until compaction (see [How Lake Connect works](./how-lake-connect-works.mdx#how-fresh-the-data-is)). Files that are still on the ingestion service's own disk are not included.
+
+## Limits
+
+| Limit | Default | When reached |
+| --- | --- | --- |
+| Rows per answer | 50,000 | The answer is cut, `truncated: true`. |
+| Answer size | about 16 MiB of JSON | The answer is cut, `truncated: true`. |
+| Query time | 30 s | 504 "query timed out". |
+| Memory per query | 512 MB | DuckDB error, 400. |
+| Request body | 1 MiB | 413. |
+| Requests per lake user | 5 per second, bursts of 10 | 429 with `Retry-After: 1`. |
+| Queries at once on the server | depends on the server's memory | 503 "lake sql busy; retry shortly" after waiting up to 2 s. |
+
+The operator can change these, see [Configuration reference](./operate/configuration.mdx#sql-endpoint).
+
+## If it doesn't work
+
+- **404 on the URL**: the SQL endpoint is off on your installation.
+- **401 "unauthorized"**: the token is missing, wrong, rotated or deleted.
+- **403 "lake access disabled for user or tenant"**: the lake user is disabled, or the tenant's lake store is inactive.
+- **400 with a DuckDB message such as `Table with name … does not exist`**: the name is wrong, or the table has no files in the object store yet.
+- **400 "object store read failed"**: reading a file failed. The details are not shown, to keep the server's addresses private. Retry, then ask your operator.
+
+## Related
+- [Connect your analytics tool](./connect-tools.mdx) · [Tables and columns](./tables-and-columns.mdx) · [Limits, usage and errors](./limits-and-errors.mdx)

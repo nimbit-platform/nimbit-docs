@@ -1,0 +1,86 @@
+---
+title: Limits, usage and errors
+description: Lake Connect rate limits, quotas, HTTP status codes of the catalog and SQL endpoint, and how usage and estimated cost are counted.
+type: reference
+sidebar_position: 8
+app:
+  routes: ["/workspace/settings"]
+---
+
+Defaults below are what a new installation uses. Your operator can change each one (see [Configuration reference](./operate/configuration.mdx)).
+
+## Limits
+
+| Limit | Default | Applies to |
+| --- | --- | --- |
+| Lake users per tenant | 50 | Creating a lake user. |
+| Client name | 1 to 64 characters, unique in the tenant | Creating a lake user. |
+| Catalog requests | 20 per second per lake user, bursts of 40 | `/lake`. Over the limit: 429, `Retry-After: 1`. |
+| Failed sign-ins | 5 per second per client IP address, bursts of 20 | `/lake`. Over the limit: 429, `Retry-After: 5`. |
+| Short-lived key lifetime | 15 minutes | Keys the catalog hands out on AWS STS. Tools ask the catalog again for new ones. |
+| SQL requests | 5 per second per lake user, bursts of 10 | `/lake-sql`. |
+| SQL answer | 50,000 rows or about 16 MiB, 30 s, 512 MB memory, 1 MiB request body | `/lake-sql`. See [Query with SQL over HTTP](./sql-endpoint.mdx#limits). |
+| Usage range | at most 93 days | The usage API. |
+
+## Status codes
+
+### Iceberg REST catalog (`/lake`)
+
+Errors use the Iceberg REST error format, `{"error": {"message", "type", "code"}}`.
+
+| Code | Type | Meaning | What to do |
+| --- | --- | --- | --- |
+| 401 | `NotAuthorizedException` | Token missing, wrong, rotated, disabled or deleted. | Use a current token. |
+| 403 | `ForbiddenException` | The tenant's lake store is inactive. | Ask your operator. |
+| 404 | `NoSuchNamespaceException`, `NoSuchTableException` | The namespace or table doesn't exist, or belongs to another tenant. | Check the name; use the UUID. |
+| 405 | `UnsupportedOperationException` | A method other than `GET` or `HEAD`. The catalog is read-only. | Don't write through the catalog. |
+| 429 | `TooManyRequestsException` | Too many requests or too many failed sign-ins. | Wait for `Retry-After`. |
+| 500 | `ServerError` | Listing tables, reading metadata or issuing keys failed. | Retry; if it persists, tell your operator. |
+| 503 | `ServiceUnavailableException`, `ServerError` | The sign-in check, the lake store switch, the object store's key service or the table name lookup is briefly unavailable. Most of these answers carry `Retry-After: 5`. | Retry. A table loaded by UUID still works while names can't be looked up. |
+
+`GET /lake/v1/config` answers without a token.
+
+### SQL endpoint (`/lake-sql`)
+
+Errors are `{"error": {"message", "code"}}`.
+
+| Code | Meaning |
+| --- | --- |
+| 400 | The query was refused or DuckDB reported an error. The message says why. |
+| 401 | Token missing or not valid, or the sign-in check failed. |
+| 403 | The lake user is disabled or the tenant's lake store is inactive. |
+| 404 | The SQL endpoint is off. |
+| 405 | Not a `POST`. |
+| 413 | Request body over the limit. |
+| 429 | Over the request rate. `Retry-After: 1`. |
+| 503 | All query slots busy, or the session could not be prepared. Retry. |
+| 504 | The query ran out of time. Narrow the time range or select fewer columns. |
+
+## Usage and cost
+
+**Last 30 days usage** on the **Lake Connect** card, and the usage API, count per lake user:
+
+| Figure | Counts |
+| --- | --- |
+| **Catalog requests** | Every successful request to the catalog and the SQL endpoint with this lake user's token. |
+| Credential issues | Each time the catalog handed out object-store keys with a table. |
+| **Data read** | Bytes read from the object store with this lake user's keys. |
+| Object reads, header reads | `GetObject` and `HeadObject` requests. |
+| **Denied requests** | Object-store requests the policy refused, for example reads outside the tenant's prefixes. |
+| **Est. 30d cost** | Estimated object-store charges: requests plus outbound traffic. |
+
+The object-store figures (data read, reads, denied requests, cost) are filled only if the operator connects the store's audit log to IoT Breeze. Otherwise they stay at 0. Usage is kept 90 days by default.
+
+The estimate uses the operator's prices. The default prices are those of OVHcloud object storage:
+
+| Item | Default price (USD) |
+| --- | --- |
+| 1,000 object reads | 0.0004 |
+| 1,000 header reads | 0.0004 |
+| 1,000 list requests | 0.005 |
+| 1 GiB read | 0.011 |
+
+The estimate is a guide, not a bill. Your provider's prices, free tiers and network charges decide what you pay.
+
+## Related
+- [Create and manage lake users](./lake-users.mdx) · [Query with SQL over HTTP](./sql-endpoint.mdx) · [Metering and audit](./operate/metering.mdx)

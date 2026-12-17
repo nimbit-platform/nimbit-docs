@@ -1,0 +1,39 @@
+---
+title: Supported tools
+description: Which analytics engines and versions are verified against Lake Connect, how each connects, and which are preview or planned.
+type: reference
+sidebar_position: 7
+app:
+  routes: ["/workspace/settings"]
+---
+
+The engines below are run against Lake Connect in the platform's compatibility suite, unless the status says otherwise. Other Iceberg REST clients can work too; they are not tested.
+
+| Tool | Verified version | Connects through | Credential shape | Status |
+| --- | --- | --- | --- | --- |
+| DuckDB | 2.0.0 (`iceberg` and `httpfs` extensions) | Iceberg REST catalog (`ATTACH … TYPE iceberg`) | Static or short-lived | Supported |
+| HTTP SQL | Any HTTP client (server side DuckDB 2.0.0) | SQL endpoint `/lake-sql` | Any (only the bearer token is used) | Supported, if the operator turns it on |
+| PyIceberg | 0.12.0 | Iceberg REST catalog | Static or short-lived | Supported |
+| Polars | 2.2.0 with PyIceberg 0.12.0 | PyIceberg table (`pl.scan_iceberg`) | Static or short-lived | Supported |
+| Apache Spark | 3.5.5 with Iceberg 1.7.1 and `iceberg-aws-bundle` | Iceberg REST catalog, `S3FileIO` | Static or short-lived | Supported |
+| Apache Spark | 4.0.1 with Iceberg 1.10.0 | Iceberg REST catalog | Static or short-lived | Supported, not in the automated suite |
+| Trino | 476 | Iceberg REST catalog, native S3 | Static (with keys in the catalog file) or short-lived (vended credentials) | Supported |
+| ClickHouse | 25.3.14.14 | `icebergS3()` on a table folder | Static | Supported for the colocated table layout only |
+| Microsoft Fabric, Power BI | n/a | OneLake shortcut on a table folder | Static | Preview, not verified against a live capacity |
+| Snowflake, Databricks | n/a | n/a | n/a | Planned |
+
+## What the suite checks
+
+The suite starts a RustFS object store, publishes tables for two tenants, creates a lake user for one of them and checks that each engine lists the tenant's tables and reads the expected rows, including tables with added columns and deleted rows. For PyIceberg and ClickHouse it also checks that the other tenant's table cannot be read.
+
+## Notes per tool
+
+- **DuckDB and PyIceberg** take the object-store settings from the catalog. You give them only the endpoint and the token.
+- **Spark** must use `S3FileIO` and the header `X-Iceberg-Access-Delegation: vended-credentials`. On an S3-compatible store that Spark reaches under another address, set `s3.endpoint` and path-style access yourself.
+- **Trino** on RustFS needs the static key pair in the catalog file; Trino does not take vended credentials there.
+- **ClickHouse** `DataLakeCatalog` on the REST catalog is not supported.
+
+Setups for each are in [Connect your analytics tool](./connect-tools.mdx).
+
+## Related
+- [Connect your analytics tool](./connect-tools.mdx) · [Create and manage lake users](./lake-users.mdx)

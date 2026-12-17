@@ -1,0 +1,76 @@
+---
+title: How Lake Connect works
+description: The parts of Lake Connect, what a lake user can read, how fresh the data is, and how tenant isolation and revocation work.
+type: concept
+sidebar_position: 2
+app:
+  routes: ["/workspace/settings"]
+---
+
+IoT Breeze keeps the long-term history of your tenant as Apache Iceberg tables in an object store (S3 or an S3-compatible store such as RustFS). Lake Connect lets your own tools read those tables in place. Each tool signs in as a **lake user**: a named, read-only credential that belongs to one tenant. The lake user never sees another tenant's data and can never write.
+
+```mermaid
+flowchart LR
+  T[Your tool] -->|1 bearer token| R[Iceberg REST catalog /lake]
+  R -->|2 table metadata + scoped S3 keys| T
+  T -->|3 read Parquet files| S[(Object store, your tenant's prefix only)]
+  H[HTTP client] -->|SQL + bearer token| Q[SQL endpoint /lake-sql]
+  Q --> S
+```
+
+## The parts
+
+| Part | What it does |
+| --- | --- |
+| **Lake user** | A credential with a name, created under **Workspace › Workspace settings › Data › Lake Connect**. It has a bearer token that starts with `nblk_` and, for the static shape, an S3 access key pair. Secrets are shown once. |
+| **Iceberg REST catalog** | Served by nbq at `/lake` (usually `https://<host>/nbq/lake`). It lists your tenant's tables, returns each table's metadata, and hands out read-only object-store credentials with it. DuckDB, PyIceberg, Spark and Trino connect here. |
+| **SQL endpoint** | Optional, at `/lake-sql`. Takes one read-only `SELECT` as JSON and answers JSON rows. For scripts and webhooks that don't want an Iceberg client. |
+| **Object-store policy** | Every key Lake Connect hands out carries a read-only policy limited to your tenant's prefixes in the bucket. |
+| **Usage meter** | Counts catalog requests, credential issues and (where the operator connects the store's audit log) object reads per lake user, with an estimated cost. |
+
+## What a lake user can read
+
+- **Your whole tenant.** A storage file holds every thing of a thing type, so a lake user reads all things of the tenant. IoT Breeze's per-thing permissions and group visibility do not apply. Give lake users only to people and systems that may see all of the tenant's data.
+- **Telemetry, rollups, events and pipeline errors.** See [Tables and columns](./tables-and-columns.mdx). Internal tables (names that start with `_` or `.`, other than `__events` and `__errors`) are hidden.
+- **Only the shared part of the lake.** Data still on the ingestion service's local disk is not in the bucket yet. See the next section.
+
+## How fresh the data is
+
+nbq answers recent queries from its own stores. Lake Connect reads only what has reached the shared object store:
+
+- On a deployment where ingestion lands data on its own disk first, months move to the bucket when they are promoted, by default once a month is over. Your operator can promote your tenant hourly or daily instead (`tenant_promote_age`, see [Configuration reference](./operate/configuration.mdx#tsflux-settings)).
+- When the catalog knows how far a table has moved, the table carries the property `nimbit.data-through` (an RFC 3339 UTC time). Data up to that time is in the bucket. Read it before you trust the end of a time range.
+- Newly arrived data is written at least once. Until compaction merges it, a table can hold the same `(thing_id, time, tag_id)` reading twice. Compaction keeps the row with the latest `__ingest_ts`. Do the same in your query if you read recent files.
+
+## Security model
+
+- **Tenant from the token.** The catalog takes the tenant only from the bearer token, never from the request. Your tenant is the only namespace. Asking for another tenant's namespace or table answers 404, the same as a table that does not exist, so tenants cannot be discovered.
+- **Read only, twice.** The catalog accepts only `GET` and `HEAD` (anything else is 405), and every object-store key allows only `GetObject`, listing your tenant's prefixes and `GetBucketLocation`. Writes and deletes are denied in the policy itself.
+- **No writer secrets in metadata.** Table metadata is served without any `s3.*`, `aws.*` or `client.*` property. The credentials in a catalog answer are your lake user's own.
+- **Secrets at rest.** IoT Breeze stores a hash of the bearer token, never the token. A static S3 secret is stored encrypted (AES-256-GCM).
+- **Revocation.** Rotating, disabling or deleting a lake user stops its bearer token at once. What happens to keys already handed out depends on the shape:
+
+| Shape | What the tool gets | After disable or delete |
+| --- | --- | --- |
+| **Static** (`static`) | A permanent read-only S3 key pair, shown once, also handed out by the catalog with each table. | The key is disabled or deleted in the object store at once. |
+| **Short-lived** (`short_lived`) | Only the bearer token. The catalog hands out AWS STS session keys valid for 15 minutes with each table. | Session keys already handed out keep working until they expire, at most 15 minutes. |
+
+Which shapes you can create depends on the object store: RustFS deployments issue only **Static** keys, AWS STS deployments only **Short-lived** ones. Leave the shape unselected to get the deployment's default.
+
+## Choosing how to connect
+
+| You want | Use |
+| --- | --- |
+| Interactive analysis, notebooks, dashboards in DuckDB or Python | The Iceberg REST catalog. See [Connect your analytics tool](./connect-tools.mdx). |
+| Large batch jobs | Spark or Trino on the Iceberg REST catalog. |
+| One answer from a script or webhook, no client library | [SQL over HTTP](./sql-endpoint.mdx), if your operator turned it on. |
+| A folder mount, such as a Microsoft Fabric OneLake shortcut | A **Static** key on the table folder. Preview, see [Connect your analytics tool](./connect-tools.mdx#microsoft-fabric-preview). |
+
+## Limits
+
+- Copies you make are yours to delete. When IoT Breeze deletes a thing or applies retention, the shared tables change. Data you exported into another system stays there.
+- Never run Iceberg maintenance (`expire_snapshots`, `remove_orphan_files`) against these tables. The keys can't write, and the tables are maintained by IoT Breeze.
+- Rates and sizes are capped. See [Limits, usage and errors](./limits-and-errors.mdx).
+
+## Related
+- [Create and manage lake users](./lake-users.mdx) · [Tables and columns](./tables-and-columns.mdx) · [Run Lake Connect](./operate/index.mdx)

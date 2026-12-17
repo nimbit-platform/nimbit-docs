@@ -1,0 +1,110 @@
+---
+title: Checklists, service plans and planned work
+sidebar_label: How checklists work
+sidebar_position: 1
+description: How checklist templates, runs, findings, service plans and planned work fit together in IoT Breeze.
+type: concept
+---
+
+A checklist records that a person inspected, serviced or checked a thing, as a signed record that can't change afterwards. A service plan decides when that work is due for every thing of a type, and creates planned work in time. Together they replace the paper form and the spreadsheet of due dates.
+
+```mermaid
+flowchart LR
+  SP[Service plan] -->|due soon| PW[Planned work]
+  RU[Rule: Plan work] --> PW
+  PW --> RN[Run of a template]
+  TH[Thing's Checklists tab] --> RN
+  RN -->|submit| SUB[Submission]
+  SUB --> OUT[PDF, events, actions]
+  SUB -->|finding| INC[Incident, follow-up work]
+  SUB -->|done| SP
+```
+
+## The parts
+
+| Part | What it is |
+| --- | --- |
+| **Checklist template** | The form: fields in sections, with limits that decide what counts as a finding. It has a category (**Service**, **Inspection**, **Operator check** or **Safety**). You edit a draft and publish it as a numbered version. |
+| **Assignment** | Which things get a template: every thing of a thing type, the things at a place, or single things. A thing can switch off a checklist its type gives it. |
+| **Run** | One filling-in of a template on one thing. It starts as a draft that saves as you go, and becomes a submission when it is submitted. |
+| **Submission** | The submitted run: signed, frozen and kept. It has a result, it sends events, it can file a PDF on the thing and run the template's actions. |
+| **Finding** | An answer that failed: **Not OK**, an option that counts as a finding, a value past a fail limit. A run with a finding fails. |
+| **Planned work** | An incident of the kind **Planned work**, with a due date and the checklists to fill in. It comes from a service plan, a rule, a follow-up or a person. |
+| **Service plan** | Lives on a thing type and applies to every thing of it. It plans work by a counter, by calendar, or as a daily check. |
+
+## Templates and versions
+
+You change a template in its draft. Publishing turns the draft into the next version, for example version 3. New runs start on the newest published version. A run already started keeps the version it began on, and a published version never changes, so every submission shows exactly the questions that were asked. Each field keeps its key across versions, so history compares the same question.
+
+Archiving a template stops new runs and takes it off every thing's list. Runs and submissions stay.
+
+## Runs, results and findings
+
+Each answer is checked against its field's limits as it is entered. An answer past a warn limit shows a **Warning**; past a fail limit it is a **Finding**. A field can be set to treat a warning as a finding. The run's result follows from the answers:
+
+- **Passed**: no finding.
+- **Failed**: at least one finding, or a score below the template's pass score.
+
+A template can also need approval: a submitted run then waits as **Awaiting approval** until someone else signs it off, and nothing it sets off happens before that. For every status, see [Checklist fields, statuses and results](./reference.mdx).
+
+## What a submission sets off
+
+Every submission sends the event `checklist.submitted`, and a failed one also `checklist.failed`. Rules and incident policies can react to them. On top of that, the template's **On submit** tab decides what else happens:
+
+- a PDF of the record, filed in the thing's documents;
+- actions such as **Open an incident**, **Notify**, **Plan work**, **Webhook** or **Email the PDF**.
+
+A new template comes with one action: open an incident when a submission fails. The person filling in can also plan follow-up work for each finding. The incident reports the fault, the follow-up plans the fix. See [Act when a checklist is submitted](./on-submit.mdx).
+
+## Planned work
+
+Planned work is an incident with a due date. It appears under **Incidents** on the **Planned work** side, on the thing's **Checklists** tab and on Home. The checklists attached to it are required or optional. While a required checklist is not submitted, the work can't be resolved, except by skipping it with a reason.
+
+Once planned work is past its due date plus the plan's grace, it is overdue: IoT Breeze sends the event `checklist.overdue` once, raises the severity to warning if it was lower, and notifies the assignee, the watchers and the thing's readers.
+
+## Service plans
+
+A service plan lives on a thing type, on its **Service** tab. It applies to every thing of the type, with no settings per thing. A thing that needs something different gets a rule with a **Plan work** action instead.
+
+| Kind | Plans work | Example |
+| --- | --- | --- |
+| **Counter** | Every N units of a counter measure, optionally also every N months, whichever comes first | Small service every 500 h, big service every 1000 h |
+| **Calendar** | Every N days, weeks, months or years | Annual safety inspection |
+| **Daily check** | One check a day on chosen weekdays. No planned work, only a check owed per day. | Forklift check before the shift |
+
+A thing type has at most one counter plan, and as many calendar and daily plans as you need.
+
+### Levels: bigger covers smaller
+
+A counter or calendar plan has one or more levels, each with its own interval and checklist template. The level with the longer interval is the bigger one. Where two levels fall due at the same point, for example at 1000 h, only the bigger one is planned, and submitting it completes both.
+
+Due points are fixed: a 500 h level is due at 500, 1000, 1500 h and so on. A late service doesn't move the later due points. When a bigger service is submitted while earlier points of a smaller level are still open, the run form offers to close them as covered by the bigger service.
+
+### Forecast
+
+For a counter plan, IoT Breeze reads each thing's counter once a day and works out how fast it rises, weighting the last 7 days more than the last 30. From that rate it forecasts the day the next due point is reached, and creates the planned work a lead time before it. If the counter reaches the due point first, the work is planned at once. After the work is created, its due date can move earlier when the machine runs harder, never later.
+
+When a level's checklist is submitted, the level is done at the thing's live counter value, not the value typed into the form, so a typo can't stop the plan.
+
+## Choosing how to plan work
+
+| You want | Use |
+| --- | --- |
+| The same service for every thing of a type | A [service plan](./service-plan.mdx) |
+| Work when a condition is met, for example vibration above a limit | A rule with a **Plan work** action, see [Set up a service plan](./service-plan.mdx#plan-work-from-a-rule) |
+| One job on one thing, now | **Plan work** on the thing, see [Plan and track work](./planned-work.mdx) |
+| The fix for something a checklist found | A follow-up in the run form, see [Fill in a checklist](./fill-in.mdx) |
+| The same check on many things in one walk | A round, see [Plan and track work](./planned-work.mdx#walk-a-round) |
+
+## Limits
+
+- A thing type has at most one counter plan.
+- A service plan has no settings per thing.
+- Daily checks have no shifts: for several checks a day, set up several daily plans.
+- A submission can't be changed. You can flag an answer as a finding afterwards, void the submission, or correct it with a new one.
+
+## Related
+
+- [Build a checklist template](./build-a-template.mdx) · [Set up a service plan](./service-plan.mdx)
+- [Checklist fields, statuses and results](./reference.mdx)
+- [Events, incidents and notifications](../../watch/events-incidents-notifications.mdx)

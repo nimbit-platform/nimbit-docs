@@ -1,0 +1,106 @@
+---
+title: Register a thing
+sidebar_position: 5
+description: Add one real device or asset in IoT Breeze, assign it to a thing type, an organization and groups.
+type: how-to
+app:
+  routes: ["/devices/things", "/devices/things/:id"]
+  primary: true
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Register one real device or asset, such as a sensor in a room, so IoT Breeze can accept its data and show it to the right people. Background: [Thing types, things and interfaces](./things-and-types.mdx).
+
+## Before you start
+
+- A [thing type](./create-thing-type.mdx) exists and its schema is published. With none, the page offers **Create Thing Type first**.
+- Your role can create things.
+- You know which organization and groups should see the thing. Members of the selected groups can see it.
+
+## Steps
+
+1. Open **Devices › Things** and select **Create thing**.
+2. Fill in the form:
+
+   | Field | What to enter |
+   | --- | --- |
+   | **Name** | A name for the thing, for example `Meeting room 1`. Required, up to 128 characters. |
+   | **Thing Alternate ID** | The ID your device uses. Required, up to 128 ASCII characters, unique across the whole system and **can't be changed later**. Enter your own, such as a serial number, or select **Generate**. |
+   | **Description** | Optional. |
+   | **Thing type** | The type this thing is an instance of. Required. You can't change it later. |
+   | **Parent** | Optional. Another thing this one belongs to. |
+   | **Organization** | Required. |
+   | **Group** | Required. Select one or more. |
+   | **Tags** | Optional search tags. |
+
+3. If the thing type's connector is Azure IoT Hub, an **Authentication type** field appears: choose **SAS Token** or **X.509 Certificate**. It can't be changed later.
+4. Select **Save**. The thing page opens.
+
+A thing of an aggregate thing type has no device: the form asks for no connector, authentication or gateway, and you add its members on its **Members** tab. See [Combine things into an aggregate thing](./aggregate-things.mdx).
+
+{/* TODO(product): What does Authentication type offer for the AWS IoT Core and SAP connectors? ThingForm.tsx lists options only for AZURE (SAS Token, X.509 Certificate) and SAP (X.509 Certificate), and falls back to X.509 for any other connector. */}
+
+<Screenshot
+  page="model/register-thing"
+  id="01-create-thing"
+  route="/devices/things"
+  state="Create new thing drawer filled in: name, generated alternate ID, thing type, organization and one group selected"
+  alt="The create thing form"
+/>
+
+:::tip Choose an ID that is safe in MQTT
+Use letters, digits, `-` and `_`. The ID becomes part of the MQTT client ID and of MQTT topics, where `:` has a special meaning. A generated ID is always safe. See [MQTT topics and client ID](../connect/mqtt-topics.mdx).
+:::
+
+Next, create credentials on the thing's **Connections** tab: [Create and rotate device credentials](../connect/credentials.mdx). To see data before the hardware is ready, [simulate a device](../connect/simulate.mdx).
+
+## Check that it worked
+
+The thing appears in **Things**, in the **All** tab. Its **Device status** is **Unknown** until it sends its first message, then **Connected**. The thing page shows the thing's measures and properties on the **Schema** tab, taken from its thing type.
+
+To see the device's messages as they arrive, open the **Messages** bar at the bottom of the thing page. **Received** lists each message live from the moment you open it, with **Received**, **Source**, **Measures** and **Size**; expand a row for the record, or select **Copy JSON**. Use **Filter by measure** to narrow the list, and **Pause** to hold it while you read (**Resume** shows how many arrived meanwhile). **Errors** lists messages the platform refused for this thing, with **All errors of this thing** for the full list. An aggregate thing has no **Messages** bar.
+
+<Screenshot
+  page="model/register-thing"
+  id="01-messages-sheet"
+  route="/devices/things/:id"
+  state="Thing page of Meeting room 1 with the Messages sheet open at half height on Received, three live messages, one row expanded"
+  alt="The Messages sheet of a thing with live messages"
+/>
+
+## The thing page
+
+| Tab | Shows |
+| --- | --- |
+| **Overview** | Status, last signal, measures, events and errors at a glance. |
+| **Members** | An aggregate thing's member things, instead of the device tabs. |
+| **Dashboards**, **Schema**, **Documents** | The thing's dashboards, its measures and properties, and files. |
+| **Actions** | The actions you can run on the thing, and **Action logs**. |
+| **Events** | The thing's events, with its incidents as a second pane. |
+| **Connections** | How the device connects and its credentials. Needs update permission on the thing. |
+| **Users and Groups** | Who can see the thing. |
+| **Action history** | Every action run on the thing, newest first: **Time**, **User**, **Action**, **Origin** (rule, schedule, canvas, **Manual** or **Test send**), the value sent with the value before, the **Reason** given, and the **Outcome**. Needs read permission on actions; an aggregate thing has none. |
+| **Audit log** | Changes to the thing, for those who may read the audit log. |
+
+A tab with nothing in it is greyed out, and tabs that don't fit move into **More**.
+
+<Screenshot
+  page="model/register-thing"
+  id="02-action-history"
+  route="/devices/things/:id"
+  state="Action history tab of a thing with three rows: a rule action, a manual action with a reason, and a test send"
+  alt="The Action history tab of a thing"
+/>
+
+## If it doesn't work
+
+- **The ID is rejected as taken**: a Thing Alternate ID is unique across the whole system, not only your tenant. Choose another or select **Generate**.
+- **The ID is rejected as invalid**: it contains characters outside ASCII, or is longer than 128 characters.
+- **Save is disabled**: **Name**, **Thing Alternate ID**, **Thing type**, **Organization** and at least one **Group** are required.
+- **The group you need isn't listed**: groups are managed by a tenant admin. See [Users, groups and roles](../administer/access.mdx).
+
+## Related
+
+- [Thing types, things and interfaces](./things-and-types.mdx) · [Create a thing type](./create-thing-type.mdx)
+- [Send data over MQTT](../connect/mqtt.mdx) · [Send data over HTTP](../connect/http.mdx)

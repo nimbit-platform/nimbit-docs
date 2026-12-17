@@ -1,0 +1,255 @@
+---
+title: Aktionstypen
+sidebar_position: 8
+description: Jeder Aktionstyp, den Sie einer Regel, einem Event-Typ oder einem Thing oder Thing-Typ hinzufügen können, mit seinen Feldern.
+type: reference
+app:
+  routes: ["/automation/rule-designer/:id", "/alerting/event-types/:id", "/devices/thing-types/:id", "/devices/things/:id"]
+translated_from: 515fd96
+---
+
+Jeder Ort, der Aktionen ausführt, bietet eine andere Liste. Zuerst kommt die Liste je Ort, dann die Felder jedes Typs.
+
+## Welcher Ort welchen Typ bietet {#which-place-offers-which-type}
+
+| Ort | Aktionstypen | Läuft |
+| --- | --- | --- |
+| **Regel**, nach einer Karte **Auslöser** | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook**, **Ereignis**, **Arbeit planen**, **Telemetrien aktualisieren**, **MQTT-Nachricht** | Wenn der Auslöser der Regel auslöst |
+| **Event-Typ**, Tab **Aktionen** | **Benachrichtigung**, **Benachrichtigungskanal**, **E-Mail**, **Webhook** | Wenn ein Event dieses Typs entsteht, außer bei Events, die eine Episode beenden. Eine neue Aktion startet ausgeschaltet: Schalten Sie **Aktiv** ein. |
+| **Thing-Typ** oder **Thing**, Tab **Aktionen** | **Webhook**, **Azure C2D**, **MQTT** | Wenn eine Person, ein Dashboard oder die API sie auslöst |
+
+Eine Regel braucht mindestens eine Aktion **Ereignis**. **Telemetrien aktualisieren** gibt es nur, wenn die Karte **Ziele** der Regel **Thing-Typ** verwendet. Der Schweregrad ist **Information**, **Warnung**, **Fehler** oder **Kritisch**.
+
+Jede Aktion steht, egal wo sie liegt, mit ihrem letzten Ergebnis unter **Automatisierung › Aktionen**. Siehe [Aktionen und Destinationen](./actions.mdx).
+
+## Erinnern und zusammenfassen in Regeln {#remind}
+
+Bei den Aktionen **E-Mail**, **Benachrichtigung** und **Kanalnachricht** einer Regel erscheinen zwei weitere Optionen:
+
+- **Solange es zutrifft, erinnern**: Solange die Bedingung der Regel erfüllt bleibt, wiederholt sich die Aktion höchstens so oft. Endet die Bedingung und tritt erneut ein, handelt sie sofort. Wählen Sie **Alle 30 min**, **Alle 1 h** (die Vorgabe), **Alle 4 h**, **Alle 12 h**, **Alle 24 h** oder **Nie (einmal pro Auftreten)**. Wird der Alarm quittiert, enden seine Erinnerungen.
+- **Things, die innerhalb von 30 s auslösen, in einer Nachricht zusammenfassen**: Things, die kurz nacheinander auslösen, erhalten eine gemeinsame Nachricht statt je einer. Nicht angeboten für eine E-Mail mit Mail-Vorlage.
+
+Ein Lauf, den diese Optionen zurückhalten, zeigt unter **Automatisierung › Aktionen** das letzte Ergebnis **Zurückgehalten**.
+
+## Benachrichtigung {#notification}
+
+Eine In-App-Benachrichtigung an Personen und Gruppen. Wird in Regeln und bei Event-Typen verwendet.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **An** | Mindestens eine Person oder Gruppe. |
+| **Schweregrad** | Pflicht. |
+| **Betreff** | Pflicht. |
+| **Nachricht** | Pflicht. |
+
+Eine Benachrichtigung geht nur an Empfänger, die das Thing sehen dürfen, um das es geht. Eine Person oder ein Gruppenmitglied ohne Leserecht auf das Thing erhält nichts.
+
+## Benachrichtigungskanal {#notification-channel}
+
+Eine Nachricht an einen oder mehrere [Benachrichtigungskanäle](../watch/alert-channels.mdx) wie Slack, Teams, einen Webhook-Empfänger oder ntfy. Wird in Regeln und bei Event-Typen verwendet. Auf dem Regel-Canvas heißt ihre Karte **Kanalnachricht**.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Senden an** | Pflicht. Wählen Sie einen oder mehrere Kanäle. Ein ausgeschalteter Kanal ist mit **Ausgeschaltet** markiert. **Kanäle verwalten** öffnet die Kanalliste. |
+| **Titel**, **Nachricht** | Der Text der Nachricht. |
+
+## E-Mail {#email}
+
+Eine E-Mail an Benutzer, Gruppen oder externe Adressen. Wird in Regeln und bei Event-Typen verwendet. E-Mails gehen über den Mailserver des Tenants, falls einer eingerichtet ist, sonst über den Mailserver der Plattform.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **An** | Mindestens eine Person, Gruppe oder E-Mail-Adresse. |
+| **Cc, Bcc, Von** | Optional. Wählen Sie es, um die Felder einzublenden. |
+| **Inhalt** | **Schreiben** oder **Mail-Vorlage**. |
+| **Betreff**, **Nachricht** | Pflicht bei **Schreiben**. |
+| **Mail-Vorlage** | Pflicht bei **Mail-Vorlage**. Siehe [E-Mail-Vorlagen und Platzhalter](../watch/mail-templates.mdx). |
+
+**Betreff** und **Nachricht** nehmen Werte aus **Wert einfügen** auf. Sie gelten nicht, wenn Sie eine Mail-Vorlage wählen. **Vorschau** zeigt die E-Mail mit Beispielwerten.
+
+E-Mails aus Regeln sind pro Arbeitsbereich und Minute begrenzt. Siehe [Eine Alarm-E-Mail kommt nie an](../troubleshooting/email-not-arriving.mdx).
+
+{/* TODO(product): Which placeholder names are available in a rule's Email, Notification and Webhook actions (for example the measure value that met the condition)? The executors render them from the trigger payload, which for a rule fire is `{ data, referenceId }`, but the fields are not documented in the app. */}
+
+## Webhook {#webhook}
+
+Eine HTTP-Anfrage an ein anderes System. Wird in Regeln und bei Event-Typen verwendet, und als Thing-Aktion.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Senden an** | **Eigene URL** oder eine Destination. Mit einer Destination geben Sie nur den Pfad nach ihrer Basis-URL ein. |
+| Methode | `GET`, `POST`, `PUT`, `PATCH` oder `DELETE`. |
+| URL | Die Adresse, die aufgerufen wird, mit **Eigene URL**. **Gesendet als** zeigt sie so, wie sie gesendet wird. |
+| **Inhalt** | Pflicht bei `POST`, `PUT` und `PATCH`. |
+| **Headers** | Paare aus Schlüssel und Wert. Schlüssel müssen eindeutig sein, und ein Schlüssel braucht einen Wert. |
+| **Autorisierung** | Nur mit **Eigene URL**. Siehe die nächste Tabelle. Eine Destination bringt ihre eigene Anmeldung mit. |
+
+**Testanfrage senden** sendet die Anfrage einmal und zeigt Status und Antwortzeit. Der Empfänger behandelt sie wie eine echte Anfrage.
+
+| Autorisierungstyp | Felder |
+| --- | --- |
+| **Keine** | keine |
+| **Bearer** | **Token** |
+| **Basic** | **Benutzername**, **Passwort** |
+| **Abfrage** | **Abfrageparameter-Schlüssel**, **Abfrageparameter-Wert**, an die URL angehängt |
+| **OAuth2** | **Token Endpunkt**, **Berechtigungstyp**, optional **Umfang**, und Felder, die vom Berechtigungstyp abhängen |
+
+OAuth2-Berechtigungstypen: **Client-Anmeldeinformationen** (**Client-ID**, **Client-Geheimnis**), **Passwort** (**Benutzername**, **Passwort**), **Aktualisierungs-Token** (**Aktualisierungs-Token**) und **JWT (JSON Web Token)** (**JWT assertion**).
+
+### Wohin ein Webhook senden darf {#where-a-webhook-can-send}
+
+Ein Webhook mit eigener **URL** darf an das Origin senden, das in dieser URL gespeichert ist (Schema, Host und Port), und an die Origins auf seiner Liste **Erlaubte Ziele**, sonst nirgendwohin. Bei leerer Liste ist nur das gespeicherte Origin erlaubt. IoT Breeze prüft das beim Speichern oder Testen der Aktion und bei jedem Lauf noch einmal, bevor etwas gesendet wird.
+
+| In der Aktion | Was IoT Breeze tut |
+| --- | --- |
+| Ein fester Host in der **URL**, mit Platzhaltern nur im Pfad und in der Abfrage | Sendet an dieses Origin. Platzhalter werden URL-kodiert. |
+| Ein Platzhalter im Host oder Port, etwa `https://{{region}}.api.example.com` | Nur erlaubt bei einer Aktion ohne Zugangsdaten, die mindestens ein erlaubtes Ziel auflistet, und nur als einfaches `{{name}}`. Der Lauf wird nur gesendet, wenn das aufgelöste Origin auf der Liste steht. |
+| Ein Platzhalter im Schema oder in den Benutzerinformationen | Wird beim Speichern abgelehnt. |
+| Ein Raw-Platzhalter (`{{{x}}}` oder `{{& x}}`) in der **URL**, ein Abschnitt oder Partial oder ein Set-Delimiter-Tag `{{=…=}}` | Wird beim Speichern abgelehnt. |
+| Ein Platzhalter im Namen eines Headers | Wird beim Speichern abgelehnt. |
+| Die Felder der **Autorisierung** und Header, die Zugangsdaten tragen, etwa `Authorization` oder ein API-Schlüssel-Header | Werden genau so gesendet, wie gespeichert, und nie aus der Payload gefüllt. Ein Platzhalter im Wert eines solchen Headers wird beim Speichern abgelehnt. |
+| Eine Aktion mit Zugangsdaten | Sendet nur an das Origin ihrer **URL**, und der OAuth2-**Token Endpunkt** muss fest sein. Eine Liste erlaubter Ziele wird abgelehnt. |
+| Ein Redirect des Ziels | Wird bis zu 5-mal verfolgt, und jeder Schritt wird geprüft. Ohne Zugangsdaten: wird zum Origin verfolgt, bei dem die Anfrage begann, zum gespeicherten Origin oder zu einem aufgelisteten. Mit Zugangsdaten: nur zum selben Origin. Jeder andere Redirect wird abgelehnt, und dorthin wird nichts gesendet. Ein Webhook über eine Destination und eine Testanfrage folgen keinem Redirect. |
+
+Jedes Textfeld wird für sich ausgefüllt, sodass ein Platzhalterwert nur den Text ändern kann, in dem er steht. Eine Vorlage, die sich nicht auswerten lässt, etwa ein nicht geschlossener Abschnitt, wird abgelehnt: Es wird nichts gesendet, und der Lauf wird nicht wiederholt.
+
+#### Erlaubte Ziele {#allowed-destinations}
+
+Der Abschnitt **Erlaubte Ziele** steht im Aktionseditor unterhalb der **URL**. Das Origin der URL erscheint als gesperrter Chip **aus der URL**. Wählen Sie **Ursprung hinzufügen**, um ein weiteres hinzuzufügen. Jeder Eintrag ist ein Origin ohne Pfad: `https://api.example.com` oder `https://api.example.com:8443`. Zwei Formen werden abgelehnt:
+
+- Ein Wildcard `*.example.com` deckt jede Subdomain in beliebiger Tiefe ab, aber nicht `example.com` selbst. Es ist mit **jede Subdomain von** markiert. Ein Wildcard über ein öffentliches Suffix wie `*.com`, `*.co.uk` oder `*.github.io`, über eine IP-Adresse oder über eine Zone wie `nip.io` wird abgelehnt.
+- Ein Eintrag mit Pfad, Abfrage oder Anmeldedaten. Um einen Pfad einzuschränken, senden Sie über eine Destination.
+
+Unter der Liste zeigt der Editor, wohin die Vorschauwerte senden würden, als **Erlaubt** oder **Würde blockiert**.
+
+Einen Webhook mit eigener URL anzulegen, das Origin seiner URL zu ändern und die Liste zu ändern, braucht jeweils die Berechtigung, Destinationen zu aktualisieren: siehe [Rollen und Berechtigungen](../administer/roles.mdx). Ohne sie ist der Abschnitt schreibgeschützt und das Origin der URL gesperrt, aber Pfad, Abfrage, Methode, Header und Inhalt lassen sich weiter ändern. Ein **Modellierer** kann einen solchen Webhook deshalb weder anlegen noch umlenken, aber über eine Destination senden.
+
+Ein Webhook-Schritt in einer Regel sendet nur an das Origin seiner URL und hat keine Liste. Um an mehrere Origins zu senden, verwenden Sie eine Webhook-Aktion an einem Event-Typ oder Thing-Typ oder eine Destination.
+
+#### Destinations {#destinations}
+
+Eine **Destination** ist ein gespeichertes Ziel mit einer Basis-URL. Die Anfrage geht immer an dieses Origin, der Pfad darf unterhalb der Basis Platzhalter enthalten, und Redirects werden nicht verfolgt.
+
+| Sie möchten | Verwenden Sie |
+| --- | --- |
+| Eine feste Adresse, mit oder ohne Zugangsdaten | Die **URL** der Aktion |
+| Einen Host, der aus einem Wert stammt, ohne Zugangsdaten | Die **URL** mit **Erlaubten Zielen** |
+| Die Zugangsdaten beim Ziel speichern, nicht bei jeder Aktion | Eine **Destination** |
+| Mehrere Ziele, mit Zugangsdaten | Je Ziel eine **Destination** |
+| Eine Basisadresse mit einem Pfad, der sich je Lauf ändert | Eine **Destination**, mit dem Pfad in der Aktion |
+
+Über eine Destination zu senden oder zu ändern, wohin eine solche Aktion sendet, braucht die Berechtigung „Ausführen“ für Destinationen. Legen Sie sie unter **Automatisierung › Aktionen › Destinationen** mit **Neue Destination** an und wählen Sie sie dann in der Webhook-Aktion unter **Senden an**. Siehe [Aktionen und Destinationen](./actions.mdx).
+
+Eine Aktion mit eigenen Zugangsdaten zeigt **Dieser Schritt hat eigene Zugangsdaten**. **In Destination verschieben** im Editor oder **In eine Destination verschieben…** in der Aktionsliste verschiebt die Anmeldung in eine Destination, wo sie einmal und verschlüsselt liegt. In einer Regel ändert sich nur der Entwurf: Die laufende Regel behält ihre Zugangsdaten, bis Sie veröffentlichen.
+
+Wenn ein Lauf diese Regeln verletzt, wird nichts gesendet, und der Lauf wird als **BLOCKED** protokolliert. Siehe [Protokoll](#log).
+
+#### Bestehende Aktionen und selbst gehostete Installationen {#existing-actions}
+
+Wenn OCB nach dem Upgrade startet, gibt es jedem bestehenden Webhook mit eigener URL eine leere Liste. Eine Aktion, deren Host ein Platzhalter ist, erhält keine Liste und wird in der Aktionsliste mit **Ziele prüfen** markiert. Sie wird abgelehnt, bis Sie die Origins hinzufügen, an die sie senden darf, und speichern. Eine Aktion mit Zugangsdaten und Platzhalter im Host lässt sich nicht auflisten: Geben Sie ihrer URL einen festen Host, oder verschieben Sie sie mit **In eine Destination verschieben…** in eine Destination.
+
+Selbst gehostete Installationen: Die Einstellung `WEBHOOK_DESTINATION_ENFORCEMENT` steht standardmäßig auf `enforce`. Setzen Sie sie auf `report` und starten Sie OCB neu, solange Sie prüfen. Dann wird ein Lauf, den die Regeln ablehnen würden, wie bisher gesendet, mit einer Warnung im OCB-Log, und das Speichern einer solchen Aktion gelingt mit `warnings` in der Antwort. Geheimnisse bleiben in beiden Modi geschützt: Zugangsdaten werden nie aus der Payload gefüllt, und eine Aktion mit Zugangsdaten bleibt abgelehnt. `WEBHOOK_ORIGINS_BACKFILL=off` schaltet den Schritt beim Start aus.
+
+## Ereignis {#event}
+
+Erzeugt ein Event. Nur in Regeln.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Titel** | Pflicht. Der Titel des Events. |
+| **Ereignistyp** | Pflicht. Das Event erscheint unter **Überwachung › Events** und führt die Aktionen dieses Event-Typs aus. |
+| **Schweregrad** | Pflicht. |
+
+## Telemetrien aktualisieren {#update-measures}
+
+Schreibt Werte in Messwerte des Thing-Typs. Nur in Regeln, und nur wenn die Karte **Ziele** **Thing-Typ** verwendet. Wählen Sie einen Messwert und den Wert, auf den er gesetzt wird („Setze … auf …“), und mit **Messwert hinzufügen** weitere. **Als JSON bearbeiten** zeigt dasselbe als JSON-Objekt, das Messwertnamen auf Werte abbildet. Die Messwerte müssen am Thing-Typ existieren.
+
+## MQTT-Nachricht {#mqtt-message}
+
+Ein Befehl an das Thing, für das die Regel lief, auf seinem Befehls-Topic. Nur in Regeln.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Unterthema** | Optional. Wird an `iot/tenant/<tenant>/device/<device>/cmd/` angehängt. Buchstaben, Ziffern, `_` und `-`, getrennt durch `/`. Platzhalter erlaubt. |
+| **Nachrichtenformat** | **JSON** oder **Text**. |
+| **Payload** | Die Nachricht. |
+
+Es gelten dieselben Regeln wie für die Thing-Aktion [MQTT](#mqtt).
+
+## Arbeit planen {#plan-work}
+
+Legt geplante Arbeit an dem Thing an, für das die Regel ausgelöst hat. Nur in Regeln. Eine Regel legt keine zweite offene geplante Arbeit für dasselbe Thing an, solange eine offen ist.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Titel** | Pflicht. Der Titel der geplanten Arbeit. |
+| **Checklisten-Vorlagen** | Optional. Bis zu 5 veröffentlichte Vorlagen; jede wird eine erforderliche Checkliste der Arbeit. |
+| **Fälligkeit** | **Stunden nach Auslösung der Regel** mit **Stunden nach Auslösung**, oder **Zu einem festen Zeitpunkt** mit **Fälligkeitsdatum und -uhrzeit**. |
+| **Vorlauf (Stunden)** | Optional. Wie lange vor der Fälligkeit die Arbeit erscheint. Leer: sofort. |
+| **Zugewiesen an (optional)** | Optional. |
+
+Siehe [Einen Wartungsplan einrichten](./checklists/service-plan.mdx#plan-work-from-a-rule).
+
+## MQTT {#mqtt}
+
+Ein Befehl, der an ein Gerät veröffentlicht wird. Nur Thing-Aktionen. Funktioniert für Geräte, die mit dem Konnektor **Nimbit** verbunden sind.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Name** | Wird in Listen und auf Dashboards angezeigt. |
+| **Unterthema** | Optional. Wird an `iot/tenant/<tenant>/device/<device>/cmd/` angehängt. Höchstens 128 Zeichen, 8 Ebenen und 64 Zeichen pro Ebene. Buchstaben, Ziffern, `_` und `-`, getrennt durch `/`. Platzhalter erlaubt. |
+| **Payload-Format** | **JSON** oder **Text**. Bei **JSON** muss das Ergebnis nach dem Einsetzen gültiges JSON sein, und eine Payload ist Pflicht. |
+| **Payload** | Die Nachricht, bis zu 64 KiB. |
+
+Platzhalter sind einfache Werte in doppelten geschweiften Klammern: `{{thing.id}}`, `{{thing.name}}`, `{{thing.alternateId}}`, `{{messageId}}` und Messwerte des Thing-Typs über **Platzhalter einfügen**. Sections, Partials und Wechsel der Trennzeichen werden abgelehnt. Der Befehl wird höchstens einmal zugestellt, nur an ein verbundenes Gerät. Siehe [Einen Befehl an ein Gerät senden](./device-command.mdx).
+
+## Azure C2D {#azure-c2d}
+
+Eine Cloud-to-Device-Nachricht, gesendet auf dem Topic `/devicebound`. Nur Thing-Aktionen. Für Things, die mit dem Anbietertyp Azure registriert sind.
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Name**, **Beschreibung** | Der Name wird in Listen angezeigt. |
+| **Dies ist eine Umschaltaktion (EIN/AUS).** | Macht daraus eine Ein/Aus-Aktion. |
+| **Payload** | Die Nachricht. Bei einer Umschaltaktion heißt sie **Daten für "An"**. Platzhalter werden ersetzt, wenn der Befehl gesendet wird. |
+| **Daten für "Aus"** | Die Nachricht für Aus. Nur Umschaltaktionen. |
+
+Auf einer Thing-Seite zeigt eine Umschaltaktion **Einschalten** oder **Ausschalten** und den Zustand aus dem letzten Messwert des Things. Nur Azure C2D bietet diese Option. MQTT kennt keinen Umschalter.
+
+## Felder jeder Thing-Aktion {#fields-on-every-thing-action}
+
+| Feld | Bedeutung |
+| --- | --- |
+| **Verwendung als Dashboard-Widget zulassen** | Lässt ein Widget **Aktion** sie auslösen. Jeder, der das Dashboard öffnen kann, kann die Aktion auslösen. |
+| **Aktiv** | Ein Schalter in der Aktionsliste des Thing-Typs. Eine inaktive Aktion lässt sich nicht auslösen. Webhook-Aktionen werden inaktiv angelegt. MQTT- und Azure-C2D-Aktionen werden aktiv angelegt. |
+| **Geerbt** | Kennzeichnet bei einem Thing eine Aktion, die an seinem Thing-Typ definiert ist. Ändern Sie sie dort. |
+
+Öffnen Sie **Protokoll** im Tab **Aktionen**, um jeden Lauf zu sehen, mit **Wann**, Status und Herkunft. **Automatisierung › Aktionen** zeigt das letzte Ergebnis jeder Aktion in einer Liste.
+
+### Protokoll {#log}
+
+| Status | Bedeutung |
+| --- | --- |
+| **Gesendet**, **Zugestellt** | Die Aktion lief. |
+| **Fehlgeschlagen** | Die Anfrage wurde gestellt, und das Ziel antwortete mit einem Fehler. Ein abgelehnter Redirect ist ebenfalls **Fehlgeschlagen**, weil die erste Anfrage schon gesendet war. |
+| **Abgelehnt** | IoT Breeze hat die Anfrage abgelehnt, bevor etwas gesendet wurde. Die API nennt es `BLOCKED`. Es hat eine eigene Farbe und einen eigenen Filter-Chip. |
+
+Öffnen Sie einen abgelehnten Lauf, um den abgelehnten Host und den Grund zu sehen. Ein abgelehnter Lauf hat einen Grundcode:
+
+| Code | Warum nichts gesendet wurde |
+| --- | --- |
+| `ORIGIN_NOT_ALLOWED` | Die URL wurde zu einem Origin aufgelöst, das weder das gespeicherte noch eines der erlaubten Ziele ist. |
+| `TEMPLATED_CREDENTIAL_HOST` | Der Host ist ein Platzhalter und kein erlaubtes Ziel deckt ihn ab, oder die Aktion hat Zugangsdaten, oder die Konfiguration enthält einen Raw-Platzhalter, ein Set-Delimiter-Tag oder einen Platzhalter in einem Header-Namen. |
+| `TARGET_BLOCKED` | Die Adresse ist nicht erlaubt, zum Beispiel `localhost` oder eine private IP-Adresse. |
+| `INVALID_URL` | Die URL ist keine gültige URL, oder einer OAuth2-Aktion fehlt der **Token Endpunkt**. |
+| `REDIRECT_BLOCKED` | Das Ziel hat zu einem nicht erlaubten Origin weitergeleitet. Wird als **Fehlgeschlagen** protokolliert. |
+| `REDIRECT_LIMIT` | Das Ziel hat mehr als 5-mal weitergeleitet. Wird als **Fehlgeschlagen** protokolliert, weil die erste Anfrage schon gesendet war. |
+
+Ein abgelehnter Lauf wird im Canvas nicht zum erneuten Versuch angeboten, weil dieselbe Konfiguration wieder abgelehnt würde.
+
+## Verwandte Seiten {#related}
+
+- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx)
+- [Aus einer Regel ein anderes System aufrufen](./webhook-from-rule.mdx)
+- [Einen Befehl an ein Gerät senden](./device-command.mdx)
+- [Handeln, wenn eine Checkliste eingereicht wird](./checklists/on-submit.mdx)

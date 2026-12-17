@@ -1,0 +1,60 @@
+---
+title: "1.0.0"
+description: "Das erste Release der neuen NimBit-Plattform: IoT Breeze von Grund auf neu entwickelt. Demnächst, noch nicht veröffentlicht."
+type: reference
+date: 2026-12-17
+sidebar_position: 1
+translated_from: ccb9ca8
+---
+
+{/* TODO(product): set the release date in `date` and the first line once v1.0.0 is tagged (latest candidate: v1.0.0-rc.6, 17 December 2026) */}
+
+:::info Kommendes Release
+1.0.0 ist noch nicht veröffentlicht. Release-Kandidaten werden getestet; was ausgeliefert wird, kann sich noch ändern.
+:::
+
+NimBit 1.0 ist eine vollständige Neuentwicklung der Plattform und von IoT Breeze. Diese Seite fasst die wichtigsten Funktionen kurz zusammen. Der Changelog beginnt mit diesem Release: Spätere Releases listen jede Änderung auf.
+
+## Neu {#new}
+
+**Automatisierung**
+- Regel-Designer: Regeln auf einer Arbeitsfläche bauen, einen Entwurf neben der Live-Version führen, Versionen vergleichen, eine Regel mit vergangenen Daten erneut abspielen und sie live schalten, wenn sie fertig ist.
+- Aktionen und Ziele: eine Liste aller Aktionen im Tenant, mit Ort, Verwendung und letztem Ergebnis. Ziele halten Basis-URL, Anmeldung und Header eines Empfängers einmal für viele Aktionen.
+- Webhooks senden nur an die Adressen, die Sie erlauben. Was IoT Breeze vor dem Senden ablehnt, wird als **Abgelehnt** protokolliert. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
+- Zeitpläne: Jobs in Intervallen, per Cron-Ausdruck oder einmalig ausführen, sofort starten und jeden Durchlauf im Ausführungsprotokoll sehen. Auch Datenlöschungen liegen hier.
+- [Checklisten und Wartungspläne](../automate/checklists/index.mdx): Checklisten-Vorlagen bauen, an einem Thing oder über einen Gastlink ausfüllen und Wartung nach Zähler, Kalender oder als tägliche Prüfung planen.
+
+**Überwachen**
+- Pipeline-Fehler: sehen, wo eingehende Daten verworfen oder verändert wurden, mit Fehlercode und Lösungshinweis.
+- OPC-UA-Alarme: Alarme der OPC-UA-Server Ihrer Maschinen, eine Zeile pro Episode.
+
+**Geräte und Gateways**
+- [Periscope](../gateways/periscope/index.mdx), der Edge-Agent: bindet Modbus-, OPC-UA-, S7-, MQTT- und HTTP-Quellen an, puffert Daten bei fehlender Verbindung und meldet seinen Zustand.
+- Die Konfiguration eines Periscope-Gateways in IoT Breeze prüfen und freigeben.
+- Gateway-Rollouts: ein signiertes Periscope-Release in Wellen ausrollen. Gateways wenden einen Rollout an, sobald der Updater mit einem späteren Periscope-Release ausgeliefert wird; bis dahin aktualisieren Sie ein Gateway von Hand.
+- Packs: Startinhalte von NimBit installieren, bei einer neuen Version aktualisieren und ein geändertes Element auf die ausgelieferte Version zurücksetzen.
+
+**NimBit AI**
+- [Fragen Sie NimBit AI](../knowledge/ask.mdx) nach Datensätzen, Messwerten und Dokumenten und prüfen Sie die Quellen jeder Antwort.
+- Claude und andere KI-Assistenten über MCP mit Ihrem Tenant verbinden. Tenant-Admins legen fest, was sie dürfen.
+
+**Analysieren und teilen**
+- [Lake Connect](../analyze/index.mdx): gespeicherte Telemetrie, Rollups, Events und Pipeline-Fehler als Apache-Iceberg-Tabellen mit DuckDB, Spark, Trino und anderen Werkzeugen lesen.
+- [Produktlinks](../share/product-links.mdx): eine öffentliche Seite für ein Thing oder einen Thing-Typ, mit QR-Code- oder Data-Matrix-Etikett.
+- [Verwaltungsschale](../share/asset-administration-shell.mdx): Things als schreibgeschützte Verwaltungsschalen veröffentlichen und sie in Ihrem eigenen [Dataspace-Konnektor](../share/dataspace-offers.mdx) anbieten.
+
+**Visualisieren**
+- [Canvas](../visualize/canvas/index.mdx): Anlage oder Maschine zeichnen, Live-Werte auf der Zeichnung zeigen und Geräte von dort bedienen.
+- Neue Widget-Auswahl, berechnete Reihen in Diagrammen und fertige Dashboards.
+
+**Anmeldung und Zugriff**
+- [Anmeldesicherheit](../administer/sign-in-security.mdx): für alle Mitglieder einen zweiten Faktor verlangen, mit Authenticator-App oder Passkey.
+- Passkeys: ohne Passwort anmelden.
+- [Prüfprotokoll](../administer/audit-log.mdx): wer was geändert hat, auch Rollen, API-Schlüssel und Änderungen im Verzeichnis.
+
+## Inkompatible Änderungen {#breaking-changes}
+
+- Das Menü ist neu gegliedert, und Seiten haben Adressen, die ihren Bereich nennen, zum Beispiel `/devices/things` und `/automation/schedules`. Alte Links und Lesezeichen liefern 404: Passen Sie sie an.
+- Eine Webhook-Aktion mit eigener URL sendet nur an den Ursprung ihrer URL und an ihre **Erlaubte Ziele**. Eine Aktion, deren Host ein Platzhalter ist, sendet nicht mehr, bis Sie die erlaubten Ursprünge eintragen. Siehe [Wohin ein Webhook senden darf](../automate/action-types.mdx#where-a-webhook-can-send).
+- Eine neue oder geänderte **Webhook-URL** eines Benachrichtigungskanals muss `https` verwenden und darf keinen Benutzernamen und kein Passwort enthalten. Früher gespeicherte Kanäle funktionieren weiter.
+- Selbst betriebene Installationen: Das Präfix `DIP_` der Umgebungsvariablen des Telemetrie-Ingest-Dienstes heißt jetzt `TSFLUX_`. Benennen Sie Ihre Einstellungen vor dem Upgrade um.

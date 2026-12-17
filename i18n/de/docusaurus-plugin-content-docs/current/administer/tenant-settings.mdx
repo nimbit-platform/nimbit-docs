@@ -1,0 +1,129 @@
+---
+title: "Arbeitsbereich-Einstellungen"
+description: "Jeder Tab der Arbeitsbereich-Einstellungen: Allgemein, Funktionen, Farbschema, E-Mail, Nutzung, Daten und Verbindungen."
+type: reference
+sidebar_position: 10
+app:
+  routes: ["/workspace/settings", "/devices/packs"]
+  primary: true
+translated_from: 451afcf
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Die Tabs unter **Arbeitsbereich › Arbeitsbereich-Einstellungen**, die für alle im Tenant gelten. Nur die Rolle **Administrator** kann sie öffnen (sie braucht die Berechtigung, den Tenant zu aktualisieren). Eine eigene Rolle, die den Tenant aktualisieren, aber nicht lesen darf, sieht die Tabs **E-Mail** und **Verbindungen** nicht.
+
+Änderungen auf **Allgemein**, **Funktionen**, **Farbschema** und **E-Mail** werden gemeinsam mit **Speichern** gespeichert. Ein Badge zeigt **Ungespeicherte Änderungen**. **Zurücksetzen** setzt Themefarben, Branding-Bilder und E-Mail-Einstellungen nach einer Bestätigung zurück und lässt sich nicht rückgängig machen.
+
+## Allgemein {#general}
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| **Name**, **Tenant Id** | Schreibgeschützt. |
+| **Anzeigename** | Der Name, den Personen in der App sehen. |
+| **Zeitzone**, **Sprache** | Standardwerte für den Tenant. |
+| **Erlaubte Hosts** | Seiten, die eingebettet werden dürfen, zum Beispiel auf Canvases. Ein Host pro Zeile, etwa `grafana.example.com`, oder `*.example.com` für alle Subdomains. Leer erlaubt keine. |
+| **Branding der Checklisten-PDFs** | **Branding-Einstellungen öffnen** öffnet eine Seite für das PDF jeder eingereichten Checkliste: **Logo** (das Logo der Anmeldeseite, ein eigenes PNG, JPEG oder SVG bis 512 KB oder keines), **Akzentfarbe** (braucht einen Kontrast von mindestens 4,5:1 zu Weiß), **Firmenname**, **Adressblock** (bis zu 6 Zeilen mit 80 Zeichen), **Fußzeilentext** und **Papierformat** (**A4** oder **US Letter**). **Vorschau** zeigt einen Beispielnachweis. Bereits abgelegte PDFs behalten ihr Aussehen. |
+| **Branding-Bilder** | **Favicon** (`.ico`, 48 × 48), **Standardlogo**, **Logo für den hellen Modus**, **Logo für den dunklen Modus** (PNG oder SVG, bis 5 MB) und **Titelbild** (PNG, SVG, JPEG oder WebP, bis 5 MB). Siehe [Ihren Tenant mit Ihrer Marke gestalten](./branding.mdx). |
+
+<Screenshot
+  page="administer/tenant-settings"
+  id="01-general"
+  route="/workspace/settings"
+  state="General tab: Display name, Time zone and Language filled, Allowed hosts with one host, the Checklist PDF branding card, Branding Images with a logo"
+  alt="Der Tab Allgemein der Arbeitsbereich-Einstellungen"
+/>
+
+## Funktionen {#features}
+
+| Funktion | Wirkung |
+| --- | --- |
+| **Dashboard-Hierarchie** | Gruppiert Dashboards in einem Baum aus Standorten, Gebäuden oder Bereichen, mit einem Schalter **Tabelle** / **Hierarchie** bei den Dashboards. Schalten Sie sie aus, ist der Baum verborgen. Knoten und einsortierte Dashboards kehren zurück, wenn Sie sie wieder einschalten. |
+| **Dashboards öffnen in** | **Tabelle** oder **Hierarchie**. Gilt für Personen, die Dashboards noch nicht benutzt haben. Danach öffnen sie dort, wo jede Person zuletzt war. |
+| **NimBit AI und Knowledge** | Der KI-Assistent und der Bereich Knowledge. Auf Ihrer Installation möglicherweise nicht verfügbar. Eine Funktion kann **On until** mit einem Datum zeigen. |
+| **Verwaltungsschale** | Stellt die Things, die Sie freigeben, über die schreibgeschützte AAS-API bereit. Ist sie an, legt **Vorgaben für veröffentlichte Verwaltungsschalen** Herstellername, Kontakt-E-Mail und Kontakt-URL für Things fest, die keine eigenen setzen, und zeigt schreibgeschützt **Kennungen der Verwaltungsschalen**. Siehe [Things als Verwaltungsschalen veröffentlichen](../share/asset-administration-shell.mdx). |
+| **Produktlinks** | Ein öffentlicher Link und QR-Code je Thing und Thing-Typ. Setzt **Verwaltungsschale** voraus. Siehe [Produktlinks und QR-Codes erstellen](../share/product-links.mdx). |
+| **Dataspace-Angebote** | Veröffentlicht ausgewählte Verwaltungsschalen als Angebote im eigenen Dataspace-Connector, eingerichtet auf der Karte **Dataspace-Connector** unter den Funktionen. Setzt **Verwaltungsschale** voraus. Siehe [Things im eigenen Dataspace-Connector anbieten](../share/dataspace-offers.mdx). |
+
+## Farbschema {#theme}
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| **Standarddarstellung des Tenants** | **Hell** oder **Dunkel**, für Personen ohne eigene Vorgabe. Sie können sie mit dem Theme-Schalter im Kopfbereich überschreiben. |
+| Theme-Editor | Farben, Layout und Schatten je Farbmodus. Wählen Sie eine Vorschau, um diesen Modus zu bearbeiten. |
+
+## E-Mail {#email}
+
+| Anbieter | Bedeutung |
+| --- | --- |
+| **Systemstandard** | E-Mails gehen vom Mailserver der Plattform aus. Keine Einrichtung. |
+| **Microsoft 365** | Mit Microsoft anmelden (OAuth2). Wählen Sie zuerst **Speichern**, dann **Mit Microsoft anmelden**. Optional **Geteilte Postfachadresse**, um von dort zu senden. Wählen Sie **Abmelden**, bevor Sie den Anbieter wechseln. |
+| **Eigener SMTP-Server** | Ihr eigener Mailserver. Schalten Sie **Benutzerdefiniertes SMTP aktivieren** ein. |
+
+Felder für eigenes SMTP: **Host**, **Port** (standardmäßig 587, 1 bis 65535), **Benutzername**, **Passwort**, **Absender** und die Verschlüsselung **STARTTLS** oder **SSL/TLS**. **Test email senden** sendet eine E-Mail mit der aktuellen Konfiguration und braucht einen aktivierten Anbieter.
+
+## Nutzung {#usage}
+
+Schreibgeschützt. Tage zählen in UTC, nur vollständige Tage. Der heutige Tag steht getrennt und zählt in keiner Summe.
+
+| Eintrag | Zeigt |
+| --- | --- |
+| **Empfangene Nachrichten**, **Empfangene Daten** | Nachrichten und Bytes der Nachrichten-Payload von gestern, verglichen mit **Vorgestern**, dem **Durchschnitt 30 Tage** und **Heute bisher**. Empfangene Daten zählen die Payload, nicht den Speicher. |
+| **Pro Tag** | Die letzten 30 vollständigen Tage, die neuesten zuerst. **CSV exportieren** lädt sie herunter, mit Tagen in UTC. |
+| **Gespeicherte Daten** | Je Datenspeicher: Aufbewahrung, Größe aufgeteilt in Rohdaten, Positionen und Aggregate, und Zeilen. Braucht die Leseberechtigung „Datenlöschung“. |
+| **Dateien** | Alle Dateien des Tenants nach Bereich (Arbeitsbereichsdateien, Datensatzordner, Checklisten-Anhänge, sonstige interne Dateien, öffentliche Dateien), gezählt für den ganzen Tenant, unabhängig davon, welche Ordner Sie öffnen dürfen. Braucht die Berechtigung, den Tenant zu lesen. |
+
+<Screenshot
+  page="administer/tenant-settings"
+  id="02-usage"
+  route="/workspace/settings?tab=usage"
+  state="Usage tab: Messages received and Data received cards with Day before yesterday, 30-day average and Today so far, the chart and the Per day table with Export CSV"
+  alt="Der Tab Nutzung mit empfangenen Nachrichten und Daten pro Tag"
+/>
+
+**Keine Daten verfügbar** steht dort, bis Nachrichten eintreffen. Was Lake-Benutzer lesen, steht auf der Karte **Lake Connect** im Tab **Daten**: siehe [Lake-Benutzer anlegen und verwalten](../analyze/lake-users.mdx#usage).
+
+## Zeitpläne {#schedules}
+
+Zeitpläne sind kein Tab mehr: Sie stehen unter **Automatisierung › Zeitpläne**, Datenlöschungen dort auf dem Tab **Datenlöschung**. Siehe [Daten löschen](./delete-data.mdx).
+
+## Daten {#data}
+
+Zeigt die Datenspeicher mit ihrer aktuellen Größe und dem Zeitpunkt der Messung allen, die sie lesen dürfen. **Aufgezeichnete Daten löschen** braucht die Berechtigung „Datenlöschung“. Siehe [Daten löschen](./delete-data.mdx).
+
+Die Karte **Lake Connect**, sichtbar für Benutzer, die den Tenant aktualisieren dürfen, legt schreibgeschützte Zugangsdaten für Analyse-Tools an und zeigt deren Nutzung. Siehe [Lake-Benutzer anlegen und verwalten](../analyze/lake-users.mdx).
+
+## Pakete {#packs}
+
+Pakete sind kein Tab mehr: Sie stehen unter **Geräte › Pakete**. Pakete sind Startinhalte von Nimbit: E-Mail-Vorlagen und -Bausteine, Interfaces, Dashboards und Canvases. Installierte Elemente gehören Ihrem Tenant, und Sie können sie bearbeiten.
+
+| Zustand | Bedeutung |
+| --- | --- |
+| **Nicht installiert** | Nicht in Ihrem Tenant. |
+| **Aktuell** | Installiert und gleich der ausgelieferten Version. |
+| **Update verfügbar** | Nimbit liefert eine neuere Version aus. |
+| **Bearbeitet** | Sie haben es geändert. |
+| **Gelöscht** | Sie haben es gelöscht. |
+
+| Schaltfläche | Wirkung |
+| --- | --- |
+| **Installieren**, **Fehlende Elemente installieren** | Fügt den Inhalt des Pakets hinzu. |
+| **Zurücksetzen** | Ersetzt ein Element durch die ausgelieferte Version oder legt es neu an, wenn es gelöscht wurde. Ihre Änderungen gehen verloren. |
+| **Deinstallieren** | Der Inhalt bleibt als Ihr eigener, erhält aber keine Updates. Eine erneute Installation legt neue Kopien an. Ein Paket, das andere voraussetzen oder dessen Inhalt in Gebrauch ist, lässt sich nicht deinstallieren. |
+
+Filtern Sie oben nach **Inhaltstyp**.
+
+## Verbindungen {#connections}
+
+Provisionierungs- und Messaging-Anbieter des Tenants.
+
+| Eintrag | Bedeutung |
+| --- | --- |
+| **Von Nimbit verwaltet** | Interne Anbieter. Sie können sie ein- oder ausschalten, aber nicht löschen. Beim Ausschalten fragt **Deaktivieren**: Things, die ihn verwenden, verlieren ihre Verbindungen und können keine Nachrichten senden. |
+| **Tenant-Verbindung** | Die Adresse, mit der sich ein Thing verbindet. Ersetzen Sie `<deviceId>` durch die ID des Things. |
+| Zugangsdaten | Werden nicht gespeichert. Erzeugte Tokens sind nur in der aktuellen Browsersitzung verfügbar. |
+
+## Verwandte Seiten {#related}
+
+- [Ihren Tenant mit Ihrer Marke gestalten](./branding.mdx) · [Daten löschen](./delete-data.mdx)
+- [Rollen und Berechtigungen](./roles.mdx)

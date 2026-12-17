@@ -1,0 +1,126 @@
+---
+title: Rule conditions and functions
+sidebar_position: 7
+description: The condition builder of a rule, its readings and comparisons, and the GRL functions behind it.
+type: reference
+app:
+  routes: ["/automation/rule-designer/:id"]
+---
+
+You build the **Condition** card of a rule as sentences in the **Builder**. IoT Breeze compiles them to a GRL expression, which the rule engine runs. Where advanced rules are turned on, a **GRL** tab lets you see and edit that expression.
+
+## Builder
+
+The card starts with **When all of these are true**. Select **all** to switch to **any**. Each row is one sentence: a measure, how to read it, a comparison and what to compare with.
+
+- **Add condition** adds a row.
+- **Add group** adds a nested group with its own **all** or **any**. Use **Group options** to change or remove it.
+- **Condition options** on a row removes it.
+- Turn on **Also show measures only some things have** to pick a measure that not every targeted thing sends.
+
+A row matches only if the reading carries its measure. A reading without the measure never matches the row.
+
+When the condition is complete, the card reads **Ready to run.** If it uses stored history, it adds which measures it reads.
+
+### How to read it
+
+| Group | Option | What the row compares |
+| --- | --- | --- |
+| **Reading** | **Now** | The value of the current reading. This is the default. |
+| | **Change since previous reading** | The current value minus the previous one. |
+| | **Time since previous reading** | Seconds between the previous reading and this one. |
+| **Over a window** | **Average**, **Minimum**, **Maximum**, **Sum**, **Number of readings** | The aggregate over the window, current reading included. |
+| | **Trend per hour** | The least-squares change over the window, in units per hour. |
+| **Direction** | **Is rising**, **Is falling** | Whether the measure rose or fell over the window, optionally by more than a **Minimum change**. |
+
+Text and true/false measures offer only **Now**. **Is rising** and **Is falling** are true or false on their own, so the row has no comparison.
+
+**Window** offers `1m`, `5m`, `15m`, `30m`, `1h`, `6h` and `24h`, or you type a duration such as `90s` or `1h30m`. The default is `15m`. A row over a window shows **Needs 15m of readings before it can match**: it does not match until the stored history covers the window.
+
+### Comparisons
+
+| Measure | Comparisons |
+| --- | --- |
+| Number | **is above**, **is below**, **is at least**, **is at most**, **is**, **is not**, **is between**, **is divisible by**, **leaves a remainder after dividing by** |
+| Text | **is**, **is not**, **contains**, **does not contain**, **starts with**, **ends with**, **is one of**, **is none of** |
+| True/false | **is**, then true or false |
+
+### Compare with
+
+| Option | Offered for | Compares with |
+| --- | --- | --- |
+| **A value** | Every row | A value you enter, in the measure's unit. |
+| **Another measure** | **Now** | Another measure from the same reading. |
+| **The previous reading** | **Now** on a number | The previous reading, or the reading a number of **Readings back**. |
+| **The same window earlier** | A window reading | The same window, **Shifted back by** a duration. The default is 1 hour, so you compare this hour with the one before. |
+
+Comparisons with several values, such as **is between** or **is one of**, take values only. For **is above**, **is below**, **is at least** and **is at most** against a measure or an earlier reading, **Difference** sets **By more than** an amount or **By more than %**.
+
+### Try a reading
+
+**Try a reading** at the foot of the card checks the condition against a reading of one of the rule's things, filled from its history of the last 24 hours. You can change any value and select **Try** again. It answers **Would run.** or **Would not run:** with the reason. **Latest reading** loads the thing's newest values. To replay a whole rule, see [Version, compare and test a rule](./rule-versions-and-testing.mdx).
+
+## GRL tab
+
+The **GRL** tab appears only where advanced rules are turned on for your installation. It shows the expression compiled from the builder: **Compiled from the builder. Editing it locks the builder.** Select **Edit GRL** to change it. While the GRL is edited, the card shows **The builder is locked**. **Back to builder** discards the edit after you confirm **Discard edit**.
+
+If a condition holds edited GRL and advanced rules are turned off, the card shows the GRL read-only.
+
+The editor opens as **Grule when clause**. Select **Test** to check the expression against a sample JSON payload. It reports **Valid** or **Invalid expression**. **Test** has no history, so window functions read as missing: test them with **Try a reading** or the **Test** dock instead.
+
+```
+event.HasNumeric("temperature") && event.Numeric("temperature") > 25.0
+```
+
+The thing's data is the object `event`. Operators are `&&`, `||`, `!`, `==`, `!=`, `<`, `<=`, `>`, `>=` and `%`. Always guard a read with the matching `Has` call: reading a missing field returns `0`, `""` or `false`, not an error.
+
+### Reading fields
+
+| Function | Returns | If missing or of another type |
+| --- | --- | --- |
+| `event.HasField("m")` | true if the field exists, any type | false |
+| `event.HasNumeric("m")`, `event.HasString("m")`, `event.HasBool("m")` | true if the field exists with that type | false |
+| `event.Numeric("m")` | number | `0` |
+| `event.Str("m")` | string. Supports `.HasPrefix("x")`, `.HasSuffix("x")` and `.Contains("x")`. | `""` |
+| `event.Bool("m")` | boolean | `false` |
+
+### Identity, tags and labels
+
+| Function | Returns |
+| --- | --- |
+| `event.DeviceID()`, `event.ThingType()`, `event.Tenant()`, `event.Timestamp()` | The thing, its thing type, the workspace and the reading time. |
+| `event.HasTag("k")`, `event.TagValue("k")` | Whether the reading or the thing carries tag `k`, and its value. |
+| `event.HasLabel("l")` | Whether the thing carries the label. |
+
+### Window functions
+
+`m` is a measure name, `w` and `offset` are duration strings such as `"15m"`, `n` is an integer of 1 or more, and `minDelta` is a number of 0 or more.
+
+| Function | Meaning |
+| --- | --- |
+| `event.Avg(m, w)`, `Min`, `Max`, `Sum`, `Slope`, `Count` | The aggregate of samples from `w` before the current reading up to it, plus the current value. `Slope` is per second; the builder's **Trend per hour** is `Slope` times 3600. `Count` returns an integer. Empty windows return `0`. |
+| `event.Avg(m, w, offset)` and the same for the others | The same over the window that ends `offset` earlier. The current value is excluded. |
+| `event.HasPrev(m)`, `event.HasPrev(m, n)` | Whether the nth previous sample exists. `n` defaults to 1. |
+| `event.Prev(m)`, `event.Prev(m, n)` | Its value. |
+| `event.Delta(m)` | Current value minus the previous sample. `0` if either is missing. |
+| `event.Span(m, n)` | Seconds from the nth previous sample to the current reading, as a decimal. |
+| `event.Rising(m)`, `event.Rising(m, minDelta)` | True if the measure rose by more than `minDelta` over the platform's default window for the thing type. |
+| `event.RisingFor(m, w)`, `event.RisingFor(m, w, minDelta)` | The same over the window you give. |
+| `event.Falling(m)`, `event.FallingFor(m, w)` | Mirror of the rising functions. |
+
+```
+event.Count("temperature", "1h") >= 10 && event.Avg("temperature", "1h") > event.Avg("temperature", "1h", "1h") + 2.0
+```
+
+Rules for arguments:
+
+- Measure names, durations, `n` and `minDelta` must be literals. A variable or a nested call is not accepted.
+- Durations are Go durations: `"30s"`, `"15m"`, `"2h"`.
+- Compare `Span` with a decimal such as `900.0`. Compare `Count` with an integer.
+- Window functions use numeric samples only. There is no history of strings or booleans.
+
+## Related
+
+- [Alert when a value crosses a limit](./threshold-alert.mdx)
+- [Rules, actions and reports](./rules-actions-reports.mdx)
+- [Action types](./action-types.mdx)
