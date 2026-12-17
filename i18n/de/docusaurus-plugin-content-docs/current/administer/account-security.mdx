@@ -1,0 +1,76 @@
+---
+title: Ihr Passwort, Ihre Passkeys und Ihr zweiter Faktor
+sidebar_label: Ihre Kontosicherheit
+description: Ändern Sie Ihr Passwort, fügen Sie einen Passkey hinzu, schalten Sie die Bestätigung in zwei Schritten ein und bewahren Sie Wiederherstellungscodes auf, in Ihren eigenen Kontoeinstellungen.
+type: how-to
+sidebar_position: 5.7
+app:
+  routes: ["/user-settings"]
+translated_from: ccb9ca8
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Schützen Sie Ihre eigene Anmeldung: Ändern Sie Ihr Passwort, melden Sie sich mit einem Passkey statt mit einem Passwort an, oder lassen Sie sich bei jeder Anmeldung nach einem Code aus einer Authenticator-App fragen. Jedes Mitglied kann das für sein eigenes Konto tun. Um einen zweiten Faktor für alle verbindlich zu machen, lesen Sie [Einen zweiten Faktor verlangen](./sign-in-security.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Öffnen Sie Ihre Kontoeinstellungen: Wählen Sie Ihren Namen unten in der Seitenleiste und dann Ihren Namen oben im Menü, das sich öffnet. Die Seite heißt **Benutzereinstellungen**.
+- Ihr Passwort, Ihre Passkeys und die Bestätigung in zwei Schritten liegen auf der gemeinsamen NimBit-Anmeldeseite und gelten daher in jedem Tenant, zu dem Sie gehören. Die Schaltflächen unten führen Sie dorthin, und die Anmeldeseite bringt Sie zurück.
+- Wenn Sie Passkeys oder die Bestätigung in zwei Schritten ändern und Ihre Anmeldung zu alt ist, werden Sie zuerst gebeten, sich erneut anzumelden.
+
+<Screenshot
+  page="administer/account-security"
+  id="01-user-settings"
+  route="/user-settings"
+  state="User Settings: Profile with name and email, the Password, Passkeys and Two-step verification cards with their buttons, API keys and connected apps with one key"
+  alt="Benutzereinstellungen mit den Karten Passwort, Passkeys und Bestätigung in zwei Schritten"
+/>
+
+## Ihr Passwort ändern {#change-your-password}
+
+1. Wählen Sie auf der Karte **Passwort** die Option **Passwort ändern**.
+2. Geben Sie Ihr aktuelles Passwort ein und dann zweimal das neue. Die Seite zeigt die Regeln, die ein neues Passwort erfüllen muss, zum Beispiel **Mindestens 8 Zeichen**.
+3. Speichern Sie. In allen anderen Browsern und auf allen anderen Geräten werden Sie abgemeldet.
+
+## Einen Passkey hinzufügen {#add-a-passkey}
+
+Ein Passkey meldet Sie mit Fingerabdruck, Gesicht oder Bildschirmsperre an, auf diesem Gerät oder über einen Passwortmanager. Er fragt nie nach einem Code.
+
+1. Wählen Sie auf der Karte **Passkeys** die Option **Passkeys verwalten**.
+2. Wählen Sie **Passkey hinzufügen**. Optional: Geben Sie ihm einen Namen, zum Beispiel `Arbeitslaptop`.
+3. Bestätigen Sie mit Ihrem Gerät.
+
+Auf derselben Seite können Sie einen Passkey **Umbenennen** oder **Löschen**.
+
+## Die Bestätigung in zwei Schritten einschalten {#turn-on-two-step-verification}
+
+Mit der Bestätigung in zwei Schritten fragt die Anmeldung mit Passwort oder E-Mail-Code zusätzlich nach einem 6-stelligen Code aus einer Authenticator-App.
+
+1. Wählen Sie auf der Karte **Bestätigung in zwei Schritten** die Option **Bestätigung in zwei Schritten verwalten**.
+2. Wählen Sie **Authenticator-App einrichten**.
+3. Scannen Sie den QR-Code mit Ihrer Authenticator-App oder tippen Sie den Schlüssel ein. QR-Code und Schlüssel werden nur einmal angezeigt.
+4. Geben Sie den 6-stelligen Code aus der App ein und wählen Sie **Bestätigen und einschalten**.
+5. Speichern Sie die **Wiederherstellungscodes** an einem sicheren Ort, etwa in einem Passwortmanager, und wählen Sie dann **Ich habe sie gespeichert**.
+
+:::warning Bewahren Sie Ihre Wiederherstellungscodes auf
+Die Wiederherstellungscodes werden nur jetzt angezeigt. Jeder Code funktioniert einmal, falls Sie keinen Zugriff mehr auf Ihre Authenticator-App haben. Wenn Sie einen verwenden, wird die Bestätigung in zwei Schritten ausgeschaltet, sodass Sie sie neu einrichten können.
+:::
+
+Die Seite zeigt, wie viele Wiederherstellungscodes Ihnen bleiben. **Neue Wiederherstellungscodes erzeugen** ersetzt sie; die alten funktionieren dann nicht mehr. **Bestätigung in zwei Schritten ausschalten** fragt nach einem aktuellen Code aus Ihrer App, und Ihre Wiederherstellungscodes funktionieren danach nicht mehr.
+
+## Prüfen, ob es funktioniert hat {#check-that-it-worked}
+
+- Die Seite **Bestätigung in zwei Schritten** zeigt die Authenticator-App mit dem Datum, an dem Sie sie eingerichtet haben.
+- Ihre nächste Anmeldung fragt nach einem Code aus der App oder meldet Sie mit Ihrem Passkey an.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Sie haben Ihr Telefon und Ihre Wiederherstellungscodes verloren**: Bitten Sie einen Tenant-Admin, auf Ihrer Benutzerseite **Zweiten Faktor zurücksetzen** zu verwenden (siehe [Benutzer, Gruppen und Rollen](./access.mdx#where-you-see-a-user)). Erfährt der Admin, dass nur ein NimBit-Plattformbetreiber ihn zurücksetzen kann, wenden Sie sich an den NimBit-Support.
+- **Die Karte Passkeys fehlt**: Passkeys sind in Ihrer Installation ausgeschaltet.
+- **„Ihre Anmeldung ist zu alt“**: Wählen Sie **Erneut anmelden** und versuchen Sie es noch einmal.
+- **Beim Hinzufügen eines Passkeys heißt es, Ihr Konto habe bereits einen Passkey oder eine Authenticator-App**: Melden Sie sich zuerst damit an und fügen Sie dann den neuen Passkey hinzu.
+
+## Verwandte Seiten {#related}
+
+- [Einen zweiten Faktor verlangen](./sign-in-security.mdx) · [Einen API-Schlüssel erstellen](./api-key.mdx)

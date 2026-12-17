@@ -19,6 +19,7 @@ Order within a section = sidebar order (`sidebar_position` 1, 2, 3 … in the or
 | roles/builder.mdx | landing | For solution builders | — |
 | roles/developer.mdx | landing | For developers | — |
 | roles/administrator.mdx | landing | For administrators | — |
+| mobile-app.mdx | landing | IoT Breeze mobile app (coming soon) | apps/iot-breeze-mobile (not released in 1.0) |
 
 ## connect/ — "Connect devices": How do I get data in?
 
@@ -196,17 +197,19 @@ apps/periscope/README.md and apps/periscope/docs/ (served in the agent at /ui/do
 
 | File | Type | Title | Sources |
 | --- | --- | --- | --- |
-| index.mdx | landing | Administer | administration/index |
-| access.mdx | concept | Users, groups and roles | administration/users, groups, roles |
-| invite.mdx | how-to | Invite a colleague | administration/users |
-| team-access.mdx | how-to | Give a team access to its things | administration/groups, onboarding/things |
-| api-key.mdx | how-to | Create an API key | administration/api-keys |
-| branding.mdx | how-to | Brand your tenant | administration/tenant-settings (Theme) |
-| files.mdx | how-to | Store and share files | administration/files |
-| delete-data.mdx | how-to | Delete data | administration/tenant-data-and-connections, onboarding/things |
-| roles.mdx | reference | Roles and permissions | administration/roles |
-| tenant-settings.mdx | reference | Workspace settings | administration/tenant-settings, tenant-data-and-connections |
-| audit-log.mdx | reference | Audit log | administration/audit-log |
+| index.mdx | landing | Administer | access/*, workspace/* |
+| access.mdx | concept | Users, groups and roles | access/users, access/groups, access/roles |
+| invite.mdx | how-to | Invite a colleague | access/users |
+| team-access.mdx | how-to | Give a team access to its things | access/groups, devices/things |
+| api-key.mdx | how-to | Create an API key | access/api-keys |
+| branding.mdx | how-to | Brand your tenant | workspace/settings (Theme) |
+| files.mdx | how-to | Store and share files | workspace/files |
+| delete-data.mdx | how-to | Delete data | workspace/settings (Data, Connections), devices/things |
+| roles.mdx | reference | Roles and permissions | access/roles |
+| tenant-settings.mdx | reference | Workspace settings | workspace/settings |
+| audit-log.mdx | reference | Audit log | workspace/audit-log |
+| sign-in-security.mdx | how-to | Require a second factor | access/users/sign-in-security |
+| account-security.mdx | how-to | Your password, passkeys and second factor | user-settings |
 
 ## troubleshooting/ — "Troubleshooting"
 

@@ -5,8 +5,10 @@ type: how-to
 sidebar_position: 3
 app:
   routes: ["/access/users", "/access/users/:id"]
-translated_from: be26cb0
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Laden Sie eine oder mehrere Personen per E-Mail ein und legen Sie sofort fest, was sie tun und sehen dürfen. Wie Rollen und Gruppen zusammenwirken, lesen Sie unter [Benutzer, Gruppen und Rollen](./access.mdx).
 
@@ -15,6 +17,7 @@ Laden Sie eine oder mehrere Personen per E-Mail ein und legen Sie sofort fest, w
 - Sie brauchen die Rolle **Administrator**. **Manager** kann Benutzer ändern und entfernen, aber nicht einladen.
 - Sie können nur Rollen vergeben, deren Berechtigungen Sie selbst haben. Eine Rolle, die Sie nicht vergeben dürfen, ist in der Auswahl gesperrt.
 - Legen Sie die [Gruppen](./team-access.mdx) an, in denen die Person sein soll, falls es sie noch nicht gibt.
+- Verlangt Ihr Tenant vor sensiblen Aktionen einen zweiten Faktor, bittet IoT Breeze Sie womöglich, ihn zu bestätigen, bevor sich das Einladungsformular öffnet. Siehe [Einen zweiten Faktor verlangen](./sign-in-security.mdx).
 
 ## Schritte {#steps}
 
@@ -25,7 +28,15 @@ Laden Sie eine oder mehrere Personen per E-Mail ein und legen Sie sofort fest, w
 5. Optional: Geben Sie unter **Things** auf dieselbe Weise Zugriff auf einzelne Things.
 6. Wählen Sie **Einladung senden**.
 
-IoT Breeze erstellt pro Adresse eine Einladung mit eigenem Link und sendet sie per E-Mail.
+IoT Breeze erstellt pro Adresse eine Einladung mit eigenem Link und sendet sie per E-Mail. Versendet Ihre Installation keine E-Mails, zeigt der Dialog jeden Link unter **Einladungslinks** zum Kopieren und Weitergeben.
+
+<Screenshot
+  page="administer/invite"
+  id="01-dialog"
+  route="/access/users"
+  state="Invite user form: two addresses under Emails, the Viewer role chosen, one group with Read on, Send invitation enabled"
+  alt="Das Einladungsformular mit Adressen, einer Rolle und einer Gruppe"
+/>
 
 :::warning Links mit Bedacht weitergeben
 Jeder mit einem Link kann die Einladung öffnen, bis sie abläuft. Ist ein Link bei der falschen Person gelandet, wählen Sie **Erneut senden**: Der alte Link funktioniert dann nicht mehr.
@@ -39,9 +50,9 @@ Die Liste zeigt jede Adresse mit dem Status **Ausstehend**. Nimmt die Person an,
 
 | Status | Aktion in der Statusspalte |
 | --- | --- |
-| **Ausstehend** oder **Abgelaufen** | **Erneut senden** sendet einen neuen Link. Der vorherige Link funktioniert nicht mehr. |
+| **Ausstehend** oder **Abgelaufen** | **Erneut senden** sendet einen neuen Link. Der vorherige Link funktioniert nicht mehr. Versendet Ihre Installation keine E-Mails, heißt die Schaltfläche **Neuer Einladungslink**: Sie zeigt den neuen Link zum Kopieren. |
 | **Abgelehnt** | **Erneut einladen** sendet eine neue Einladung. **Verwerfen** entfernt sie aus der Liste. |
-| Jede offene Einladung | Wählen Sie sie aus und löschen Sie sie, um sie zu widerrufen. |
+| Jede offene Einladung | Setzen Sie ein Häkchen und löschen Sie sie, um sie zu widerrufen. Sie können mehrere Einladungen und Benutzer auf einmal markieren: Die Bestätigung nennt, wie viele Einladungen widerrufen und Benutzer gelöscht werden. |
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 

@@ -7,6 +7,8 @@ app:
   routes: ["/workspace/settings"]
 ---
 
+import Screenshot from "@site/src/components/Screenshot";
+
 How do I analyze my history in my own tools? Lake Connect gives a program read-only access to your tenant's long-term storage: the telemetry, rollups, events and pipeline errors IoT Breeze keeps as Apache Iceberg tables. A tenant admin creates a credential in IoT Breeze, and your tool reads the tables directly, without exporting anything.
 
 ```mermaid
@@ -19,6 +21,14 @@ flowchart LR
 ```
 
 Lake Connect is off until the platform operator turns it on. If **Workspace › Workspace settings › Data** shows **Lake Connect is not enabled on this deployment.**, ask your operator, and point them to [Run Lake Connect](./operate/index.mdx).
+
+<Screenshot
+  page="analyze/index"
+  id="01-lake-connect"
+  route="/workspace/settings?tab=data"
+  state="Data tab scrolled to the Lake Connect card: endpoints, External credentials with one active lake user, Last 30 days usage"
+  alt="The Lake Connect card on the Data tab of Workspace settings"
+/>
 
 ## Understand
 - [How Lake Connect works](./how-lake-connect-works.mdx): the parts, what a credential can read, how fresh the data is, and how access is revoked.

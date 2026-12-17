@@ -6,8 +6,10 @@ type: how-to
 sidebar_position: 5.5
 app:
   routes: ["/access/users/sign-in-security"]
-translated_from: 305303a
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Schützen Sie Ihren Tenant vor gestohlenen Passwörtern. Jedes Mitglied meldet sich dann mit einem zweiten Faktor an, dem Code einer Authenticator-App oder einem Passkey, und bestätigt ihn vor den Aktionen, die Sie wählen, erneut.
 
@@ -24,6 +26,14 @@ Schützen Sie Ihren Tenant vor gestohlenen Passwörtern. Jedes Mitglied meldet s
 3. Schalten Sie **Zweiten Faktor verlangen** ein.
 4. Wählen Sie zur Bestätigung **Zweiten Faktor verlangen**.
 
+<Screenshot
+  page="administer/sign-in-security"
+  id="01-tab"
+  route="/access/users/sign-in-security"
+  state="Sign-in security tab: member count without a second factor, Require a second factor on, Ask for a code again before with Members, roles and invitations, API keys and service accounts and Sign-in security selected, Last changed by"
+  alt="Der Tab Anmeldesicherheit mit verlangtem zweitem Faktor"
+/>
+
 Mitglieder ohne zweiten Faktor werden bei ihrer nächsten Anmeldung aufgefordert, einen einzurichten. Ihre offenen Sitzungen enden innerhalb weniger Minuten, und sie melden sich erneut an.
 
 Um die Vorgabe aufzuheben, schalten Sie **Zweiten Faktor verlangen** aus. Das gilt sofort, ohne Rückfrage.
@@ -38,7 +48,7 @@ Wählen Sie unter **Erneut nach einem Code fragen vor** die Aktionen, vor denen 
 | **Mitglieder, Rollen und Einladungen** | Mitglieder und deren Rollen, Rollen selbst und Einladungen ändern. |
 | **API-Schlüssel und Servicekonten** | Schlüssel erstellen, ändern, erneuern und widerrufen, Schlüsselrichtlinie und Servicekonten. Immer aktiv, solange Mitglieder, Fernzugriff oder manuelle Aktionen ausgewählt sind. |
 | **Anmeldesicherheit** | Diese Einstellungen ändern. Immer aktiv, solange eine andere Aktion ausgewählt ist. |
-| **Manuelle Aktionen** | Eine Aktion manuell ausführen, testen, anfordern oder freigeben. Wählen Sie die Aktionen unter **Welche manuellen Aktionen nach einem Code fragen**. |
+| **Manuelle Aktionen** | Eine Aktion manuell ausführen oder testen. Wählen Sie die Aktionen unter **Welche manuellen Aktionen nach einem Code fragen**. |
 
 Wählen Sie für jede Aktion, wie lange ein Code gilt: **10 Minuten**, **1 Stunde**, **8 Stunden** oder **Einmal pro Anmeldung**. Eine Zeit, die außerhalb der App gesetzt wurde, erscheint als **Benutzerdefiniert** mit ihrer Länge. Solange Sie keine Zeit wählen, gilt ein Code für die anderen Aktionen 10 Minuten und für manuelle Aktionen 8 Stunden.
 
@@ -67,4 +77,4 @@ Regeln, Zeitpläne, Ereignisse und API-Schlüssel fragen nie, weil niemand antwo
 
 ## Verwandte Seiten {#related}
 
-- [Benutzer, Gruppen und Rollen](./access.mdx) · [Einen API-Schlüssel erstellen](./api-key.mdx) · [Aktionstypen](../automate/action-types.mdx)
+- [Ihr Passwort, Ihre Passkeys und Ihr zweiter Faktor](./account-security.mdx) · [Benutzer, Gruppen und Rollen](./access.mdx) · [Einen API-Schlüssel erstellen](./api-key.mdx) · [Aktionstypen](../automate/action-types.mdx)
