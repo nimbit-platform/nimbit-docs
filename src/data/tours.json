@@ -258,10 +258,28 @@
     "id": "build-dashboards-read",
     "title": "Read a dashboard",
     "route": "/dashboards/:dashboardId",
-    "guide": "build-dashboards",
-    "guideTitle": "Build dashboards",
+    "guide": "read-your-data",
+    "guideTitle": "Read your data",
     "titleDe": "Ein Dashboard lesen",
-    "guideTitleDe": "Dashboards bauen"
+    "guideTitleDe": "Ihre Daten lesen"
+  },
+  {
+    "id": "read-your-data-chart",
+    "title": "Read a chart",
+    "route": "/dashboards/:chartDashboardId",
+    "guide": "read-your-data",
+    "guideTitle": "Read your data",
+    "titleDe": "Ein Diagramm lesen",
+    "guideTitleDe": "Ihre Daten lesen"
+  },
+  {
+    "id": "read-your-data-thing",
+    "title": "A thing’s own page",
+    "route": "/monitor/thing-details/:thingId",
+    "guide": "read-your-data",
+    "guideTitle": "Read your data",
+    "titleDe": "Die eigene Seite eines Things",
+    "guideTitleDe": "Ihre Daten lesen"
   },
   {
     "id": "build-dashboards-follow-pin",
