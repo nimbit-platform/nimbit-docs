@@ -15,7 +15,7 @@ Connect Claude, or any other assistant that speaks the Model Context Protocol (M
 
 - An account in the workspace. You sign in with it when you connect.
 - MCP must be allowed for the workspace. A workspace admin sets this in the **MCP policy**, see [For workspace admins](#for-workspace-admins).
-- The MCP endpoint: the address you open IoT Breeze on, followed by `/mcp`, for example `https://iot.example.com/mcp`. **Access › API keys › Connected apps** shows it with a copy button.
+- The MCP endpoint: the address you open IoT Breeze on, followed by `/mcp`, for example `https://iot.example.com/mcp`. **People & access › API keys › Connected apps** shows it with a copy button.
 
 ## Connect Claude on the web or Claude Desktop
 
@@ -49,7 +49,7 @@ Run `/mcp` in Claude Code, select **nimbit** and sign in. The consent screen is 
 
 Scripts, CI jobs and agents that cannot open a browser use an API key instead of signing in.
 
-1. Create a key under **Access › API keys** with **Create key**. The **AI assistant** preset gives read access; or pick `mcp:*` scopes yourself. See [Create an API key](../administer/api-key.mdx).
+1. Create a key under **People & access › API keys** with **Create key**. The **AI assistant** preset gives read access; or pick `mcp:*` scopes yourself. See [Create an API key](../administer/api-key.mdx).
 2. Send the key as a bearer token to the MCP endpoint:
 
 ```bash
@@ -88,7 +88,7 @@ Whether your assistant loads skills depends on the assistant. Claude Code loads 
 
 ## For workspace admins
 
-Members whose role may manage API keys control MCP for the whole workspace. Open **Access › API keys**, go to **Connected apps** and choose **MCP policy**:
+Members whose role may manage API keys control MCP for the whole workspace. Open **People & access › API keys**, go to **Connected apps** and choose **MCP policy**:
 
 - **Allow MCP connections to this workspace** turns MCP on or off. While it is off, assistants cannot connect or refresh their access.
 - **Allow all MCP toolsets** allows every toolset, including ones added later. **Allow only the toolsets I select** limits members to the toolsets you tick; `mcp:core` is always included.
