@@ -24,7 +24,12 @@ November work. What follows is what is still wrong or missing.
    merge would delete ~1–2k lines of newer content:
    `docs/CU-1247yh23zw9-webhook-destination-control` (#11), `docs/CU-1247yh200c8-sign-in-security` (#12),
    `docs/CU-1247yh23d8f-checklists-service-plans` (#10), `claude/youthful-dijkstra-isxf2b` (#13),
-   `docs/aas-defaults-and-vdi2770-classification` (#3). Older: `AI-documentation`, `Elena`, `feature/*` — owner to decide.
+   `docs/aas-defaults-and-vdi2770-classification` (#3). Also delete the old unmerged branches (decided 2026-12-17):
+   `AI-documentation`, `Elena`, `feature/flo`, `feature/refactor-design`, `feature/review`, `development` (Bitbucket era),
+   `feature/CU-1247yh20874_Align-Page-URLs-With-Sidebar-Sections`, `docs/CU-1247yh215p4-lake-connect`,
+   `docs/calculated-measures-aggregates`, `docs/help-panel-primary`, `docs/audit-dataspace-and-gs1`,
+   `docs/gs1-digital-link-and-data-matrix`, `docs/CU-1247yh1yn7b-aas-passport-dataspace`, `claude/bold-keller-1g3i6v`
+   (check each is in `master` or abandoned before deleting; keep `master`).
 2. `docs-sync.json`: set `base` to `master`, and `nimbit` to the commit the update is checked against.
 3. `node scripts/sync-tours.mjs --repo ../nimbit` → adds the **Read your data** guide to `src/data/tours.json`.
 4. `pnpm screenshots:list` → regenerates `SCREENSHOTS.md` (currently misses the 6 checklist shots).
@@ -39,7 +44,7 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 | P | Page | What changed | Evidence |
 |---|---|---|---|
 | P1 | `automate/conditions.mdx` | Condition tabs are **Builder** / **Advanced** (not Simple) | `rule.json` `conditionTabBuilder` |
-| P1 | `automate/threshold-alert.mdx`, `webhook-from-rule.mdx`, `get-started/quickstart.mdx` (rule steps), `troubleshooting/rule-not-firing.mdx` §1/3/5 | Rule designer rebuilt: status pill **Live / Off / Not live yet**, **Publish**, **Publish and make live**, **Turn on/off**, version menu, **Discard draft**; trigger panel "Run the actions" (When it starts and when it ends, After several readings in a row, Once then pause, When no data arrives) replaces Toggle/Direction/Sleep; undo/redo; Test dock | CU-1247yh1yhmr: 9fe6804bf7, bf3ced389b, b4f2cea63a |
+| P1 | `automate/threshold-alert.mdx`, `webhook-from-rule.mdx`, `get-started/quickstart.mdx` (rule steps), `troubleshooting/rule-not-firing.mdx` §1/3/5 | Rule designer rebuilt: status pill **Live / Off / Not live yet**, **Publish**, **Publish and make live**, **Turn on/off**, version menu, **Discard draft**; trigger panel "Run the actions" (When it starts and when it ends, After several readings in a row, Once then pause, When no data arrives) replaces Toggle/Direction/Sleep; undo/redo; Test dock. The rule **list** still says Active / Inactive | CU-1247yh1yhmr: 9fe6804bf7, bf3ced389b, b4f2cea63a |
 | P1 | `automate/rules-actions-reports.mdx` | Each condition branch raises its own event type/title/severity; rule events carry firing evidence; remove Node-RED mention | d0f3e61cb5 (#3822), be29e1d945 |
 | P2 | `automate/action-types.mdx` | **While it still holds, remind** on Email/Notification/Channel message; Notification only to readers of the thing; **Move to a destination…**; "Execute permission for destinations" wording; `REDIRECT_LIMIT` refusal code; drop "Coming next" note at release | 03c9a8f625, 9bc010fd64, 0c9c97f28b, 0b35928097 |
 | P2 | `automate/checklists/review-submissions.mdx` | Correcting a submission reconciles follow-up work (kept / resolved "No action needed") | 2a12da8b2e, 1211ccef91 |
@@ -52,7 +57,7 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 |---|---|---|---|
 | P1 | `gateways/mqtt-gateway.mdx` (L47), `gateways/gateway-reference.mdx`, `connect/mqtt-topics.mdx` | Gateway client ids are a fixed set (`<t>:gateway:<g>` + `:out`, `:out2`, `:out3`, `:ctl`); other suffixes refused. Add presence topic, last will, 600 s session cap, MQTT over WSS (`/nats/mqtt`) | 37e98396c4, 01427ef26d, ec163f7bb0 |
 | P1 | `gateways/fleet-health.mdx` | Gateway tabs now Health, Things, Scope, **Alarms**, Events, **Access & keys**, **Configuration**; **Buffer** card; header KPIs | a0c59be81b, f52bf9876a |
-| P2 | `gateways/revoke-and-replace.mdx`, `gateway-reference.mdx` | **Commands** kill switch; "Rotate the signing key?" tenant-wide warning; rollout fields/states | 8136e45d9e |
+| P2 | `gateways/revoke-and-replace.mdx`, `gateway-reference.mdx` | "Rotate the signing key?" tenant-wide warning; rollout fields/states. Leave out the **Commands** switch (gateway commands are not documented in 1.0) | 8136e45d9e |
 | P2 | `model/register-thing.mdx`, `connect/simulate.mdx`, `get-started/real-hardware.mdx` | Thing page tabs (Action history, Members, Connections, Events, Incidents); live **Messages** sheet as the place to check data arrives | 1825cdc98e, 9c9737e9f5 |
 | P2 | `model/things-and-types.mdx`, `create-thing-type.mdx`, `drafts-and-versions.mdx` | **Kind** filter/badge (Device / Aggregate), Kind fixed at creation, capabilities as JSON; evolution now publishes a new version | `thing-type.json`, `overviewEvolutionOnNote` |
 | P2 | `downloads.mdx` (Packs) | Short pointer to the new packs page | 804d78a3e5 |
@@ -62,9 +67,9 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 |---|---|---|---|
 | P1 | `gateways/periscope/install.mdx`, `deploy/onboard.mdx`, `deploy/upgrade.mdx`, `deploy/run-in-a-container.mdx`, `deploy/run-as-a-service.mdx` | Signed releases: `install.sh` needs `--digest`, cosign verification, `periscope-updater` (Quadlet / binary in `/opt/periscope` / Compose with `PERISCOPE_IMAGE`), delivery via support download link. Rework install + onboard together | 010c17e3f3 (#3835), 5784b9169c, 0ce791b0de |
 | P1 | `gateways/periscope/configuration.mdx`, `deploy/requirements.mdx` | New keys: `[agent.watchdog]`, `[nbq] url`, `[server] allow_insecure_listen`/`allow_plaintext_listen` (off-loopback needs token or auth+TLS), `server.token` min length, `allow_govarsel`, `allow_unsupported_commands`, `[suggest]`, `ca`, remote config layer; `tsflux_stream` `sync_interval`, `replay_rate`, `replay_order`, `buffer_max_age`; ~23 B per buffered value | `config.example.toml` diff, b594af17e2 |
-| P2 | `gateways/periscope/commands.mdx` | Add `suggest`, `decommission`, `import modicon`, `import telegraf-modbus`, `version`, `healthcheck -update`, `enroll -revoke` | 010c17e3f3 |
+| P2 | `gateways/periscope/commands.mdx` (CLI commands, not gateway commands) | Add `suggest`, `decommission`, `import modicon`, `import telegraf-modbus`, `version`, `healthcheck -update`, `enroll -revoke` | 010c17e3f3 |
 | P2 | `gateways/periscope/opc-ua.mdx` | OPC UA alarms model and keys; `security_policy` defaults to `auto` | a3ea197ee2, 1aae175485 |
-| P2 | `gateways/periscope/modbus.mdx`, `s7.mdx`, `outputs.mdx`, `sparkplug-and-mqtt.mdx`, `troubleshooting.mdx` | Modbus rate/busy retries, STRING sizing; S7 writer; control channel `:ctl`; watchdog exit codes 75/76, refused token, UUID-shaped type names | 4d0b65fb02, 4c09b7ca1e, 7f956b9510 |
+| P2 | `gateways/periscope/modbus.mdx`, `outputs.mdx`, `sparkplug-and-mqtt.mdx`, `troubleshooting.mdx` | Modbus rate/busy retries, STRING sizing; watchdog exit codes 75/76, refused token, UUID-shaped type names. **Not** the PLC writers (S7/Modbus/OPC UA writes), command catalog or `allow_unsupported_commands` — unsupported preview, left out of 1.0 | 4d0b65fb02 |
 
 ### Visualize, Knowledge, Share
 | P | Page | What changed | Evidence |
@@ -88,7 +93,7 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 | P2 | `administer/sign-in-security.mdx` | Re-check after "passkeys on by default / always link password and second factor" | 384ada8cdd |
 | P2 | `analyze/operate/metering.mdx` + `analyze/*` `app.routes` | UI term is "Usage"; Lake Connect card is on the Data tab | d830ebd04c |
 | P2 | `api/errors-and-limits.mdx`, `api/api-keys.mdx` | 429 `action_trigger_rate_limited` on `/rest/v2/actions/trigger`; one 50 MiB upload limit; key/role changes in audit log | 0bda5e08b9, a983b0b636, ed6d32c930 |
-| P1 | `changelog/unreleased.mdx`, `changelog/index.mdx` | Add rule designer, Actions/Destinations, Schedules, Errors, Alarms, packs, rollouts, Usage, MCP, reset 2nd factor, `/auth/login` removal; fix "0.minor.patch" line. At GA: rename to `v1-0-0.mdx` (one page for 1.0.0, not per rc) | CHANGELOG.md rc.3–rc.6 |
+| P1 | `changelog/index.mdx` → new `changelog/v1-0-0.mdx` | **Decided:** 1.0 is a complete rewrite; the changelog starts with 1.0. One `v1-0-0.mdx` with a short bullet list of the main features (rule designer, Actions/Destinations, Schedules, Checklists, Errors, Alarms, gateways and rollouts, packs, NimBit AI and MCP, Lake Connect, sign-in security, product links/AAS). No per-rc pages, no full fix list. Index: drop the "0.minor.patch" line, say tracking starts with 1.0 | CHANGELOG.md rc.3–rc.6 |
 
 ## 4. New pages
 
@@ -100,9 +105,8 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 | P1 | `watch/errors.mdx` | Pipeline errors | `/monitor/errors` | Stages, error codes with "How to fix", ranges up to 90 d, per-rule errors | 4bb746eec6, cc3af2fb6b |
 | P1 | `knowledge/connect-ai-assistants.mdx` | Connect Claude and other AI assistants (MCP) | `/access/api-keys` (MCP policy) | `<origin>/mcp`, OAuth, toolsets, skills, admin policy. Adapt nimbit `docs/mcp/connect-claude.md` | ed869452a5, c2026a918f |
 | P2 | `watch/opc-ua-alarms.mdx` | OPC UA alarms | `/monitor/alarms` (+ gateway Alarms tab) | Per-episode list, side sheet, read-only (acknowledge on the PLC) | a0c59be81b |
-| P2 | `automate/gateway-command-requests.mdx` | Gateway command requests and approvals | `/automation/actions/requests` | Awaiting approval → Confirmed/Offline, second-person approve, readback | 8136e45d9e — **confirm public** (preview flag) |
-| P2 | `gateways/rollouts.mdx` (incl. releases) | Roll out a Periscope release in waves | `/devices/gateway-rollouts`, `/:id`, `/releases` | Waves, soak, tolerance, per-box states, abort; signed releases list (Available/Yanked) | ec0b035f15, e30ad4291e — **confirm customer-visible** |
-| P2 | `gateways/remote-configuration.mdx` | Review and approve a gateway's configuration | `/devices/gateways/:id` (Configuration tab) | Versions, diff, approve, rollback on failed reload | f52bf9876a |
+| P2 | `gateways/rollouts.mdx` (incl. releases) | Roll out a Periscope release in waves | `/devices/gateway-rollouts`, `/:id`, `/releases` | Waves, soak, tolerance, per-box states, abort; signed releases list (Available/Yanked); who may (`GatewayRelease`, Admin). See the OTA note below | #3192 (OTA batch 2, merged 12-02), #3184, ec0b035f15 |
+| P2 | `gateways/remote-configuration.mdx` | Review and approve a gateway's configuration | `/devices/gateways/:id` (Configuration tab) | Versions, diff, approve, rollback on failed reload. The tab shows only for **Periscope** gateways and members with gateway-config read (`GATEWAY_CONFIG_READ`; Admin by default) | f52bf9876a, `GatewayDetailPage.tsx` L245 |
 | P2 | `gateways/periscope/deploy/updates-and-signed-releases.mdx` | Update Periscope safely | — | Updater, health gate, rollback, manual update, digest | 5784b9169c, `apps/periscope/docs/guides/updater.md` |
 | P2 | `gateways/periscope/deploy/decommission.mdx` | Retire or hand over a box | — | `decommission`, `enroll -revoke` | `guides/decommissioning.md` |
 | P2 | `gateways/periscope/keeping-it-alive.mdx` | Watchdog | — | Three layers, exit 75/76, boot-loop backoff | `guides/watchdog.md` |
@@ -112,16 +116,32 @@ P1 = wrong today, misleads users. P2 = incomplete. Evidence = nimbit commit/PR.
 | P2 | `administer/account-security.mdx` | Your password, passkeys and second factor | `/user-settings` | Own sign-in settings, recovery codes | 0129826676, 384ada8cdd |
 | P3 | `visualize/canvas/wall-display.mdx` (or section in `embed-a-canvas.mdx`) | Wall display | `/bare/canvas/:id` | Kiosk, signed-out state | eca8174bb8 |
 | P3 | `administer/feedback.mdx` (or section) | Read member feedback | `/workspace/feedback` | List, retention | f06622a4f9 |
-| P3 | `gateways/periscope/gateway-commands.mdx`, `suggest-names.mdx`, `web-ui.mdx` | Command catalog; Suggest names; Periscope web UI tour | Periscope `:8400/ui/*` | **Confirm public** — commands are "unsupported preview" | 7f956b9510, dc69a00df8 |
-| ? | Mobile app (`get-started/mobile-app.mdx`) | IoT Breeze mobile | app | Scan nameplate, Nearby, checklists in the field | 186e61c4f3, c60e4709f3 — **decide if in scope for 1.0** |
+| P3 | `gateways/periscope/suggest-names.mdx`, `web-ui.mdx` | Suggest names; Periscope web UI tour | Periscope `:8400/ui/*` | Opt-in Suggest step; screen tour from `apps/periscope/docs/guides/screens/*.md` | dc69a00df8 |
+| P3 | `get-started/mobile-app.mdx` | IoT Breeze mobile — coming soon | — | **Decided:** not released in 1.0. One short "Coming soon" page (what it will do: scan a nameplate, Nearby things, checklists in the field); no install steps, no screenshots, not linked from task pages | 186e61c4f3, c60e4709f3; PR #4318 still open |
 
-Each new page: `app.routes` front matter, `_category_.json` position, German page with `translated_from`, `<Screenshot>` elements (Part 5).
+**Left out of 1.0 (decided):** gateway commands — command catalog, **Automation › Actions › Requests**
+(`/automation/actions/requests`), approvals, PLC writes, the gateway **Commands** switch. They run only with
+Periscope's `allow_unsupported_commands` (unsupported preview). `/access/api-scopes` is platform-admin only
+(`side-menu.ts`: `API_SCOPES = NimbitAdmin`), so no customer page.
+
+**OTA note (checked 2026-12-17).** All OTA work is merged; there is no open OTA PR (last: #3192 OTA batch 2,
+#3184, #4021/#4022 Podman ≥ 5.2 for Quadlet). The platform side is complete: rollout and release pages, hourly
+import of signed releases, desired-state manifest signing, `gateway-desired-state` REST controller, the `GatewayRelease`
+permission. The box side cannot apply a rollout yet: `periscope-updater` reads the manifest from a file only
+(`apply -manifest FILE`; polling OCB is "U2", not built), `apps/periscope/release/anchor.json` does not exist (root
+ceremony not run, so every manifest is refused), and the installer does not install the updater. Document the
+rollout screens as they are, with a note that boxes apply a rollout once the updater is installed (coming with a
+later Periscope release), and document the **manual signed update** as the way to update in 1.0. Re-check
+`anchor.json` and `apps/periscope/docs/guides/updater.md` before publishing; drop the note when both are done.
+
+Each new page: `app.routes` front matter, `_category_.json` position, German page with `translated_from`, `<Screenshot>` elements (Part 6).
 
 ## 5. Pages to delete
 
 | Page | Why | Then |
 |---|---|---|
 | `automate/node-red.mdx` | **Automation › Node Red** link and the legacy plane were removed (e5e16f1bcd, #2394) | Remove links in `automate/index.mdx`, `rules-actions-reports.mdx`; add a redirect (plugin-client-redirects) to `automate/index`; delete German page |
+| `changelog/v0-9-0.mdx` … `v0-12-5.mdx` (8 pages), `changelog/unreleased.mdx` | Decided: changelog starts with 1.0 (rewrite). Removing the 0.x pages is our reading of that — confirm before deleting | Redirect the old URLs to `changelog/`; delete German pages |
 
 Merges (optional): Packs section of `downloads.mdx` → `model/packs.mdx` with a pointer; `periscope/install.mdx` and `deploy/onboard.mdx` overlap — rework together.
 
@@ -157,11 +177,12 @@ New shots to add (id — route — state):
 - `automate/schedules/01-jobs` — `/automation/schedules` — jobs list with KPI strip
 - `automate/schedules/02-run-log` — `/automation/schedules/runs`
 - `automate/schedules/03-data-deletion` — `/automation/schedules/data-deletion`
+- (no shots for gateway command requests or the Commands switch — left out of 1.0)
 - `automate/rule-versions-and-testing/01-versions` — `/automation/rule-designer/:id` — version menu, Compare with…
 - `automate/rule-versions-and-testing/02-test-dock` — same — Replay result
 - `watch/errors/01-errors` — `/monitor/errors` — 24 h, one row open with How to fix
 - `watch/opc-ua-alarms/01-alarm-sheet` — `/monitor/alarms` — alarm sheet open
-- `gateways/fleet-health/02-buffer`, `03-alarms`, `04-commands-switch` — `/devices/gateways/:id`
+- `gateways/fleet-health/02-buffer`, `03-alarms` — `/devices/gateways/:id`
 - `gateways/remote-configuration/01-configuration` — Configuration tab, pending box version with diff
 - `gateways/rollouts/01-new-rollout`, `02-rollout-detail`, `03-releases` — `/devices/gateway-rollouts…`
 - `model/packs/01-packs` — `/devices/packs` — one Current, one Update available
@@ -196,7 +217,7 @@ Periscope, Visualize & Knowledge, Administer & Changelog):
 3. New pages with `app.routes` and `<Screenshot>` placeholders (ids from Part 6).
 4. German pages per `docs-spec/WRITING-de.md`, `translated_from` set; `node scripts/i18n/status.mjs` shows nothing outdated.
 5. `pnpm check:app --repo ../nimbit --ref origin/development` and `pnpm build` pass. Update `docs-sync.json`.
-6. Items marked **confirm** in Part 4 and the open questions below: leave out and list in the PR until answered.
+6. Follow the decisions in Part 8; anything the code doesn't settle: leave out and list in the PR.
 
 **Phase B — screenshots** (after Phase A content is merged or on top of it):
 1. Credentials are given in the session chat. Pass them **only as environment variables**; never write them to a file, commit, PR or log:
@@ -209,13 +230,17 @@ Periscope, Visualize & Knowledge, Administer & Changelog):
 5. Capture `--lang en`, review every image (no personal data, no dev banners, correct state), then `--lang de`.
 6. Commit PNGs + `src/data/screenshots.json`; `pnpm screenshots:list`; `pnpm build`.
 
-## 8. Open questions (product owner)
+## 8. Decisions (answered 2026-12-17)
 
-1. Gateway rollouts / releases and Periscope OTA: customer-visible in 1.0? (UI exists; updater guide says manifest still comes from a file.)
-2. Gateway commands, command requests and PLC writes are "unsupported preview" — document publicly?
-3. Mobile app: in scope for the 1.0 docs?
-4. Gateway Configuration tab: which condition shows it (`showConfig`)?
-5. `/access/api-scopes`: user-facing?
-6. Does the rule list show Active/Inactive or Live/Off?
-7. Changelog: one 1.0.0 page at GA (recommended) or per-rc pages?
-8. Older branches `AI-documentation`, `Elena`, `feature/*`: delete?
+| Question | Decision |
+|---|---|
+| Gateway rollouts / OTA | Document. All OTA work is merged; box side not yet able to apply (see OTA note in Part 4) |
+| Gateway commands, requests, PLC writes | Leave out of 1.0 |
+| Mobile app | Not released in 1.0; one "Coming soon" page |
+| Changelog | 1.0 was a rewrite; changelog starts at 1.0 with a short bullet list of main features |
+| Gateway Configuration tab | Shown for Periscope gateways to members with gateway-config read (Admin) — document |
+| `/access/api-scopes` | Platform-admin only — no customer docs |
+| Rule list labels | List shows **Active / Inactive** (`common:active`); designer header shows **Live / Off / Not live yet** |
+| Old docs branches | Delete all (Part 2) |
+
+Still to confirm: removing the 0.x changelog pages (Part 5).
