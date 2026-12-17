@@ -1159,5 +1159,8 @@
   },
   "home.standards.dataMatrix.text": {
     "message": "Etiketten mit Data Matrix (ISO/IEC 16022) oder QR-Code (ISO/IEC 18004), wie EN 18220 sie nennt."
+  },
+  "home.area.schedules": {
+    "message": "Zeitpläne"
   }
 }

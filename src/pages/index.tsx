@@ -54,7 +54,6 @@ const protocols = [
   { label: "Sparkplug B", to: "/docs/gateways/periscope/sparkplug-and-mqtt" },
   { label: "Modbus", to: "/docs/gateways/periscope/modbus" },
   { label: "Siemens S7", to: "/docs/gateways/periscope/s7" },
-  { label: "Node-RED", to: "/docs/automate/node-red" },
   { label: translate({ id: "home.protocol.simulator", message: "Device simulator" }), to: "/docs/connect/simulate" },
 ];
 
@@ -150,7 +149,7 @@ const areas: { title: string; to: string; links: { label: string; to: string }[]
       { label: translate({ id: "home.area.threshold", message: "Alert on a threshold" }), to: "/docs/automate/threshold-alert" },
       { label: translate({ id: "home.area.webhook", message: "Call a webhook" }), to: "/docs/automate/webhook-from-rule" },
       { label: translate({ id: "home.area.report", message: "Weekly report" }), to: "/docs/automate/weekly-report" },
-      { label: "Node-RED", to: "/docs/automate/node-red" },
+      { label: translate({ id: "home.area.schedules", message: "Schedules" }), to: "/docs/automate/schedules" },
     ],
   },
   {
