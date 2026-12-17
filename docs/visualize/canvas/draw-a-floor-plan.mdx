@@ -16,7 +16,7 @@ Start a canvas from a floor plan or machine photo and place elements on it. The 
 
 ## Before you start
 - A role that may create and update canvases. **Canvas** appears in the menu only for such roles.
-- A plan image: PNG, JPG, SVG or WebP, up to 20 MB. Export a PDF as an image first.
+- A plan image: PNG, JPG, SVG or WebP, or one page of a PDF, up to 20 MB and at most 16,384 pixels per side and 64 megapixels.
 - The interfaces your things implement, if you want one canvas for many things.
 
 ## Steps
@@ -25,7 +25,7 @@ Start a canvas from a floor plan or machine photo and place elements on it. The 
 2. Enter a name.
 3. Select the interfaces the canvas reads. With interfaces, viewers pick a context thing and one canvas serves every matching thing. Without them, every element binds to a fixed thing.
 4. Under **Start from**, choose **From image**, then create the canvas. The editor opens.
-5. In **Add image**, drop your plan or browse for it. Leave **Use as background** on if you want the plan locked behind everything.
+5. In **Add image**, drop your plan or browse for it. For a PDF with several pages, choose the page with **Previous page** and **Next page**. Leave **Use as background** on if you want the plan locked behind everything.
 6. Open the **Elements** library on the left. Click an element to add it, or drag it to a spot on the plan. **Search elements and symbols** or press <kbd>A</kbd> finds one by name. For values start with **Value**, **Gauge** or **Fill level** in the **Data** section.
 7. Draw around the plan with the toolbar: shapes, zones and text. Press <kbd>C</kbd> to connect equipment with pipes. **Snap** and **Grid** line elements up. Hover a tool for its key.
 8. Arrange. Drag to move and Shift-click to select several. The bar above a selection aligns, distributes, groups, duplicates and locks. Right-click for **Bring to front**, **Send to back** and more. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
@@ -47,7 +47,8 @@ The status next to the buttons reads **Saved**. Open the canvas from the list: t
 
 ## If it doesn't work
 
-- **The image is rejected**: it is not PNG, JPG, SVG or WebP, or it is over 20 MB. Export it again smaller.
+- **The image is rejected**: it is not PNG, JPG, SVG, WebP or a PDF, it is over 20 MB, or it has more than 16,384 pixels on a side or 64 megapixels. Export it again smaller.
+- **An SVG is rejected on save**: it contains scripts or loads content from outside the file. Export the SVG again without them.
 - **Someone else saved meanwhile**: the app says **Someone else saved this canvas**. Reloading discards your unsaved changes; **Save as copy** keeps your work.
 - **The canvas is too large to save**: remove elements or split it into several canvases.
 - **You replaced the image and elements look off**: the new image is scaled to the old size and elements stay in place. If the aspect ratio differs, the app warns you. Check elements near the edges.

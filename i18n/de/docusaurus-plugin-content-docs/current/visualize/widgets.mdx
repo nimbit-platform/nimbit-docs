@@ -6,7 +6,7 @@ type: reference
 app:
   routes: ["/dashboards/:id"]
   tour: build-dashboards
-translated_from: ea8697a3
+translated_from: b1588d9
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -26,7 +26,7 @@ Drei Dinge gelten für jedes Widget:
 | Was liest es gerade? | [Werte](#values) | Momentaufnahme, Gauge, Füllstand, Vergleichen |
 | Läuft es, ist es offen, an? | [Zustand](#state) | Messwert, Boolean, Eigenschaft, Liste der Eigenschaften, Aggregierter Zustand |
 | Wie hat es sich verändert? | [Diagramme](#charts) | Diagramm, Zeitachse, Heatmap, Donut, Pivot-Tabelle, Benutzerdefiniert |
-| Was tut es, und was kann ich tun? | [Thing-Details](#thing-details) | Status, Aktion, Canvas |
+| Was tut es, und was kann ich tun? | [Thing-Details](#thing-details) | Status, Verknüpfte Datensätze, Aktion, Canvas |
 | Was ist passiert, und was hat ausgelöst? | [Events und Regeln](#events-and-rules) | Events, Vorfälle, Checkliste, Event-Statistiken |
 | Wie geht es dem Tenant? | [Überblick](#overview) | Zählerleiste, Zähler, Health-Score |
 | Kommen Daten an? | [Nachrichten](#messages) | Nachrichten-Statistiken |
@@ -408,6 +408,8 @@ Nehmen Sie ein anderes Diagramm-Widget, wenn eines passt.
 
 Was tut es, und was kann ich tun?
 
+Auf einem Dashboard zu einem Thing enthält die Gruppe **Thing-Details** der Auswahl auch **Events**, **Vorfälle**, **Checkliste**, **Karte** und **VNC-Konsole**, und danach folgt die Gruppe **Tenant-Kennzahlen**. Auf Home und anderen Smart-Dashboards ohne Interfaces bietet **Thing-Details** **Status**, **Verknüpfte Datensätze**, **Aktion** und **Canvas**; jedes davon nennt dann ein eigenes Thing.
+
 ### Status {#status}
 
 **Zeigt:** Ordnet den Wert einer Telemetrie einem Icon, Text und einer Farbe zu, zum Beispiel online oder offline.
@@ -429,6 +431,34 @@ Was tut es, und was kann ich tun?
 | **Telemetrie** | Eine Telemetrie, die ausgewertet wird. |
 | **Regeln** | Bedingungen, die Wertebereiche Icons, Texten und Farben zuordnen. |
 | **Titel**, **Ausrichtung**, **Schriftgröße** | Wie es gezeichnet wird. |
+
+### Verknüpfte Datensätze {#linked-records}
+
+**Zeigt:** Aufträge, Vorgänge und andere mit einem Thing verknüpfte Datensätze aus Knowledge, als Tabelle, Anzahl, Balken, Zeitleiste, Board oder Graph.
+
+**Nutzen, wenn:** Personen an einer Maschine die offenen Aufträge, Wartungen oder Teile dazu sehen müssen, so wie Ihre angebundenen Systeme sie führen.
+
+**Verfügbar auf:** Thing-, Thing-Typ- und Smart-Dashboards. Liest ein Thing: das Thing des Dashboards oder eines, das Sie im Widget wählen. Braucht Knowledge für den Tenant; sonst meldet das Widget **Knowledge ist für diesen Mandanten nicht aktiviert.**
+
+<Screenshot
+  page="visualize/widgets"
+  id="44-linked-records"
+  route="/dashboards/:id"
+  state="Linked records widget on a thing dashboard showing a table of open orders for the thing, with the source line under it"
+  alt="Das Widget Verknüpfte Datensätze auf einem Dashboard"
+/>
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **Thing** | Leer folgt dem Thing des Dashboards. |
+| **Beispiel-Thing** | Ein Thing, aus dessen Datensätzen Sie beim Einrichten Beziehungen und Felder wählen. |
+| **Pfad vom Thing** | Die Beziehungen vom Thing zu den Datensätzen, höchstens 5 Schritte. **Erkunden** folgt den Beziehungen des Things in Knowledge; **Diesen Pfad verwenden** übernimmt die gegangenen Schritte. |
+| **Offen, solange dieses Datum leer oder später ist**, **Nur bis Tage voraus nach**, **Datensätze mit diesem Status ausblenden** | Welche der erreichten Datensätze als offen zählen. |
+| **Spalten** | Was jeder Datensatz liest, auch über seine Beziehungen. **Spalte hinzufügen** fügt eine hinzu. |
+| **Darstellung** | Die Darstellungen, zwischen denen Betrachter wechseln: **Tabelle**, **Anzahl**, **Balken**, **Zeitleiste**, **Board**, **Graph**. **Zuerst angezeigt** wählt die, die öffnet. Jede Darstellung hat eigene Einstellungen, etwa **Sortieren nach** und **Zeilen** für die Tabelle, **Balken beginnt bei** und **Balken endet bei** für die Zeitleiste oder **Eine Spalte pro Wert von** für das Board. |
+| **Zeitraum** | Nur sein Ende zählt: Die Datensätze werden so gelesen, wie sie zu diesem Zeitpunkt waren. |
+
+Die Zeile unter den Datensätzen nennt, woher sie stammen und mit welchem Stand. Aus Ihren Systemen importierte Datensätze tragen ein Abzeichen mit dem Namen des Systems. Wie Datensätze nach Knowledge kommen, steht unter [Eine externe Datenquelle anbinden](../knowledge/outside-source.mdx).
 
 ### Aktion {#action}
 
@@ -534,6 +564,14 @@ Nur Mitglieder, die Vorfälle lesen dürfen, sehen es.
 **Nutzen, wenn:** Personen eine Prüfung an einem Bildschirm neben der Maschine ausfüllen, oder Sie auf einen Blick sehen wollen, welche Things ihre letzte Prüfung bestanden haben.
 
 **Verfügbar auf:** Jedes Dashboard. Auf einem Dashboard zu einem Thing listet die Auswahl es unter **Thing-Details**.
+
+<Screenshot
+  page="visualize/widgets"
+  id="43-checklist"
+  route="/dashboards/:id"
+  state="Checklist widget in Fill in mode on a thing dashboard, the first steps of a published checklist shown as a list"
+  alt="Das Widget Checkliste auf einem Dashboard"
+/>
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
@@ -1010,7 +1048,7 @@ Jeder Betrachter sieht die Lernpfade, die seine Rolle angeboten bekommt, mit sei
   page="visualize/widgets"
   id="39-setup-journey"
   route="/dashboards/:id"
-  state="Setup journey with three done and three open steps"
+  state="Setup journey in view mode with three done and three open steps and its ⋯ menu open, showing Hide for me and Remove from dashboard"
   alt="Das Widget Einrichtung mit drei erledigten und drei offenen Schritten"
 />
 
@@ -1020,7 +1058,12 @@ Jeder Betrachter sieht die Lernpfade, die seine Rolle angeboten bekommt, mit sei
 | **Erledigte Schritte zeigen** | Aus listet nur die offenen Schritte. |
 | **Karte** | Hintergrund- und Rahmenfarben. |
 
-Ein Schritt gilt als erledigt, sobald der Tenant hat, was er aufbaut, egal wie es entstand. Zeigt Home dieses Widget, entfällt die Karte **Erste Schritte**.
+Ein Schritt gilt als erledigt, sobald der Tenant hat, was er aufbaut, egal wie es entstand. Die Schaltfläche eines Schritts sehen nur Personen, deren Rolle diesen Schritt ausführen darf. Wer keinen der offenen Schritte ausführen darf, sieht den Fortschritt des Teams, **Ihr Team richtet diesen Tenant ein**, nur lesend. Sind alle sechs erledigt, zeigt die Karte **Ihr Tenant ist eingerichtet** und verlinkt Things, Dashboards und **Lernpfade**. Zeigt Home dieses Widget, entfällt die Karte **Erste Schritte**.
+
+Das Menü der Karte (**⋯**) bietet:
+
+- **Für mich ausblenden**: Die Karte verschwindet für Sie auf den Dashboards dieses Tenants; alle anderen sehen sie weiterhin. Im Bearbeitungsmodus bleibt sie mit dem Abzeichen **Für Sie ausgeblendet** und dem Eintrag **Für mich wieder einblenden** sichtbar. Sie können sie auch im Hilfebereich zurückholen: **Einrichtungskarte auf Dashboards wieder einblenden**.
+- **Vom Dashboard entfernen**: entfernt das Widget für alle vom Dashboard, nach der Frage **Karte für alle entfernen?** Angeboten für Personen, deren Rolle Dashboards bearbeiten darf.
 
 ### Neuigkeiten {#whats-new}
 

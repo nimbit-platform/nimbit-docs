@@ -6,8 +6,10 @@ sidebar_position: 1
 app:
   routes: ["/monitor/canvas", "/monitor/canvas/:id"]
   tour: canvas
-translated_from: be26cb0
+translated_from: b1588d9
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Ein Canvas ist eine Zeichnung mit Live-Daten. Ein Dashboard ordnet Widgets in einem Raster an, ein Canvas setzt Werte genau dorthin, wo die Anlage steht: auf einen Grundriss, ein Maschinenfoto oder eine Prozesszeichnung. Wer es öffnet, sieht die Anlage, wie sie jetzt ist oder zu einem früheren Zeitpunkt war.
 
@@ -33,19 +35,23 @@ flowchart LR
 | **Zustand** | Eine benannte Bedingung wie `high alarm`, die **Regeln** zuweisen, wenn ein Wert eine Grenze überschreitet. Ein Zustand hat einen Schweregrad und ändert Farbe, Icon und Bewegung. |
 | **Aktion** | Was beim Klick geschieht: eine Aktion eines Things ausführen, einen Link oder ein anderes Canvas öffnen, das Kontext-Thing wechseln oder eine Variable setzen. |
 | **Art** | **Überwachung** (Werte und Diagramme) oder **R&I** (eine Prozesszeichnung). Sie sortiert das Canvas nur in die Filter der Canvas-Liste. |
-| **Von Nimbit verwaltet** | Ein Canvas aus einer Vorlage, das Vorlagen-Updates erhält. Sie können eine Vorlage auch als Kopie hinzufügen, um sie frei zu ändern. |
+| **Von Nimbit verwaltet** | Ein Canvas aus einer Vorlage, das Vorlagen-Updates erhält. Nimbit gibt eine neue Vorlagenversion erst frei, nachdem eine zweite Person bei Nimbit sie geprüft hat. Aktualisieren Sie ein Canvas, das Sie geändert haben, wird die neue Version mit Ihren Änderungen zusammengeführt; gefragt werden Sie nur, wo beide denselben Teil geändert haben. Sie können eine Vorlage auch als Kopie hinzufügen, um sie frei zu ändern. |
 
 ## Wie sie zusammenwirken {#how-they-work-together}
 
 **Kontext oder fest.** In den **Canvas-Einstellungen** wählen Sie die Interfaces des Canvas. Mit Interfaces wählen Betrachter ein Kontext-Thing, und Elemente lesen **Aus dem Kontext**. Ohne sie ist jedes Element an ein festes Thing gebunden. Sie können beides auf einem Canvas mischen.
 
-**Live oder Verlauf.** Ein Canvas zeigt Live-Werte. Ein Zeitraum in der Kopfzeile zeigt, wie die Werte damals aussahen. Ein Live-Zeitraum bringt die aktuellen Werte zurück.
+**Live oder Verlauf.** Ein Canvas zeigt Live-Werte. Ein Zeitraum in der Kopfzeile zeigt, wie die Werte damals aussahen. Ein Live-Zeitraum bringt die aktuellen Werte zurück. Zeiten auf einem Canvas stehen in der Zeitzone des Tenants, sodass jeder Betrachter und jedes [Wanddisplay](./wall-display.mdx) die Uhr der Anlage liest.
+
+**Sammelwerte.** Eine Kachel **Sammelwert** kann statt einer festen Liste **Alle Things eines Typs** abdecken. Die Plattform berechnet sie über alle solchen Things, die der Betrachter lesen darf, sodass neue Things ohne Änderung am Canvas mitzählen.
 
 **Alarme.** Ist ein Wert im Alarm oder veraltet, listet ihn ein Chip in der Kopfzeile. Wählen Sie ihn, um zum nächsten zu springen. Ein Wert ohne Update innerhalb der Veraltet-Grenze (je Canvas festgelegt, je Element überschreibbar) wird als veraltet angezeigt.
 
 **Bedienen.** Schaltflächen, Schalter, Sollwerte und Ventilaktionen senden Befehle an echte Anlagen. Ein Canvas tut das nur, wenn **Bedienung erlauben** in den **Canvas-Einstellungen** aktiv ist, und die eigenen Berechtigungen jeder Aktion entscheiden weiterhin, wer sie ausführen darf. Befehle fragen meist zuerst nach einer Bestätigung.
 
 **Gespeichert oder Entwurf.** Sie bearbeiten direkt. Alle anderen sehen weiter die gespeicherte Version, bis Sie **Speichern** wählen.
+
+<Screenshot page="visualize/canvas/how-canvas-works" id="01-viewer" route="/monitor/canvas/:id" state="Canvas viewer in live mode: context thing picked in the header, live values on a plant drawing, alarm chip showing one alarm, Open as wall display in the header" alt="Ein Canvas in der Ansicht mit Live-Werten und dem Alarm-Chip" />
 
 ## Canvas oder Dashboard {#canvas-or-dashboard}
 
@@ -62,7 +68,7 @@ flowchart LR
 - Die Bedienung pausiert, solange ein vergangener Zeitraum angezeigt wird. In einem Seitenpanel oder einer Einbettung öffnen Sie die ganze Seite, um zu bedienen.
 - Ein Canvas, das zu groß zum Speichern ist, braucht weniger Elemente oder muss auf mehrere Canvases aufgeteilt werden.
 - Ein Canvas kann ein anderes Canvas einbetten, bis zu drei Ebenen tief, und nie sich selbst.
-- Bilder dürfen bis zu 20 MB groß sein: PNG, JPG, SVG oder WebP.
+- Bilder dürfen bis zu 20 MB groß sein und höchstens 16.384 Pixel pro Seite (64 Megapixel) haben: PNG, JPG, SVG, WebP oder eine Seite eines PDFs. Ein SVG mit Skripten oder externen Verweisen wird abgelehnt.
 
 ## Verwandte Seiten {#related}
 - [Einen Grundriss zeichnen](./draw-a-floor-plan.mdx) · [Referenz des Canvas-Editors](./editor-reference.mdx)

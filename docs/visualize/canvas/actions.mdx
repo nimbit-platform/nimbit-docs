@@ -30,7 +30,7 @@ Let people act from the drawing: start a pump, open the detail canvas of a machi
    - **None**: nothing.
 4. For **Run an action**, set the safeguards you need:
    - **Confirmation**, including a typed confirmation for **Critical equipment**.
-   - **Enabled only when** a live value allows it. Otherwise the button is disabled and says why. It needs a value bound on the **Data** tab.
+   - **Enabled only when** a live value allows it. Otherwise the button is disabled and says why. It needs a value bound on the **Data** tab. The button also stays blocked while that value has no reading yet, is not current, or has bad or uncertain quality.
    - **Expected result** and **Within**: the canvas waits for a value to confirm the action worked and flags it if not.
    - **Cooldown** between two runs.
    - **Consequence**: a note on what happens when it runs.
@@ -50,11 +50,18 @@ Let people act from the drawing: start a pump, open the detail canvas of a machi
 
 Open the canvas as a viewer who may operate the thing and select the element. A confirmation dialog names the action and the thing. After you confirm, the element shows the result: **Confirmed by** the thing with the time, or **Sent** with no result reported back when you set no expected result.
 
+If your tenant asks for a second factor before actions run by hand, IoT Breeze shows **Confirm it's you** first. Enter a code or use a passkey, then select the element again; the action is not repeated for you. Which actions ask is set under [Sign-in security](../../administer/sign-in-security.mdx#ask-for-a-code-again-before-sensitive-actions).
+
+The action's run appears in the thing's action log. A run that the platform refused before anything was sent, for example because of the cooldown, a missing second factor, too many runs or an address the action may not send to, is listed as **Blocked**, not as **Failed**. **Failed** means it was sent and went wrong. On the canvas a blocked run reads as not sent, and repeating it gives the same answer until the cause is fixed.
+
 ## If it doesn't work
 
 - **Operation is off for this canvas**: switch on **Allow operation** in **Canvas settings**.
 - **Broken: action not found**: the thing or its type has no such action. Pick another action, or add it to the thing type.
 - **You are not allowed to operate** the thing: the action's own permissions decide. Ask your administrator for the role it names.
+- **Too many commands were sent in a short time. Try again in … s.**: people in your tenant, or you, ran actions by hand too often. The control waits out the time and then offers the action again.
+- **The value of … has bad quality, so this stays blocked** (or **is uncertain**, **is not current**): the value under **Enabled only when** cannot be trusted right now. Check the device or its connection.
+- **A webhook action is blocked**: it may send only to the origin of its URL and to its **Allowed destinations**. See [Call another system from a rule](../../automate/webhook-from-rule.mdx).
 - **Operation is paused while a past range is shown**: switch the header to a live range.
 - **Open the full page to operate** or **Open this canvas to operate**: you are in a side panel or an embed. Open the canvas itself.
 - **Setting variables is not supported yet**: the place that shows the canvas has no variable support. {/* TODO(product): How does an editor create a canvas variable, and where is Set a variable supported? */}

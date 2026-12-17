@@ -68,6 +68,7 @@ The connector shows **Running** or **Completed**. After the transform, open **Kn
 ## If it doesn't work
 
 - **The connector shows Failed or Retrying**: open it for **Failing since** and the reason. Check the URL, the credential and its **Allowed hosts**.
+- **A connector with this name already exists** (or **A credential with this name already exists**): creating never overwrites an existing one. Edit it from the list, or choose another name.
 - **Database connector says "driver not available"**: only PostgreSQL is supported. Choose it under **Driver**.
 - **HTTP connector reads only the first page**: set the paging fields. **Try it** shows what was detected.
 - **Rows land under Needs review**: an alias did not resolve, a source id is missing, or validation failed. Fix the mapping or the data and run the transform again. See [Fix data-health findings](./data-health.mdx).

@@ -89,7 +89,7 @@ The question and the evidence NimBit AI gathered are sent to the provider of the
 - A question the evidence cannot answer ends as **I didn't find any matching data.** or **That's outside what I can answer from your graph.**
 - A name that matches several records gets a clarifying question, not a guess.
 - An empty field cannot be filtered. NimBit AI says **Not recorded**.
-- A document that is not indexed cannot be read. {/* TODO(product): which file types and maximum size does document indexing accept? The source page says PDF, Office, text, Markdown, CSV, HTML up to 50 MB; this is not confirmed in the service code. */}
+- NimBit AI reads PDF, Office, text, Markdown, CSV and HTML files up to 50 MB, and only once they are indexed. A file of another type or size, or in a folder with indexing switched off in Files, shows **Not indexed** on the record's **Documents** tab.
 - Answer quality follows the quality of your graph. See [Data health](./data-health.mdx).
 
 ## Related

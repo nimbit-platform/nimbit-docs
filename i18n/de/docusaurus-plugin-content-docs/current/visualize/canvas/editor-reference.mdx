@@ -2,10 +2,10 @@
 title: Referenz des Canvas-Editors
 description: Jedes Werkzeug, Element, jede Bindungsoption, Zustandsoption, Aktionsart und Einstellung des Canvas-Editors.
 type: reference
-sidebar_position: 7
+sidebar_position: 8
 app:
   routes: ["/monitor/canvas", "/monitor/canvas/:id"]
-translated_from: be26cb0
+translated_from: b1588d9
 ---
 
 Jedes Werkzeug, Element und jede Option des Canvas-Editors, so benannt wie in der App. Aufgaben beginnen bei [Canvas](./index.mdx).
@@ -47,6 +47,8 @@ Jedes Werkzeug, Element und jede Option des Canvas-Editors, so benannt wie in de
 | **Zeichnen & Grundformen** | **Text**, **Notiz**, **Form**, **Linie**, **Zone**, **Bild** |
 | **Einbettungen** | **Dashboard-Widget**, **Canvas**, **Webseite**, **VNC-Konsole** |
 | **R&I-Symbole** | **Tank**, Pumpen, Ventile und andere Prozesssymbole |
+
+Ein **Sammelwert** fasst einen Messwert über mehrere Things zusammen, als **Mittelwert**, **Summe**, **Minimum**, **Maximum** oder **Anzahl, wenn** eine Bedingung gilt. Wählen Sie unter **Things** entweder **Feste Things** und für jedes **Thing hinzufügen**, oder **Alle Things eines Typs**: Wählen Sie einen **Thing-Typ**, einen **Messwert** und optional ein **Kennzeichen**, und die Kachel deckt jedes solche Thing ab, das Sie lesen dürfen, auch später hinzugefügte. **Anzeige** zeigt den neuesten Wert (**Aktuell**) oder eine **Linie** über die Zeit. Die Plattform berechnet das Ergebnis, und die Kachel zeigt, wie viele Things sie abdeckt und wie viele keine Daten haben, etwa *8 von 10 Things · 2 ohne Daten*. Alle Things müssen den Messwert in einer Einheit melden.
 
 Wert-, Diagramm- und Thing-Karten-Elemente haben eine Einstellung **Anzeige**: **Canvas-Standard**, **Voll**, **Kompakt**, **Automatisch** oder **Werte-Kachel, Diagramm beim Überfahren**. Kompakt wechselt auf dem Bildschirm unter 96 × 72 px zu einem Wert-Chip.
 
@@ -96,6 +98,19 @@ Zustände eines **Zustandsverlaufs** nutzen **Gleich**, **Unter**, **Zwischen** 
 
 Sicherungen für **Aktion ausführen**: **Bestätigung**, **Kritisches Anlagenteil** (getippte Bestätigung), **Nur aktiv, wenn**, **Erwartetes Ergebnis** mit **Innerhalb**, **Sperrzeit**, **Folge**, **Gesendeter Wert**, **Beschriftung** und **Weitere Aktionen** (neben der Hauptaktion angezeigt).
 
+## R&I-Import {#pid-import}
+
+**Aus R&I-Fließbild** (Beta) liest eine PDF-, PNG- oder JPG-Zeichnung bis 20 MB in vier Schritten: **Hochladen**, **Erkennen**, **Prüfen**, **Erstellen**.
+
+| Element | Bedeutung |
+| --- | --- |
+| **Teilanlage (optional)** | Kennzeichen werden auch mit dem abgeglichen, womit frühere Zeichnungen dieser Teilanlage verknüpft wurden. Ohne Teilanlage werden sie nur nach Namen abgeglichen. |
+| **Gelernt** | Eine Zuordnung aus früheren Zeichnungen derselben Teilanlage, die dieses Kennzeichen mit diesem Thing verknüpfen. Verknüpfen sie es mit mehreren Things, fragt die Prüfung, welches gilt. |
+| **Zugeordnet**, **Vorgeschlagen**, **Nicht gefunden** | Wie sicher die Zuordnung ist. Verknüpft wird erst, wenn Sie sie geprüft haben. |
+| **Ergebnis** | **Live-Überlagerung auf der Zeichnung** lässt die Zeichnung unverändert und legt Live-Hotspots über jedes zugeordnete Kennzeichen. **Als bearbeitbare Elemente neu aufbauen** erzeugt Symbole und Rohrleitungen als Elemente; das dauert länger und muss geprüft werden. |
+| Flussrichtung | Ein Neuaufbau liest eindeutige Flusspfeile der Zeichnung und setzt die Richtung der Rohrleitung danach. Rohrleitungen ohne eindeutigen Pfeil zeigen **Flussrichtung nicht bestätigt**. |
+| Anlagengraph | Ist Knowledge aktiv und dürfen Sie es ändern, kommen die Zeichnung und ihre bestätigten Verknüpfungen samt Zeichnungsbereich auch in den Anlagengraphen. Offen gelassene Kennzeichen warten in seiner Prüfliste. **Anlagengraph öffnen** öffnet ihn. |
+
 ## Rohrleitungen {#pipes}
 
 Eine Rohrleitung oder **Signalleitung** verbindet zwei Elemente. Wählen Sie sie, um **Beschriftung**, **Leitungsart**, **Verlauf** und ihre **Daten**-Werte zu setzen. Eine Beschriftung kann mit `{{value1}}` einen Live-Wert zeigen, wobei `value1` ein Wert aus dem Tab **Daten** ist. Ziehen Sie einen Knick, um ihn zu verschieben, doppelklicken Sie auf die Linie, um einen hinzuzufügen, und doppelklicken Sie auf einen Knick oder drücken Sie <kbd>Entf</kbd>, um ihn zu entfernen. Bei einer neuen Rohrleitung ist die **Flussrichtung nicht bestätigt**, bis Sie sie **Bestätigen** oder **Umkehren**. Bis dahin bleibt sie aus dem Anlagengraphen heraus.
@@ -120,7 +135,7 @@ Eine Rohrleitung oder **Signalleitung** verbindet zwei Elemente. Wählen Sie sie
 | **Bedienung erlauben** | Lässt Schaltflächen, Schalter, Sollwerte und Ventilaktionen Befehle senden. Aktionsberechtigungen gelten weiterhin. |
 | **Kompakt beim Herauszoomen** | Legt fest, wie Elemente auf **Canvas-Standard** schrumpfen. |
 | **Daten als veraltet betrachten nach** | Standard für das ganze Canvas. |
-| **Anlagengraph** | Ist er für den Tenant aktiviert, können gespeicherte Rohrleitungen den Anlagengraphen aktualisieren. |
+| **Anlagengraph** | Ist er für den Tenant aktiviert, können gespeicherte Rohrleitungen den Anlagengraphen aktualisieren. Rohrleitungen ohne bestätigte Flussrichtung werden übersprungen. |
 
 ## Speichern, Vorschau und verwaltete Canvases {#save-preview-and-managed-canvases}
 
@@ -129,16 +144,19 @@ Eine Rohrleitung oder **Signalleitung** verbindet zwei Elemente. Wählen Sie sie
 | **Vorschau** | Zeigt das Canvas, wie Betrachter es sehen, in beiden Themes. Befehle sind Probeläufe. **Vorschau beenden** kehrt zum Bearbeiten zurück. |
 | Status | **Nicht gespeichert**, **Wird gespeichert…**, **Gespeichert**, **Konflikt**. |
 | **Speichern**, **Speichern und beenden**, **Als Kopie speichern** | Veröffentlichen, veröffentlichen und verlassen oder Ihre Arbeit nach einem Konflikt als neues Canvas behalten. |
-| **Von Nimbit verwaltet** | **Auf Version … aktualisieren** übernimmt eine neue Vorlagenversion. **Auf Nimbit-Version zurücksetzen** verwirft Ihre Änderungen. **Duplizieren** erzeugt eine Kopie, die Nimbit nicht mehr aktualisiert. |
+| **Von Nimbit verwaltet** | **Auf Version … aktualisieren** übernimmt eine neue Vorlagenversion. Bei einem Canvas, das Sie geändert haben, wird zusammengeführt: Ihre Änderungen bleiben, wo die neue Version nichts geändert hat. Der Dialog listet, was **Wird automatisch aktualisiert**, und jeden Teil, der **Von Ihnen und von Nimbit geändert** wurde, mit **Meine behalten** oder **Vorlage übernehmen**. **Auf Nimbit-Version zurücksetzen** verwirft Ihre Änderungen. **Duplizieren** erzeugt eine Kopie, die Nimbit nicht mehr aktualisiert. |
 
 ## Betrachter {#viewer}
 
 | Eintrag | Bedeutung |
 | --- | --- |
 | Thing-Auswahl | Wählt das Kontext-Thing. Der Link, den Sie teilen, behält die Auswahl. |
+| Ausschnitt | Der gezeigte Teil des Canvas steht im Link (`?view=`), sodass ein Neuladen oder ein geteilter Link an derselben Stelle öffnet. Ohne ihn öffnet das Canvas auf seinen Inhalt eingepasst. |
 | Zeitraum | Ein vergangener Zeitraum zeigt den Verlauf. **Live** kehrt zur Gegenwart zurück. |
 | Alarm-Chip | Listet Alarme und veraltete Werte. Wählen Sie ihn für den nächsten. |
 | Zoom | Ziehen verschiebt die Ansicht, Scrollen oder Strg+Scrollen zoomt. |
+| **Als Wanddisplay öffnen** | Öffnet das Canvas im Vollbild in einem neuen Tab, nur zum Ansehen. Siehe [Ein Canvas auf einem Wanddisplay zeigen](./wall-display.mdx). |
+| Zeiten | In der Zeitzone des Tenants aus den Tenant-Einstellungen; ohne sie in der des Browsers. |
 
 ## Verwandte Seiten {#related}
 - [Wie ein Canvas funktioniert](./how-canvas-works.mdx)

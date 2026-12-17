@@ -59,6 +59,8 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | **User** and **Password**, or **OAuth client ID**, **OAuth client secret**, **OAuth token URL**, **Scope** | Sign-in. Dynamics 365 needs the scope `<org URL>/.default`; SAP needs none. |
 | **Shared credential** | Replaces the connector's own secret. |
 
+The first read takes the whole set; later reads take only what changed since. If the service supports OData change tracking (SAP's delta in OData v2 too), the connector follows the service's delta links and reads only the changes, including entities removed in the source. Otherwise it reads by the **Read changes by** field. When the service refuses a saved delta link, the connector reads the set whole once and starts again. Changing **Fields to read** also reads the set whole once.
+
 ## MQTT
 
 | Field | Meaning |
@@ -96,7 +98,7 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | **API key** | A key sent in a header or a query parameter. |
 | **OAuth 2 client credentials** | Client ID, secret and **Token URL**. |
 
-A credential has a **Name** (fixed after creation) and **Allowed hosts**, one per line, where `*.example.com` covers subdomains. **Rotate** restarts every connector that uses it. A credential in use cannot be deleted. **Move to a shared credential** moves a connector's own secret into one. Only tenant admins create, rotate or delete credentials.
+A credential has a **Name** (fixed after creation and unique: creating one with a name in use is refused) and **Allowed hosts**, one per line, where `*.example.com` covers subdomains. **Rotate** restarts every connector that uses it. A credential in use cannot be deleted. **Move to a shared credential** moves a connector's own secret into one. Only tenant admins create, rotate or delete credentials.
 
 ## Uploads
 

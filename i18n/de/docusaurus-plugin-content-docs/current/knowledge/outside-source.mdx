@@ -5,7 +5,7 @@ type: how-to
 app:
   routes: ["/knowledge/connectors", "/knowledge/mappings", "/knowledge/credentials"]
   tour: setup-knowledge
-translated_from: 3acce3b
+translated_from: b1588d9
 ---
 
 import TourLink from "@site/src/components/TourLink";
@@ -69,6 +69,7 @@ Der Konnektor zeigt **Läuft** oder **Abgeschlossen**. Öffnen Sie nach der Tran
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
 - **Der Konnektor zeigt Fehlgeschlagen oder Wird wiederholt**: Öffnen Sie ihn für **Schlägt seit … fehl** und den Grund. Prüfen Sie die URL, die Zugangsdaten und deren **Erlaubte Hosts**.
+- **Ein Connector mit diesem Namen existiert bereits** (oder **Zugangsdaten mit diesem Namen existieren bereits**): Beim Anlegen wird nie ein vorhandener überschrieben. Bearbeiten Sie ihn in der Liste oder wählen Sie einen anderen Namen.
 - **Der Datenbank-Konnektor meldet „driver not available“**: Nur PostgreSQL wird unterstützt. Wählen Sie es unter **Treiber**.
 - **Der HTTP-Konnektor liest nur die erste Seite**: Setzen Sie die Paging-Felder. **Ausprobieren** zeigt, was erkannt wurde.
 - **Zeilen landen unter Zu prüfen**: Ein Alias wurde nicht aufgelöst, eine Quell-ID fehlt, oder die Validierung ist fehlgeschlagen. Korrigieren Sie das Mapping oder die Daten und führen Sie die Transformation erneut aus. Siehe [Befunde zur Datenqualität beheben](./data-health.mdx).

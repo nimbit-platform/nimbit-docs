@@ -25,7 +25,7 @@ Three things apply to every widget:
 | What does it read right now? | [Values](#values) | Snapshot, Gauge, Fill level, Compare |
 | Is it running, open, on? | [State](#state) | Stat, Boolean, Property, Property List, Aggregated State |
 | How did it change? | [Charts](#charts) | Chart, Timeline, Heatmap, Doughnut, Pivot table, Custom |
-| What is it doing, and what can I do? | [Thing details](#thing-details) | Status, Action, Canvas |
+| What is it doing, and what can I do? | [Thing details](#thing-details) | Status, Linked records, Action, Canvas |
 | What happened, and what fired? | [Events and rules](#events-and-rules) | Events, Incidents, Checklist, event statistics |
 | How is the tenant doing? | [Overview](#overview) | Counter strip, Counter, Health score |
 | Is data coming in? | [Messages](#messages) | Messages statistics |
@@ -407,6 +407,8 @@ Use another chart widget if one fits.
 
 What is it doing, and what can I do?
 
+On a dashboard about a thing, the picker's **Thing details** group also holds **Events**, **Incidents**, **Checklist**, **Map** and **VNC Console**, and a **Tenant figures** group follows it. On Home and other Smart dashboards with no interfaces, **Thing details** offers **Status**, **Linked records**, **Action** and **Canvas**; each of them then names a thing of its own.
+
 ### Status
 
 **Shows:** Maps a measure's value to an icon, text and color, for example online or offline.
@@ -428,6 +430,34 @@ What is it doing, and what can I do?
 | **Measure** | One measure to evaluate. |
 | **Rules** | Conditions that map value ranges to icons, text and colors. |
 | **Title, Alignment, Text size** | How it is drawn. |
+
+### Linked records
+
+**Shows:** Orders, operations and other records linked to a thing in Knowledge, as a table, a count, bars, a timeline, a board or a graph.
+
+**Use it when:** People at a machine need the open orders, maintenance or parts around it, as your connected systems hold them.
+
+**Offered on:** Thing, Thing type and Smart dashboards. Reads a thing: the dashboard's thing, or one you choose in the widget. Needs Knowledge for the tenant; otherwise the widget says **Knowledge is not enabled for this tenant.**
+
+<Screenshot
+  page="visualize/widgets"
+  id="44-linked-records"
+  route="/dashboards/:id"
+  state="Linked records widget on a thing dashboard showing a table of open orders for the thing, with the source line under it"
+  alt="The Linked records widget on a dashboard"
+/>
+
+| Setting | What it does |
+| --- | --- |
+| **Thing** | Empty follows the dashboard's thing. |
+| **Sample thing** | A thing to choose relations and fields from while you set up the widget. |
+| **Path from the thing** | The relations to follow from the thing to the records, at most 5 steps. **Explore** walks the thing's relations in Knowledge; **Use this path** takes over the steps you walked. |
+| **Open while this date is empty or later**, **Only up to days ahead of**, **Leave out records in these statuses** | Which of the reached records count as open. |
+| **Columns** | What each record reads, also over its relations. **Add column** adds one. |
+| **Display** | The displays viewers can switch between: **Table**, **Count**, **Bars**, **Timeline**, **Board**, **Graph**. **Shows first** picks the one that opens. Each display has its own settings, such as **Sort by** and **Rows** for the table, **Bar starts at** and **Bar ends at** for the timeline, or **A column per value of** for the board. |
+| **Time range** | Only its end matters: the records are read as they were at that moment. |
+
+The line under the records says where they come from and as of when. Records imported from your systems carry a badge with the system's name. To bring records into Knowledge, see [Bring in data from an outside source](../knowledge/outside-source.mdx).
 
 ### Action
 
@@ -533,6 +563,14 @@ Only members who may read incidents see it.
 **Use it when:** People fill in a check at a screen next to the machine, or you want to see at a glance which things passed their last check.
 
 **Offered on:** Any dashboard. The picker lists it under **Thing details** on a dashboard about a thing.
+
+<Screenshot
+  page="visualize/widgets"
+  id="43-checklist"
+  route="/dashboards/:id"
+  state="Checklist widget in Fill in mode on a thing dashboard, the first steps of a published checklist shown as a list"
+  alt="The Checklist widget on a dashboard"
+/>
 
 | Setting | What it does |
 | --- | --- |
@@ -1009,7 +1047,7 @@ Each viewer sees the journeys their role is offered, with their own progress.
   page="visualize/widgets"
   id="39-setup-journey"
   route="/dashboards/:id"
-  state="Setup journey with three done and three open steps"
+  state="Setup journey in view mode with three done and three open steps and its ⋯ menu open, showing Hide for me and Remove from dashboard"
   alt="The Setup journey widget on a dashboard"
 />
 
@@ -1019,7 +1057,12 @@ Each viewer sees the journeys their role is offered, with their own progress.
 | **Show done steps** | Off lists only the open steps. |
 | **Card** | Background and border colors. |
 
-A step counts as done once the tenant has what it builds, however it was made. While Home shows this widget, the Getting started card is left out.
+A step counts as done once the tenant has what it builds, however it was made. Each step's button shows only to people whose role may do that step. Someone who may do none of the open steps sees the team's progress, **Your team is setting up this tenant**, read-only. When all six are done, the card reads **Your tenant is set up** and links to things, dashboards and **Journeys**. While Home shows this widget, the Getting started card is left out.
+
+The card's menu (**⋯**) offers:
+
+- **Hide for me**: the card disappears for you on this tenant's dashboards; everyone else still sees it. In edit mode it stays visible with the badge **Hidden for you** and the entry **Show for me again**. You can also bring it back from the help panel: **Show the setup card on dashboards again**.
+- **Remove from dashboard**: removes the widget from the dashboard for everyone, after the question **Remove the card for everyone?** Offered to people whose role may edit dashboards.
 
 ### What's new
 
