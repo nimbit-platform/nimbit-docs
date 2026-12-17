@@ -20,3 +20,5 @@ yarn-debug.log*
 yarn-error.log*
 
 /static/phosphor
+# Cloudflare wrangler local state
+.wrangler/
