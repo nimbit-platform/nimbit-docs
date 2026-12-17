@@ -3,7 +3,7 @@ title: Fehler und Limits
 description: Fehlerformate, Statuscodes, Retry-Regeln sowie Raten- und Größenlimits der APIs tsflux, nbq und OCB.
 type: reference
 sidebar_position: 5
-translated_from: 9ad3330
+translated_from: ccb9ca8
 ---
 
 Jede API hat ihr eigenes Fehlerformat. Diese Seite listet sie auf, dazu die Statuscodes, die Sie bekommen können, und die Limits, die der Code durchsetzt.
@@ -61,9 +61,10 @@ Lesen Sie immer zuerst den HTTP-Status. Der `code` wird über Status hinweg gete
 | `401` | Token fehlt, ist ungültig oder abgelaufen. Ein abgelehnter API-Schlüssel antwortet mit `{"error": "invalid_token", "error_description": "..."}` und `WWW-Authenticate: Bearer error="invalid_token"`. |
 | `403` | Dem Token fehlt eine Berechtigung. `API_KEY_NOT_ALLOWED` bedeutet, dass die Route für angemeldete Personen gedacht ist und Schlüssel-Tokens ablehnt. |
 | `429` | Zu viele Schlüsselaustausche. Body: `{"error": "rate_limited", ...}`; `Retry-After`, wenn bekannt. |
+| `429` | Zu viele von Hand ausgelöste Aktionen auf `POST /rest/v2/actions/trigger`. `code` ist `action_trigger_rate_limited`; `params.retryAfterSeconds` sagt, wie lange Sie warten sollen, und `params.scope`, wessen Limit erschöpft ist (`user` oder `tenant`). Trägt `Retry-After`. Wiederholen Sie nach der Wartezeit. |
 | `503` | Der API-Schlüssel konnte nicht geprüft werden, weil das Identity Directory nicht verfügbar war. |
 
-Wenn Sie eine Webhook-Aktion über die API auslösen, meldet OCB die Antwort des Ziels: `422`, wenn nichts gesendet wurde, weil URL, Vorlage oder Autorisierung falsch sind oder der Host nicht erlaubt ist (als `BLOCKED` protokolliert, noch nicht veröffentlicht), `502`, wenn das Ziel ablehnte oder nicht erreichbar war, `504`, wenn es das Zeitlimit überschritt.
+Wenn Sie eine Webhook-Aktion über die API auslösen, meldet OCB die Antwort des Ziels: `422`, wenn nichts gesendet wurde, weil URL, Vorlage oder Autorisierung falsch sind oder der Host nicht erlaubt ist (als `BLOCKED` protokolliert), `502`, wenn das Ziel ablehnte oder nicht erreichbar war, `504`, wenn es das Zeitlimit überschritt.
 
 {/* TODO(product): List the stable `msgCode` values clients may depend on, or say they are not part of the contract. */}
 
@@ -90,6 +91,8 @@ Wenn Sie eine Webhook-Aktion über die API auslösen, meldet OCB die Antwort des
 | nbq-Request-Body | 4 MiB | Request wird abgelehnt |
 | nbq-Zeilen pro Abfrage | standardmäßig 50.000; pro Deployment einstellbar | `422`, Code 4 |
 | OCB-Request-Body | 1 MiB; 16 MiB beim Anlegen oder Ändern eines Canvas | Request wird abgelehnt |
+| Datei-Upload | standardmäßig 50 MiB, gleich für die Seite Dateien, OCB und den Dateispeicher; pro Deployment einstellbar | In IoT Breeze vor dem Upload abgelehnt; `413` |
+| Von Hand ausgelöste Aktionen | standardmäßig 60 pro Person und 600 pro Tenant und Minute, gezählt pro OCB-Instanz; pro Deployment einstellbar. Eine Wiederholung mit derselben `requestId`, die eine frühere Antwort zurückgibt, zählt nicht | `429` |
 | Body beim Schlüsselaustausch | 16 KiB | Request wird abgelehnt |
 | Versuche beim Schlüsselaustausch | 6.000 pro Client-Adresse und UTC-Stunde für vorhandene Key-IDs; 60.000 pro Adresse und Stunde für nicht vorhandene IDs | `429` |
 | Schlüsselaustausche pro Schlüssel | 1.200 pro UTC-Stunde, gezählt nachdem das Geheimnis passte | `429` |

@@ -1,12 +1,14 @@
 ---
 title: Einen API-Schlüssel erstellen
-description: Erstellen Sie einen API-Schlüssel für sich oder ein Dienstkonto, kopieren Sie ihn einmalig und ersetzen oder widerrufen Sie ihn.
+description: Erstellen Sie einen API-Schlüssel für sich oder ein Dienstkonto, kopieren Sie ihn einmalig, ersetzen oder widerrufen Sie ihn und legen Sie fest, welche KI-Assistenten sich verbinden dürfen.
 type: how-to
 sidebar_position: 5
 app:
   routes: ["/access/api-keys"]
-translated_from: be26cb0
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Geben Sie einem Skript, einer Integration oder einem KI-Assistenten einen eigenen Schlüssel, statt ein Passwort zu teilen. Ein Schlüssel ist auf seine Scopes begrenzt, läuft ab und hat nie mehr Rechte als sein Eigentümer. Wie Sie einen Schlüssel in Anfragen verwenden, lesen Sie unter [Authentifizierung](../api/authentication.mdx).
 
@@ -22,10 +24,18 @@ Geben Sie einem Skript, einer Integration oder einem KI-Assistenten einen eigene
 2. Geben Sie einen **Name** ein, zum Beispiel `SAP PM sync`.
 3. Wählen Sie unter **Handelt als** **Ich** oder ein Dienstkonto.
 4. Optional: Wählen Sie unter **Vorlage** **Nur lesen**, **KI-Assistent** oder **ERP- oder MES-Integration**.
-5. Setzen Sie unter **Scopes** Häkchen bei dem, was der Schlüssel tun darf. Mit **Sensibel** markierte Scopes gibt es nur für Dienstkonten, wo die Schlüsselrichtlinie des Tenants es erlaubt.
+5. Setzen Sie unter **Scopes** Häkchen bei dem, was der Schlüssel tun darf, zum Beispiel **Plattform lesen** oder **KI-Assistent (MCP)**. Mit **Sensibel** markierte Scopes gibt es nur für Dienstkonten, wo die Schlüsselrichtlinie des Tenants es erlaubt. Reichen die Scopes eines Schlüssels in mehrere Apps, funktioniert er für jede davon.
 6. Wählen Sie unter **Läuft ab** 30, 90 oder 365 Tage. **Nie** gibt es nur für Schlüssel von Dienstkonten, und nur, wenn die Richtlinie kein Maximum setzt.
-7. Optional: Geben Sie unter **Erlaubte Adressen** Netze in CIDR-Schreibweise ein, eines pro Zeile. Leer erlaubt jede Adresse.
+7. Optional: Geben Sie unter **Erlaubte Adressen (optional)** IP-Adressen oder Netze in CIDR-Schreibweise ein, etwa `203.0.113.0/24`, eine pro Zeile. Leer erlaubt jede Adresse. Höchstens 32 Einträge. Ein Eintrag, der keine Adresse und kein Bereich ist, wird genannt, sobald Sie das Feld verlassen, und **Schlüssel erstellen** bleibt aus, bis Sie ihn korrigieren.
 8. Wählen Sie **Schlüssel erstellen**.
+
+<Screenshot
+  page="administer/api-key"
+  id="01-create"
+  route="/access/api-keys"
+  state="Create key dialog: Name SAP PM sync, Acts as Me, Start from Read only, Scopes with Read the platform ticked and one Sensitive scope locked, Expires 90 days, Allowed addresses empty"
+  alt="Der Dialog Schlüssel erstellen mit Name, Scopes und Ablauf"
+/>
 
 :::warning Kopieren Sie den Schlüssel jetzt
 **Ihr neuer Schlüssel** wird einmal angezeigt und lässt sich nicht erneut lesen. Speichern Sie ihn in einem Secret-Manager und wählen Sie dann **Ich habe den Schlüssel kopiert**.
@@ -63,9 +73,31 @@ Administratoren legen die Regeln für den ganzen Tenant mit **Richtlinie bearbei
 | **Schlüssel beenden, die so viele Tage ungenutzt sind** | So lange ungenutzte Schlüssel funktionieren nicht mehr. |
 | **Dienstkonten dürfen sensible Scopes haben** | Erlaubt mit **Sensibel** markierte Scopes bei Schlüsseln von Dienstkonten. |
 
+Änderungen an Schlüsseln, Dienstkonten und der Richtlinie werden im [Prüfprotokoll](./audit-log.mdx) aufgezeichnet.
+
+## KI-Assistenten verbinden lassen (MCP) {#let-ai-assistants-connect-mcp}
+
+KI-Assistenten wie Claude verbinden sich über MCP mit Ihrem Tenant und handeln als das Mitglied, das sie anmeldet, nie mit mehr Rechten als dieses. Administratoren legen fest, ob sie sich verbinden dürfen und mit welchen Toolsets.
+
+1. Öffnen Sie den Tab **Verbundene Apps**. Die Karte **MCP für KI-Assistenten** zeigt **Für diesen Arbeitsbereich aktiviert** oder **Für diesen Arbeitsbereich deaktiviert** und den **MCP-Endpunkt**, den Sie dem Assistenten geben.
+2. Wählen Sie **MCP-Richtlinie**.
+3. Schalten Sie **MCP-Verbindungen zu diesem Arbeitsbereich erlauben** ein oder aus. Solange es aus ist, können sich Assistenten weder verbinden noch ihren Zugriff erneuern.
+4. Wählen Sie unter **Toolsets** **Alle MCP-Toolsets erlauben** oder **Nur die ausgewählten Toolsets erlauben** und setzen Sie Häkchen bei den Toolsets. Das Kern-Toolset ist Pflicht.
+5. Wählen Sie **Speichern**.
+
+MCP-Verbindungen sind für jeden neuen Tenant erlaubt, mit allen Toolsets. Ein Assistent, den ein Mitglied verbunden hat, erscheint in dessen Liste **Verbundene Apps**. **Widerrufen** beendet seinen Zugriff sofort.
+
+<Screenshot
+  page="administer/api-key"
+  id="02-mcp-policy"
+  route="/access/api-keys"
+  state="Connected apps tab, MCP policy dialog open: Allow MCP connections to this workspace on, Allow only the toolsets I select with a few toolsets ticked and the core toolset marked required"
+  alt="Der Dialog MCP-Richtlinie mit ausgewählten Toolsets"
+/>
+
 ## Prüfen, ob es funktioniert hat {#check-that-it-worked}
 
-Der Schlüssel erscheint mit seinem Ablauf unter **Meine Schlüssel** (oder **Alle Schlüssel**, wenn Sie jeden Schlüssel lesen dürfen). Um ihn zu testen, setzen Sie ein Häkchen beim Scope **Read the platform** und lesen Sie die Identität, als die der Schlüssel handelt:
+Der Schlüssel erscheint mit seinem Ablauf unter **Meine Schlüssel** (oder **Alle Schlüssel**, wenn Sie jeden Schlüssel lesen dürfen). Um ihn zu testen, setzen Sie ein Häkchen beim Scope **Plattform lesen** und lesen Sie die Identität, als die der Schlüssel handelt:
 
 ```bash
 curl "https://<host>/ocb/rest/v2/users/me" \
@@ -80,6 +112,8 @@ Eine `200`-Antwort mit einem Benutzerobjekt bedeutet, dass der Schlüssel gülti
 - **Der Schlüssel zeigt Gestoppt: zu lange ungenutzt**: Die Schlüsselrichtlinie des Tenants stoppt ungenutzte Schlüssel. Erstellen Sie einen neuen Schlüssel und fragen Sie einen Administrator nach **Schlüssel beenden, die so viele Tage ungenutzt sind**.
 - **Für Läuft ab sind nur kürzere Zeiten wählbar**: Die Richtlinie setzt eine **Maximale Laufzeit in Tagen**. Administratoren ändern sie mit **Richtlinie bearbeiten**.
 - **Ein Scope ist gesperrt**: Er verlangt Berechtigungen, die Ihnen oder dem Dienstkonto fehlen, oder er ist eingestellt.
+- **Der Austausch von API-Schlüsseln gegen Tokens ist in dieser Umgebung deaktiviert.**: Die Seite zeigt diesen Hinweis, wenn Ihre Installation Schlüssel nicht gegen Tokens tauscht. Sie können Schlüssel und Dienstkonten vorab anlegen, aber sie funktionieren erst, wenn der Betreiber den Austausch einschaltet.
+- **Ein Assistent kann sich nicht verbinden**: Die Karte **MCP für KI-Assistenten** zeigt **Für diesen Arbeitsbereich deaktiviert**. Bitten Sie einen Administrator, es unter **MCP-Richtlinie** einzuschalten.
 
 ## Verwandte Seiten {#related}
 

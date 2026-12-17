@@ -4,9 +4,12 @@ description: Wie Rollen, Gruppenmitgliedschaft und Organisationen zusammen besti
 type: concept
 sidebar_position: 2
 app:
-  routes: ["/access/users", "/access/groups", "/access/roles"]
-translated_from: be26cb0
+  routes: ["/access/users", "/access/users/:id", "/access/groups", "/access/roles"]
+  primary: ["/access/users/:id"]
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Zwei Dinge bestimmen, was eine Person in IoT Breeze tun darf: ihre **Rollen** und ihre **Gruppen**. Rollen legen fest, welche Arten von Aktionen sie ausführen darf, etwa Things bearbeiten oder Dashboards erstellen. Gruppen legen fest, für welche Things diese Aktionen gelten. Eine Person braucht beides: Eine Rolle ohne Gruppe erreicht nichts, und eine Gruppe ohne Rolle gibt kein Recht zu handeln.
 
@@ -45,6 +48,34 @@ flowchart TD
 **Untergruppen erben.** Eine Mitgliedschaft in einer Gruppe gilt für jede Gruppe darunter. Ein Benutzer in `Customer A` erreicht auch `Customer A / Berlin` und alles darunter. Ein Benutzer in `Berlin` erreicht `Customer A` nicht. Ist ein Benutzer auf mehreren Ebenen desselben Zweigs Mitglied, addieren sich die Schalter: **Aktualisieren** in der übergeordneten Gruppe und **Gelesen** in einer Untergruppe ergeben beides in der Untergruppe. Der Tab **Benutzer** der Gruppe kennzeichnet solche Mitglieder mit **Vererbt**.
 
 **Beide Prüfungen müssen bestehen.** Um ein Thing zu ändern, braucht der Benutzer eine Rolle, die das Aktualisieren von Things erlaubt, und **Aktualisieren** in einer Gruppe, die es enthält. Um einen Befehl darauf auszuführen, müssen Rolle und Gruppe beide **Ausführen** erlauben.
+
+## Wo Sie einen Benutzer sehen {#where-you-see-a-user}
+
+**Personen & Zugriff › Benutzer** listet die Mitglieder des Tenants und die offenen Einladungen, mit ihren Rollen und Gruppen.
+
+<Screenshot
+  page="administer/access"
+  id="01-users"
+  route="/access/users"
+  state="Users list: several active members with roles and groups, one Pending and one Declined invitation"
+  alt="Die Benutzerliste mit Mitgliedern und Einladungen"
+/>
+
+Wählen Sie einen Benutzer, um seine Seite zu öffnen. Sie zeigt seine **Rollen** und **Gruppen**, wann er dazukam und wer ihn hinzugefügt hat, und kennzeichnet den **Tenant Besitzer**. Je nach Ihren Berechtigungen bietet der Kopfbereich:
+
+| Schaltfläche | Wirkung |
+| --- | --- |
+| Bearbeiten | Ändert Namen und Rollen des Benutzers. |
+| Löschen | Entfernt den Benutzer aus dem Tenant. Nicht beim Tenant-Besitzer. |
+| **Zweiten Faktor zurücksetzen** | Entfernt die Authenticator-App und die Wiederherstellungscodes des Benutzers und meldet ihn auf allen Geräten ab. Bei der nächsten Anmeldung verwendet er nur sein Passwort und richtet eine Authenticator-App neu ein, falls der Tenant eine verlangt. Seine Passkeys bleiben, und er wird per E-Mail informiert. Sie geben einen **Grund** ein, der aufgezeichnet wird. Nur sichtbar, wenn der Benutzer eine Authenticator-App hat und Sie Benutzer entfernen dürfen. Ihren eigenen zweiten Faktor können Sie hier nicht zurücksetzen; siehe [Ihr Passwort, Ihre Passkeys und Ihr zweiter Faktor](./account-security.mdx). |
+
+<Screenshot
+  page="administer/access"
+  id="02-user-detail"
+  route="/access/users/:id"
+  state="A member's page: name and email, Roles and Groups sections with counts, the Edit, Delete and Reset second factor buttons in the header"
+  alt="Die Seite eines Benutzers mit Rollen, Gruppen und der Schaltfläche Zweiten Faktor zurücksetzen"
+/>
 
 ## Organisationen {#organizations}
 

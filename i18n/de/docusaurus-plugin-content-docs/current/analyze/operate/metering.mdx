@@ -4,10 +4,12 @@ sidebar_label: Metering und Audit
 description: Das Audit-Log des Objektspeichers an nbq leiten, damit Lake Connect Lesezugriffe, Bytes und Ablehnungen je Lake-Benutzer zählt, Preise setzen und Ablehnungsspitzen beobachten.
 type: how-to
 sidebar_position: 4
-translated_from: d6a87f6
+translated_from: ccb9ca8
 ---
 
 nbq zählt Katalog-Anfragen und ausgegebene Zugangsdaten selbst. Lesezugriffe auf den Objektspeicher laufen zwischen dem Tool des Kunden und dem Speicher, daher sieht nbq sie nur, wenn der Speicher sein Audit-Log an den Audit-Webhook von nbq sendet. Ohne ihn bleiben **Gelesene Daten**, **Abgelehnte Anfragen** und **Gesch. 30T-Kosten** bei 0.
+
+Diese Werte erscheinen pro Lake-Benutzer unter **Nutzung der letzten 30 Tage** auf der Karte **Lake Connect** (**Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten**). Der Tab **Nutzung** des Arbeitsbereichs ist davon getrennt: Er zählt empfangene Nachrichten und Daten, gespeicherte Daten und Dateien.
 
 ## Bevor Sie beginnen {#before-you-start}
 
