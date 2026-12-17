@@ -1,10 +1,10 @@
 ---
 title: An alert email never arrives
-description: Find out why an alert email does not arrive, from switched-off actions and recipients to mail templates, the mail server and channel filters.
+description: Find out why an alert email does not arrive, from switched-off actions, recipients and the email cap to mail templates, the mail server and channel filters.
 sidebar_position: 5
 type: how-to
 app:
-  routes: ["/monitor/events", "/alerting/event-types/:id", "/alerting/mail-templates", "/alerting/notification-channels"]
+  routes: ["/monitor/events", "/alerting/event-types/:id", "/alerting/mail-templates", "/alerting/notification-channels", "/automation/actions"]
 ---
 
 Find out why an event happened but the email did not follow. Email and notification channels are separate paths, explained in [Events, incidents and notifications](../watch/events-incidents-notifications.mdx).
@@ -23,7 +23,7 @@ Find out why an event happened but the email did not follow. Email and notificat
 | --- | --- |
 | A mail about an event | An **Email** action on the event type, or on a rule |
 | A mail about an incident | IoT Breeze, to the incident's assignee and watchers |
-| A chat or webhook message | A notification channel. See check 6. |
+| A chat or webhook message | A notification channel. See check 7. |
 
 A notification channel cannot be an email address. Incidents reach a channel only through an automation on their incident policy.
 
@@ -35,46 +35,63 @@ Open **Monitoring › Events** and find the event.
 - **An event of another type**: the **Email** action is on a different event type. Open **Alerting › Event types**, the type of the event, and its **Actions** tab.
 - **The action is there with its Active switch off**: actions added on an event type are created switched off. Switch it on.
 - **The event closes an alarm**: events that end a state, such as a thing coming back online, run no actions.
-- **The action failed**: a failed run is recorded as its own event. Open it for the reason.
+- **The action failed or was held**: open **Automation › Actions** and find the **Email** action. **Last result** shows **Sent**, **Failed** with the error text, or **Held**. A rule's email is held while its reminder interval has not passed, see [Remind and combine in rules](../automate/action-types.mdx#remind). Failed sends also appear under **Monitoring › Errors**.
 
-### 3. Recipients
+### 3. The email cap of your workspace
 
-Open the **Email** action. At least one user, group or external address is needed.
+Emails from rules are limited per workspace and minute. The default is 30 a minute. An email over the cap waits for room and is sent as it frees, for up to 2 hours. After that it fails. **Monitoring › Errors** shows such a burst as one error, **Emails deferred: the tenant reached its cap**. Emails from event types and incident automations count against the same cap but are never held.
+
+If rules send more emails than the cap allows for a long time, combine them: use **Combine things that fire within 30 s into one message** or a longer reminder interval on the rule's **Email** action. To change the cap for your workspace, contact NimBit.
+
+### 4. Recipients
+
+Open the **Email** action. **To** needs at least one person, group or email address.
 
 - A group sends to its members. Check that the person is in it.
-- Check **From**, **CC** and **BCC** for typos.
+- Check **Cc, Bcc, From** for typos.
+- **A recipient has neither a user nor a valid email address**: the run failed. Remove the recipient or enter a valid address.
+- **No email recipients configured**: the action has no recipient left, for example because a group is empty.
 
-{/* TODO(product): What happens when a group recipient has no members, or a user has no email address? Is the run recorded as failed or silently skipped? */}
+### 5. Subject, message and mail template
 
-### 4. Subject, body and mail template
-
-- Format **Plain**: **Subject** and **Body** are required, and `{{placeholders}}` in them are filled in.
-- Format **Mail template**: placeholders in **Subject** and **Body** do not apply. The template you pick in the action is used, whatever is assigned on the **Assignment** tab.
+- **Content** **Write**: **Subject** and **Message** are required, and values from **Insert value** in them are filled in.
+- **Content** **Mail template**: values in **Subject** and **Message** do not apply. The template you pick in the action is used, whatever is assigned on the **Assignment** tab.
 - The template needs the context **Event**. On an event type's **Email** action, `{{event}}` is the event, so `{{event.title}}` is its title.
 - Open **Alerting › Mail templates**, then **Send test mail** to see the template render. A value that stays empty means the placeholder is not in the list under **Dynamic Variables**.
 
 Template parts and placeholders: [Mail templates and placeholders](../watch/mail-templates.mdx).
 
-### 5. The mail server and the spam folder
+### 6. The mail server and the spam folder
 
 Mail goes through your tenant's mail server if one is set up, and otherwise through the platform mail server. An administrator opens **Workspace › Workspace settings › Email**:
 
 - **System default**, **Microsoft 365** or **Custom SMTP**: check which one is in use. For Microsoft 365, the sign-in must be active. For SMTP, check **Host**, **Port**, security (**STARTTLS** or **SSL/TLS**), **Username** and **Password**.
+- The error text of a failed run names the cause:
+
+  | Error | Cause |
+  | --- | --- |
+  | **The Microsoft mail account must be connected again.** | The Microsoft 365 sign-in expired. Reconnect it in the workspace settings. |
+  | **The mail server rejected the login.** | Wrong credentials, or the mail account must be reconnected. |
+  | **The connection to the mail server failed.** | Wrong SMTP host or port. |
+  | **Could not establish a secure connection to the mail server.** | The SMTP security setting does not match the server. |
+  | **The mail server refused the sender or a recipient.** | Check the sender and recipient addresses. |
+  | **No working mail server is set up.** | Enter the SMTP settings in the workspace settings. |
+
 - Select **Send a test mail**. If it fails or does not arrive, the problem is the mail server, not the alert.
 - If the test arrives, look in the spam folder for the alert. Allow the sender address, which is the **From** of the action or of the server.
 - Some installations send no email. Ask your administrator.
 
-### 6. Chat or webhook message missing
+### 7. Chat or webhook message missing
 
 Open **Alerting › Notification Channels**.
 
 - **Enabled** must be on. A disabled channel receives nothing, and its deliveries show **Suppressed**.
 - The row says **Action only** when **Automatic routing** is off. The channel then gets messages only from actions that name it.
 - **Minimum severity** and **Event types** apply to every message, including those from actions. An event below the severity or of another type is not sent.
-- Select **Delivery log** on the channel. **Pending** means retrying, **Failed** shows the receiver's answer in **Error** after 5 attempts, **Sent** means the receiver accepted it. Select **Send test** to prove the path.
+- Select **Delivery log** on the channel. **Pending** means retrying, **Sent** means the receiver accepted it. After 5 failed attempts IoT Breeze gives the delivery up: it shows **Failed** with the receiver's answer in **Error** and is not retried again. Select **Send test** to prove the path.
 - Incident messages are never routed automatically. Add an automation to the incident policy: [Set up an incident policy](../watch/incident-policy.mdx).
 
-### 7. Incident mails
+### 8. Incident mails
 
 The assignee and watchers get an email on every change to the incident, except for what they did themselves. A person who selected **Mute this incident** gets none. Check **Watchers** on the incident.
 
@@ -82,7 +99,7 @@ The assignee and watchers get an email on every change to the incident, except f
 
 Write to info@nimbit.de with:
 
-- Your tenant name, the event or incident and its ID, and the time it occurred, with its time zone.
+- Your workspace name, the event or incident and its ID, and the time it occurred, with its time zone.
 - The event type, and the name of the **Email** action or channel.
 - The recipient address and your mail provider setting (**System default**, **Microsoft 365** or **Custom SMTP**).
 - The result of **Send a test mail** and the **Error** from the **Delivery log**, if there is one.

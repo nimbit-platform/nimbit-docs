@@ -1,66 +1,40 @@
 ---
 title: Run Periscope as a service
 sidebar_label: Run as a service
-description: Install the Periscope binary on a Linux box, run it under systemd with its own user and state directory, and read its log.
+description: Install a verified Periscope binary under /opt/periscope, run it under systemd with the shipped unit, and read its log.
 sidebar_position: 3
 type: how-to
 app:
   routes: ["/devices/gateways"]
 ---
 
-Run Periscope as a systemd service that starts with the box and restarts after a failure. This page ends with a running agent that is not yet connected to IoT Breeze; [onboard it](./onboard.mdx) next.
+Run Periscope as a systemd service that starts with the box and restarts after a crash or a hang. This is the form to choose on a box you control end to end: only under systemd do the agent's keep-alive messages reach the supervisor. This page ends with a running agent that is not yet connected to IoT Breeze; [onboard it](./onboard.mdx) next.
 
 ## Before you start
 
 - A Linux box with systemd that meets the [requirements](./requirements.mdx), and root access.
-- The Periscope binary for the box's architecture. Request it from NimBit support at [info@nimbit.de](mailto:info@nimbit.de).
+- The Periscope binary for the box's architecture, its version and its SHA-256 from the signed release document. NimBit support sends them through a one-time download link. Check the hash before you install, as in [Update Periscope safely](./updates-and-signed-releases.mdx#check-a-release-before-you-install-it).
+- Periscope's install script, `install.sh`.
 - A configuration file with the agent's name and your sources, for example the one in [Install Periscope and stream your first source](../install.mdx).
 
 ## Steps
 
-1. Install the binary and check it:
+1. Install the binary and the unit with the install script:
 
    ```sh
-   sudo install -m 0755 periscope /usr/local/bin/periscope
-   periscope version
+   sudo ./install.sh --form binary --version <version> --binary ./periscope-linux-arm64 --sha256 <sha256>
    ```
 
-2. Create the service's user and its configuration directory:
+   The script:
+   - refuses a binary whose SHA-256 isn't `--sha256`, and one whose `periscope version` doesn't print exactly `--version`;
+   - installs it as `/opt/periscope/releases/<version>/periscope`, owned by root, and points `/opt/periscope/current` at it (`/opt/periscope/previous` at the release that ran before);
+   - installs `/etc/systemd/system/periscope.service`, which runs `/opt/periscope/current/periscope serve`;
+   - installs the host's hardware watchdog setting and creates `/etc/periscope/periscope.toml` and `periscope.env` only when they are missing;
+   - enables and starts the service, or restarts it when something changed.
 
-   ```sh
-   sudo useradd --system --no-create-home --shell /usr/sbin/nologin periscope
-   sudo install -d -m 0750 -o root -g periscope /etc/periscope
-   ```
-
-3. Save the configuration as `/etc/periscope/periscope.toml`. Put secrets that the file reads as `${NAME}` in `/etc/periscope/periscope.env`, one `NAME=value` per line. Both files belong to `root:periscope` with mode 0640.
-4. Save this unit as `/etc/systemd/system/periscope.service`:
-
-   ```ini
-   [Unit]
-   Description=Periscope edge connector
-   After=network-online.target
-   Wants=network-online.target
-
-   [Service]
-   User=periscope
-   ExecStart=/usr/local/bin/periscope serve -config /etc/periscope/periscope.toml
-   EnvironmentFile=/etc/periscope/periscope.env
-   StateDirectory=periscope
-   Restart=on-failure
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-
-   `StateDirectory=periscope` creates `/var/lib/periscope`, the default `agent.state_dir`, owned by the service's user. A fixed user, not `DynamicUser=yes`, lets you run `periscope enroll` as that user on the same directory.
-5. Start it:
-
-   ```sh
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now periscope
-   ```
-
-6. Read the log:
+   A box with an older install at `/usr/local/bin/periscope` is migrated: without `--binary` the script takes that binary into the layout and leaves a link at the old path, so the command keeps working.
+2. Save your configuration as `/etc/periscope/periscope.toml`. Put secrets that the file reads as `${NAME}` in `/etc/periscope/periscope.env`, one `NAME=value` per line. The agent reloads a changed file on its own.
+3. Read the log:
 
    ```sh
    journalctl -u periscope
@@ -68,19 +42,35 @@ Run Periscope as a systemd service that starts with the box and restarts after a
 
    A box that is not connected prints a banner with the address of its setup screen and a one-time setup code.
 
-The binary listens on `127.0.0.1:8400`. To open the web UI from another machine, set `server.listen`, and before that `server.token` or `[server.auth]`. To reach it once from your laptop, use `ssh -L 8400:127.0.0.1:8400 <box>`.
+`sudo ./install.sh --form binary --uninstall` removes the unit and keeps `/opt/periscope`, `/etc/periscope` and `/var/lib/periscope`. The binary form and the Quadlet form exclude each other: uninstall one before you install the other.
+
+## What the unit does
+
+| Setting | Effect |
+| --- | --- |
+| `Type=notify` | `systemctl start` returns only when the pipeline runs. |
+| `WatchdogSec=60` | systemd restarts an agent whose pipeline has stopped iterating, not only one that crashed. |
+| `Restart=always`, `RestartSec=5s` | Every exit is followed by a restart, except `systemctl stop`. |
+| `TimeoutStopSec=45s` | Room for the agent to drain its queues on a stop. |
+| `DynamicUser=yes`, `StateDirectory=periscope` | The service runs as its own unprivileged user, with `/var/lib/periscope` as its state directory. |
+| Sandbox | No capabilities, a read-only file system except the state directory, no devices, a fixed set of system calls. |
+
+A Modbus RTU serial port needs a device override, because the sandbox hides devices. {/* TODO(product): document the device override for a serial port (apps/periscope/docs/guides/device-access.md). */}
+
+The binary listens on `127.0.0.1:8400`. To open the web UI from your laptop, run `ssh -L 8400:127.0.0.1:8400 <box>` and go to `http://localhost:8400/ui`. To serve it on the network, set `server.listen`, a `server.token` or `[server.auth]`, and `[server.tls]`; see the [Configuration reference](../configuration.mdx#server).
 
 ## Check that it worked
 
-`systemctl status periscope` shows `active (running)`. After a change to `periscope.toml` the agent reloads on its own (`agent.watch_config`). To reload by hand, run `sudo systemctl kill -s HUP periscope`.
+`systemctl status periscope` shows `active (running)` with the status `streaming`. To reload the configuration by hand, run `sudo systemctl reload periscope`.
 
 ## If it doesn't work
 
-- **The service stops at once**: run `journalctl -u periscope -n 50`. A rejected configuration names the key.
-- **`permission denied` on the configuration**: the file isn't readable for the `periscope` group.
+- **The script refuses the binary**: its SHA-256 or its version doesn't match. Check that you have the file the release document names.
+- **The service stays `activating (start)` with `start failed, retrying in 2m30s: …`**: the configuration doesn't load. Fix what the status names; the agent waits before it exits, so the unit doesn't use up its start limit.
+- **`journalctl` shows `SIGSYS` or `Permission denied`**: the sandbox blocks something on this box. Report it to NimBit support with the log.
 - **`${NAME}` is empty**: the variable is missing from `periscope.env`. The service doesn't see your shell's environment.
 
 ## Related
 
 - [Run Periscope in a container](./run-in-a-container.mdx) · [Upgrade a box](./upgrade.mdx)
-- [Command-line reference](../commands.mdx#run-as-a-systemd-service)
+- [Keep Periscope running](../keeping-it-alive.mdx) · [Command-line reference](../commands.mdx)

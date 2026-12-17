@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 13
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 Ausgänge liefern Werte an ihr Ziel. Verwenden Sie einen Plattform-Ausgang: Zwei würden jeden Wert doppelt speichern. Mit einer funktionierenden Tabelle `[ocb]` brauchen die Plattform-Ausgänge keine Zugangsdaten-Schlüssel.
@@ -42,8 +42,10 @@ buffer_bytes = 268435456
 | `buffer_bytes` | `268435456` | Die Grenze der Platten-Warteschlange. Darüber wird das älteste Segment verworfen und in `dropped_values` gezählt. |
 | `sync_interval` | `1s` | Die Warteschlange wird so oft auf die Platte synchronisiert und vor jedem gesendeten Batch. |
 | `keepalive`, `keepalive_timeout` | `30s`, `10s` | Ping-Intervall von HTTP/2 und wie lange ein Ping unbeantwortet bleiben darf. |
-| `tls_ca`, `tls_insecure` | leer, `false` | CA-Datei für das Zertifikat oder die Prüfung überspringen (nur Testserver). |
+| `tls_ca`, `tls_insecure` | leer, `false` | CA-Datei für das Zertifikat oder die Prüfung überspringen (nur Testserver). Beide werden mit `[ocb] ca` abgelehnt; `tls_insecure` wird auf einem Gateway abgelehnt. |
 | `allow_insecure` | `false` | `h2c://` zu einem Host akzeptieren, der nicht Loopback ist. Sendet Zugangsdaten im Klartext. |
+| `alarms` | `true` auf einem Gateway, sonst `false` | Die OPC-UA-Alarme der Eingänge mitnehmen, auf eigenem Stream und eigener Platten-Warteschlange, damit ein Rückstau von Werten nie einen Alarm verzögert. |
+| `alarms_buffer_bytes` | `16777216` | Die Grenze der Alarm-Warteschlange, mindestens 4 MiB. |
 
 TLS ist an für `https://` und für ein bloßes `host:port`. Ein bloßes `localhost:port` ist reines HTTP/2. `http://` wird abgelehnt, damit ein Klartextziel nie ein Tippfehler ist.
 
@@ -78,7 +80,9 @@ gzip         = true
 | `buffer_bytes` | `268435456` | Die Grenze des Platten-Spools. |
 | `record_messages` | `500` | Die meisten Nachrichten eines Spool-Eintrags. |
 | `write_timeout` | `10s` | Die Frist eines Schreibvorgangs eines Eintrags, Wiederholungen eingeschlossen. |
+| `sync_interval`, `replay_rate`, `replay_order`, `buffer_max_age`, `segment_bytes` | Siehe [Spools und Warteschlangen](#spools-and-queues) | Wie der Spool einen Ausfall überbrückt. |
 | `tls_ca`, `tls_insecure`, `allow_insecure` | leer, `false`, `false` | Wie oben. `allow_insecure` akzeptiert `http://` zu einem Host, der nicht Loopback ist. |
+| `alarms`, `alarms_buffer_bytes` | Wie bei `tsflux_stream` | Die OPC-UA-Alarme mitnehmen, in einem eigenen Spool. |
 
 ## nimbit_mqtt {#nimbit_mqtt}
 
@@ -89,13 +93,14 @@ qos = 1
 
 | Schlüssel | Vorgabe | Bedeutung |
 | --- | --- | --- |
-| `broker` | Von der Plattform | `mqtt://host:1883` oder `mqtts://host:8883`. |
+| `broker` | Von der Plattform | `mqtt://host:1883`, `mqtts://host:8883` oder `wss://host/path` für MQTT über WebSocket, das `[ocb] ca` braucht. |
+| `transport` | `mqtt` | `mqtt_ws`: MQTT über WebSocket auf Port 443, über `HTTPS_PROXY`, für Standorte, die 8883 nicht öffnen. |
 | `username`, `password`, `tenant` | Von der Plattform | Stattdessen feste Zugangsdaten. Setzen Sie alle vier mit `broker`, um ohne die Plattform zu arbeiten. |
 | `client_suffix` | `periscope-<agent.name>` | Die Client-ID ist `<tenant>:<suffix>`. |
 | `qos` | `1` | `0` oder `1`. Der Broker kennt kein 2. |
 | `topic` | Siehe die Tabelle unten | Topic zum Veröffentlichen. `{tenant}`, `{thing}`, `{thing_type}` und, nur bei einem Gateway, `{gateway}`. |
 | `evolve_schema` | nicht gesetzt | Wird in jedem Body als `evolveSchema` gesendet. |
-| `buffer_bytes`, `record_messages`, `write_timeout` | Wie bei `tsflux` | Einstellungen des Platten-Spools. |
+| `buffer_bytes`, `record_messages`, `write_timeout`, `sync_interval`, `replay_rate`, `replay_order`, `buffer_max_age` | Wie bei `tsflux` | Einstellungen des Platten-Spools. |
 | `ocb_url`, `ocb_path_prefix`, `ocb_token` | Werte aus `[ocb]` | Überschreiben, wie dieser Ausgang die Plattform erreicht. |
 | `tls_ca`, `tls_insecure`, `allow_insecure` | leer, `false`, `false` | Wie oben. `allow_insecure` akzeptiert einen Klartext-Broker auf einem Host, der nicht Loopback ist. |
 
@@ -138,7 +143,25 @@ Jede Zeile ist eine Nachricht: `{"thingId", "thingType", "time", "data": {measur
 
 ## Spools und Warteschlangen {#spools-and-queues}
 
-`tsflux` und `nimbit_mqtt` halten Nachrichten in `state_dir/spool/<output>/`, bis die Plattform sie übernommen hat, bei etwa 15 Bytes pro Wert. Ein Ausfall oder ein Neustart verliert innerhalb von `buffer_bytes` nichts. `buffer_size` ist veraltet und wird ignoriert.
+`tsflux` und `nimbit_mqtt` halten Nachrichten in `state_dir/spool/<output>/`, bis die Plattform sie übernommen hat, bei etwa 23 Bytes pro Wert: etwa 190 MiB am Tag bei 100 Werten pro Sekunde. Ein Ausfall oder ein Neustart verliert innerhalb von `buffer_bytes` nichts. `buffer_size` ist veraltet und wird ignoriert. Diese Schlüssel stimmen den Spool ab; jeder gilt bei einem Neuladen und startet nur diesen Ausgang neu:
+
+| Schlüssel | Standard | Bedeutung |
+| --- | --- | --- |
+| `sync_interval` | `5s` | Wie oft der Spool auf die Platte synchronisiert wird, `100ms` bis `10m`: die meisten Werte, die ein Stromausfall kostet. Auf einer SD-Karte halbiert `30s` die Schreibvorgänge, die sie abnutzen. |
+| `replay_rate` | `0` | Werte pro Sekunde, solange ein Rückstau wartet. `0`: so schnell, wie die Plattform sie annimmt. Eine Grenze verhindert, dass ein Aufholen eine langsame oder volumenbegrenzte Leitung auslastet. |
+| `replay_order` | `fifo` | `live_first`: Werte, die während eines Aufholens ankommen, gehen vor dem Rückstau, sodass Dashboards und Regeln sofort die Gegenwart sehen. Werte kommen dann nicht in Reihenfolge an. Verwenden Sie es mit `replay_rate`. |
+| `buffer_max_age` | `0s` | Verwerfen, was länger gewartet hat, zum Beispiel `24h`, mindestens `1m`. `0s`: Nur `buffer_bytes` begrenzt den Spool. |
+| `segment_bytes` | Ein Sechzehntel von `buffer_bytes` | Die Größe einer Spool-Datei und was ein voller Spool auf einmal verwirft. Muss selten geändert werden. |
+
+Ausgangswerte pro Box, bei 23 Bytes pro Wert:
+
+| Box | `buffer_bytes` | `sync_interval` | Hält bei 100 Werten/s |
+| --- | --- | --- | --- |
+| Raspberry Pi mit SD-Karte | 256 MiB (Standard) | `30s` | etwa 32 Stunden |
+| Industrie-Pi mit eMMC | 512 MiB | `5s` | etwa 2,7 Tage |
+| x86-Box mit SSD | 2 GiB | `5s` | etwa 10 Tage |
+
+Ist der Spool voll oder der Speicherplatz knapp, werden die ältesten Werte verworfen und in `spool_dropped_values` gezählt; die neuesten bleiben. Die Zustandsmeldung meldet die Verluste in `buffer_dropped_values`.
 
 Fehlende Zugangsdaten sind kein Konfigurationsfehler: Der Ausgang protokolliert, dass er nichts sendet, und die Nachrichten bleiben in der Warteschlange, bis Sie die Konfiguration korrigieren.
 

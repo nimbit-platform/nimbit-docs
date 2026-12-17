@@ -60,9 +60,10 @@ Always read the HTTP status first. The `code` is shared across statuses.
 | `401` | Token missing, invalid or expired. A refused API key answers `{"error": "invalid_token", "error_description": "..."}` with `WWW-Authenticate: Bearer error="invalid_token"`. |
 | `403` | The token lacks a permission. `API_KEY_NOT_ALLOWED` means the route is meant for a signed-in person and refuses key tokens. |
 | `429` | Too many key exchanges. Body: `{"error": "rate_limited", ...}`; `Retry-After` when known. |
+| `429` | Too many actions fired by hand on `POST /rest/v2/actions/trigger`. `code` is `action_trigger_rate_limited`; `params.retryAfterSeconds` says how long to wait and `params.scope` whose limit ran out (`user` or `tenant`). Carries `Retry-After`. Retry after the delay. |
 | `503` | The API key could not be checked because the identity directory was unavailable. |
 
-When you fire a webhook action through the API, OCB reports the target's answer: `422` when nothing was sent because the URL, template or authorization is wrong, or the host is not allowed (logged as `BLOCKED`, not released yet), `502` when the target refused or was unreachable, `504` when it timed out.
+When you fire a webhook action through the API, OCB reports the target's answer: `422` when nothing was sent because the URL, template or authorization is wrong, or the host is not allowed (logged as `BLOCKED`), `502` when the target refused or was unreachable, `504` when it timed out.
 
 {/* TODO(product): List the stable `msgCode` values clients may depend on, or say they are not part of the contract. */}
 
@@ -89,6 +90,8 @@ When you fire a webhook action through the API, OCB reports the target's answer:
 | nbq request body | 4 MiB | Request refused |
 | nbq rows per query | 50,000 by default; set per deployment | `422`, code 4 |
 | OCB request body | 1 MiB; 16 MiB for creating or updating a canvas | Request refused |
+| File upload | 50 MiB by default, the same for the Files page, OCB and file storage; set per deployment | Refused before upload in IoT Breeze; `413` |
+| Actions fired by hand | 60 per person and 600 per tenant per minute by default, counted per OCB instance; set per deployment. A retry with the same `requestId` that returns an earlier answer is not counted | `429` |
 | Key exchange body | 16 KiB | Request refused |
 | Key exchange attempts | 6,000 per client address and UTC hour for existing key ids; 60,000 per address and hour for ids that do not exist | `429` |
 | Key exchanges per key | 1,200 per UTC hour, counted after the secret matched | `429` |

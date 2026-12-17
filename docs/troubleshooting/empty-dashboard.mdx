@@ -19,7 +19,9 @@ Find out why a dashboard or one of its widgets shows nothing. How a dashboard ch
 
 ### 1. Time range and data source
 
-Look at the time bar at the top of the dashboard.
+Look at the time controls of the dashboard.
+
+- There are none: the dashboard's **Time range** is off (**Dashboard settings › Display settings**). Every widget then keeps its own range. Open the empty widget's settings and check its range.
 
 - The range is too short for a device that reports rarely. Choose **Last 24 hours** or wider.
 - **Time travel** is on and shows an earlier moment. Select **Live**.
@@ -57,6 +59,7 @@ You see a thing only if a group you belong to contains it with **Read**, or its 
 - The picker lacks a thing you know exists: ask an administrator to check your group memberships. See [Users, groups and roles](../administer/access.mdx).
 - A dashboard is missing from a thing's **Dashboard** tab: it is not assigned to the thing or its thing type, or it requires an interface the thing type does not implement. See [Build one dashboard for every thing of a kind](../visualize/smart-dashboard.mdx#assign-the-dashboard).
 - Everyone but you sees data: compare your role and groups with theirs.
+- Some parts stay empty while others show: a widget leaves out what your role may not read. Incident counts need permission to read incidents, and thing type details need permission to read thing types. IoT Breeze does not ask for that data at all, so there is no error message.
 
 ### 6. Widget settings
 

@@ -1,56 +1,59 @@
 ---
 title: Alarmieren, wenn ein Wert eine Grenze überschreitet
 sidebar_position: 3
-description: Bauen Sie eine Regel, die Sie einmal benachrichtigt, wenn die Temperatur eines Things über 25 °C steigt.
+description: Bauen Sie eine Regel, die Sie einmal benachrichtigt, wenn die Temperatur eines Things über 25 °C steigt, und ein Event aufzeichnet.
 type: how-to
 app:
   routes: ["/automation/rule-designer", "/automation/rule-designer/:id"]
   primary: true
-translated_from: be26cb0
+translated_from: 515fd96
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
 
-Bauen Sie eine Regel, die Ihnen jedes Mal eine In-App-Benachrichtigung sendet, wenn die `temperature` eines Things über 25 °C steigt. Wie Regeln, Aktionen und Events zusammenhängen, lesen Sie unter [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx).
+Bauen Sie eine Regel, die Ihnen eine In-App-Benachrichtigung sendet und ein Event aufzeichnet, jedes Mal wenn die `temperature` eines Things über 25 °C steigt. Wie Regeln, Aktionen und Events zusammenhängen, lesen Sie unter [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx).
 
 ## Bevor Sie beginnen {#before-you-start}
 
 - Eine Rolle, die Regeln erstellen darf, und ein Desktop-Browser. Der Regel-Canvas öffnet sich nicht auf dem Smartphone.
 - Ein Thing-Typ mit einem numerischen Messwert `temperature` und mindestens ein Thing, das ihn sendet. Diese Seite verwendet einen Thing-Typ namens `Room sensor`. Siehe [Einen Thing-Typ anlegen](../model/create-thing-type.mdx).
+- Ein Event-Typ für die Events der Regel, zum Beispiel `Room too warm`. Jede Regel braucht eine Aktion **Ereignis**, und diese Aktion braucht einen Ereignistyp. Siehe [Event-Typen](../watch/event-types.mdx). Hat Ihr Arbeitsbereich noch keinen Event-Typ, legen Sie im Schritt **Ereignis** mit **Ereignistyp erstellen** einen an.
 
 ## Schritte {#steps}
 
 1. Öffnen Sie **Automatisierung › Regeln** und wählen Sie **Regel erstellen**.
-2. Geben Sie als **Name** `Room too warm` ein und speichern Sie. Der Name muss in Ihrem Tenant eindeutig sein. Die Regel erscheint in der Liste als **Inaktiv**.
-3. Wählen Sie den Namen der Regel, um sie zu öffnen. Der Canvas öffnet sich im Bearbeitungsmodus mit einem Knoten **Start**.
-4. Wählen Sie bei **Start** die Option **Thing-Typ** und dann `Room sensor`.
-5. Wählen Sie **+** und fügen Sie eine **Bedingung** hinzu. Setzen Sie im Tab **Einfach** **Telemetrie** auf `temperature`, **Operator** auf **Größer als** und das Wertfeld (beschriftet mit **Bedingung**) auf `25`.
-6. Wählen Sie **+** und fügen Sie einen Auslöser **Umschalten** hinzu. Setzen Sie **Richtung** auf **In**. Die Aktionen laufen, wenn der Raum zu warm wird, nicht bei jedem Messwert über 25.
-7. Wählen Sie **+** und fügen Sie eine Aktion **Benachrichtigung** hinzu. Geben Sie einen **Betreff** wie `Room too warm` ein, setzen Sie **Schweregrad** auf **Warnung** und schreiben Sie eine **Nachricht**. Fügen Sie unter **Benutzer und Gruppen** sich selbst hinzu.
-8. Fahren Sie mit der Maus über das Gültigkeitssymbol neben dem Regelnamen, bis dort **Der Flow ist gültig** steht.
-9. Wählen Sie das Häkchen in der schwebenden Leiste über dem Canvas. Vor der ersten Veröffentlichung lautet sein Tooltip **Veröffentlichen**.
-10. Wählen Sie **Aktivieren**. Eine Meldung bestätigt es, und die Regel ist in der Liste **Aktiv**.
+2. Geben Sie als **Name** `Room too warm` ein und speichern Sie. Der Name muss in Ihrem Arbeitsbereich eindeutig sein. Die Regel erscheint in der Liste als **Inaktiv**.
+3. Wählen Sie den Namen der Regel, um sie zu öffnen. Der Canvas zeigt eine Karte **Ziele**.
+4. Wählen Sie **Ziele**. Wählen Sie unter **Diese Regel ausführen für** die Option **Thing-Typ** und dann `Room sensor`. Lassen Sie **Things** leer, damit die Regel für jedes Thing dieses Typs läuft.
+5. Wählen Sie **+** (**Schritt hinzufügen**) an der Karte **Ziele** und dann **Bedingung**. Wählen Sie den Messwert `temperature`, lassen Sie **Jetzt** stehen, wählen Sie **ist über** und geben Sie `25` ein.
+6. Wählen Sie **+** an der Karte **Bedingung** und dann **Auslöser**. Öffnen Sie unter **Aktionen ausführen** den Bereich **Weitere Ausführungsarten**, wählen Sie **Wenn sie beginnt und wenn sie endet** und setzen Sie **Ausführen bei** auf **Beginn**. Die Aktionen laufen, wenn der Raum zu warm wird, nicht bei jedem Messwert über 25.
+7. Wählen Sie **+** an der Karte **Auslöser** und dann **Benachrichtigung**. Fügen Sie unter **An** sich selbst hinzu. Setzen Sie **Schweregrad** auf **Warnung**, geben Sie einen **Betreff** wie `Room too warm` ein und schreiben Sie eine **Nachricht**.
+8. Wählen Sie noch einmal **+** an der Karte **Auslöser** und dann **Ereignis**. Wählen Sie den **Ereignistyp**, setzen Sie **Schweregrad** auf **Warnung** und geben Sie einen **Titel** ein, zum Beispiel `Room too warm`. Mit **Wert einfügen** nehmen Sie den Messwert in den Titel auf.
+9. Prüfen Sie die Kopfzeile. Solange etwas fehlt, zeigt sie eine Schaltfläche mit den Problemen, zum Beispiel **1 Problem**. Wählen Sie sie, um zu sehen, was zu beheben ist.
+10. Wählen Sie **Veröffentlichen**. Die Regel hat noch keine Live-Version, deshalb fragt IoT Breeze **Auch einschalten?** Wählen Sie **Veröffentlichen und einschalten**.
+
+Die Kopfzeile zeigt jetzt **Live**, und die Liste zeigt die Regel als **Aktiv**. Während Sie bearbeiten, wird Ihre Arbeit als Entwurf gespeichert. Sie können die Seite also vor dem Veröffentlichen schließen.
 
 <Screenshot
   page="automate/threshold-alert"
   id="01-rule-canvas"
   route="/automation/rule-designer/:id"
-  state="Rule Room too warm in edit mode: Start (Room sensor), Condition temperature Greater than 25, Toggle In, Notification action"
-  alt="Die fertige Regel mit vier verbundenen Knoten"
+  state="Rule Room too warm, header pill Live: Targets (Thing type Room sensor), Condition temperature is above 25, Trigger When it starts to hold, Notification and Event cards after the trigger"
+  alt="Die fertige Regel mit den Karten Ziele, Bedingung, Auslöser, Benachrichtigung und Ereignis"
 />
 
 ## Prüfen, ob es funktioniert hat {#check-that-it-worked}
 
-Öffnen Sie ein Thing vom Typ `Room sensor` und senden Sie mit **Gerät simulieren…** eine `temperature` von `26`. Siehe [Ein Gerät simulieren](../connect/simulate.mdx). Eine Benachrichtigung geht an die Benutzer und Gruppen, die Sie gewählt haben. Senden Sie `24`, dann wieder `26`: Sie erhalten eine zweite Benachrichtigung, weil der Zustand von nicht erfüllt zu erfüllt gewechselt hat.
+Öffnen Sie ein Thing vom Typ `Room sensor` und senden Sie mit **Gerät simulieren…** eine `temperature` von `26`. Siehe [Ein Gerät simulieren](../connect/simulate.mdx). Eine Benachrichtigung erscheint in der Glocke, und unter **Überwachung › Events** erscheint ein Event. Senden Sie `24`, dann wieder `26`: Sie erhalten eine zweite Benachrichtigung, weil die Bedingung nicht mehr zutraf und dann wieder begann.
+
+Um die Regel vor dem Veröffentlichen auszuprobieren, nutzen Sie **Messwert ausprobieren** an der Karte **Bedingung** oder den Bereich **Test** unter dem Canvas. Siehe [Eine Regel versionieren, vergleichen und testen](./rule-versions-and-testing.mdx).
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
-- **Nichts kommt an**: Prüfen Sie, ob die Regel **Aktiv** ist, ob das Thing den bei **Start** gewählten Typ hat und ob der Name des Messwerts genau zum Thing-Typ passt. Siehe [Eine Regel feuert nicht](../troubleshooting/rule-not-firing.mdx).
-- **Das Häkchen ist deaktiviert**: Der Flow ist ungültig. Fahren Sie mit der Maus über das Gültigkeitssymbol, um zu lesen, was fehlt, zum Beispiel ein Knoten mit leeren Pflichtfeldern.
-- **Aktivieren ist deaktiviert**: Die Regel hat noch keine veröffentlichte Version. Wählen Sie zuerst das Häkchen.
-- **Sie möchten stattdessen eine E-Mail**: Ersetzen Sie Schritt 7 durch eine Aktion **E-Mail**. Sie braucht einen Empfänger sowie Betreff und Text. E-Mails gehen über den Mailserver Ihres Tenants, falls einer eingerichtet ist, sonst über den Mailserver der Plattform.
-
-{/* TODO(product): Where can a user see that a rule evaluation failed or was skipped (condition not met, invalid expression)? The code writes rule evaluation events whose detail depends on enableDetailedRuleEvaluation and logs other errors on the server. Should the docs promise that users can see failed evaluations? */}
+- **Nichts kommt an**: Prüfen Sie, ob die Kopfzeile **Live** zeigt, ob das Thing den Typ auf der Karte **Ziele** hat und ob der Name des Messwerts genau zum Thing-Typ passt. Siehe [Eine Regel löst nicht aus](../troubleshooting/rule-not-firing.mdx).
+- **Veröffentlichen ist deaktiviert**: Fahren Sie mit der Maus darüber, um den Grund zu lesen, zum Beispiel **Beheben Sie zuerst die Probleme**. Das Problem **Fügen Sie eine Ereignis-Aktion hinzu: Eine Regel braucht sie, um festzuhalten, wann sie ausgelöst hat** bedeutet, dass Schritt 8 fehlt oder keinen Ereignistyp hat.
+- **Die Regel ist veröffentlicht, aber Aus**: Sie haben **Nur veröffentlichen** gewählt. Öffnen Sie die Statusanzeige in der Kopfzeile und wählen Sie **Einschalten**.
+- **Sie möchten stattdessen eine E-Mail**: Ersetzen Sie Schritt 7 durch eine Aktion **E-Mail**. Sie braucht einen Empfänger, einen Betreff und eine Nachricht. E-Mails gehen über den Mailserver Ihres Arbeitsbereichs, falls einer eingerichtet ist, sonst über den Mailserver der Plattform.
 
 ## Verwandte Seiten {#related}
 

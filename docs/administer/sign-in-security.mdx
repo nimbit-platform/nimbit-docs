@@ -8,6 +8,8 @@ app:
   routes: ["/access/users/sign-in-security"]
 ---
 
+import Screenshot from "@site/src/components/Screenshot";
+
 Protect your tenant against stolen passwords. Every member then signs in with a second factor, a code from an authenticator app or a passkey, and confirms it again before the actions you choose.
 
 ## Before you start
@@ -23,6 +25,14 @@ Protect your tenant against stolen passwords. Every member then signs in with a 
 3. Turn on **Require a second factor**.
 4. Select **Require second factor** to confirm.
 
+<Screenshot
+  page="administer/sign-in-security"
+  id="01-tab"
+  route="/access/users/sign-in-security"
+  state="Sign-in security tab: member count without a second factor, Require a second factor on, Ask for a code again before with Members, roles and invitations, API keys and service accounts and Sign-in security selected, Last changed by"
+  alt="The Sign-in security tab with the second factor required"
+/>
+
 Members without a second factor are asked to set one up at their next sign-in. Their open sessions end within a few minutes, and they sign in again.
 
 To turn the requirement off, turn off **Require a second factor**. It takes effect at once, with no confirmation.
@@ -37,7 +47,7 @@ Under **Ask for a code again before**, choose the actions that ask a member for 
 | **Members, roles and invitations** | Changing members and their roles, roles themselves and invitations. |
 | **API keys and service accounts** | Creating, changing, rolling and revoking keys, the key policy and service accounts. Always on while members, remote access or manual actions is selected. |
 | **Sign-in security** | Changing these settings. Always on while any other action is selected. |
-| **Manual actions** | Running, testing, requesting or approving an action by hand. Choose the actions under **Which manual actions ask for a code**. |
+| **Manual actions** | Running or testing an action by hand. Choose the actions under **Which manual actions ask for a code**. |
 
 For each action, choose how long a code counts: **10 minutes**, **1 hour**, **8 hours** or **Once per sign-in**. A window set outside the app shows as **Custom**, with its length. Until you choose a window, the other actions count a code for 10 minutes and manual actions for 8 hours.
 
@@ -66,4 +76,4 @@ Rules, schedules, events and API keys never ask, because no person is there to a
 
 ## Related
 
-- [Users, groups and roles](./access.mdx) · [Create an API key](./api-key.mdx) · [Action types](../automate/action-types.mdx)
+- [Your password, passkeys and second factor](./account-security.mdx) · [Users, groups and roles](./access.mdx) · [Create an API key](./api-key.mdx) · [Action types](../automate/action-types.mdx)

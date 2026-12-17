@@ -1,0 +1,124 @@
+---
+title: Ein Periscope-Release in Wellen ausrollen
+sidebar_label: Periscope-Release ausrollen
+description: Ein signiertes Periscope-Release Welle für Welle auf Ihre Gateways bringen, beginnend mit einer Canary-Box, und pausieren oder abbrechen, wenn Boxen scheitern.
+type: how-to
+sidebar_position: 7.5
+translated_from: 180f9d1
+app:
+  routes: ["/devices/gateway-rollouts", "/devices/gateway-rollouts/:id", "/devices/gateway-rollouts/releases"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Ein Rollout bringt ein Periscope-Release in Wellen auf Ihre Periscope-Gateways. Die erste Welle ist eine einzelne Canary-Box; die nächste Welle öffnet erst, wenn genug Boxen der vorigen das Release bestätigt haben und nicht mehr gescheitert ist, als Sie tolerieren.
+
+:::info Boxen übernehmen Rollouts mit einem späteren Periscope-Release
+IoT Breeze plant und verfolgt Rollouts schon heute. Eine Box übernimmt einen Rollout, sobald ihr Updater installiert ist; er kommt mit einem späteren Periscope-Release. Bis dahin aktualisieren Sie Boxen von Hand: [Periscope sicher aktualisieren](./periscope/deploy/updates-and-signed-releases.mdx).
+:::
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie brauchen Lese-, Anlege- und Änderungsrecht auf Gateway-Releases und Leserecht auf Gateways. Standardmäßig hat sie nur die Rolle **Admin**; allen anderen bleibt **Geräte › Gateway-Rollouts** verborgen.
+- Das Release ist importiert. IoT Breeze importiert signierte Periscope-Releases stündlich und prüft ihre Signaturen; hochladen können Sie keines.
+- Ein Gateway ist höchstens in einem laufenden oder pausierten Rollout zugleich.
+
+## Die Releases prüfen {#check-the-releases}
+
+Öffnen Sie **Geräte › Gateway-Rollouts** und wählen Sie **Releases**. Die Liste zeigt jedes importierte Release mit **Version**, **Kanal** (`stable`, `beta` oder `canary`), **Veröffentlicht**, **Importiert**, **Sicherheitsuntergrenze** (die niedrigste Version, die eine Box ausführen darf, sobald dieses Release gilt), **Aktualisiert ab** (die niedrigste Version, von der es aktualisiert) und seinem Status:
+
+- **Verfügbar**: Es kann ausgerollt werden.
+- **Zurückgezogen**: NimBit hat es zurückgezogen, mit Datum und Grund. Es kann nicht ausgerollt werden.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="03-releases"
+  route="/devices/gateway-rollouts/releases"
+  state="Releases list with three imported releases: two Available on the stable and beta channels, one Yanked with a reason"
+  alt="Die Liste der importierten Periscope-Releases"
+/>
+
+## Einen Rollout anlegen {#create-a-rollout}
+
+1. Öffnen Sie **Geräte › Gateway-Rollouts** und wählen Sie **Neuer Rollout**.
+2. Füllen Sie das Formular aus. Es öffnet sich mit den Vorgaben, die für die meisten Rollouts passen:
+
+   | Feld | Was Sie eingeben |
+   | --- | --- |
+   | **Release** | Die auszurollende Version. Zurückgezogene Releases werden nicht angeboten. |
+   | **Gateways** | Alle Periscope-Gateways oder **Ausgewählte Gateways**, einzeln angehakt. |
+   | **Wellen** | Durch Kommas getrennt, jede reicht weiter: eine Anzahl Boxen (`1`) oder ein Prozentsatz (`10%`). Die letzte ist `100%`. Vorgabe: `1, 10%, 100%`. |
+   | **Benötigte bestätigte Boxen je Welle** | Eine Zahl je Welle: wie viele Boxen bestätigen müssen, bevor die nächste Welle öffnet. Leer heißt 1 beim Canary und danach 5, höchstens die Größe der Welle. |
+   | **Beobachtungszeit (Minuten)** | Wie lange eine Welle läuft, nachdem genug Boxen bestätigt haben, bevor die nächste öffnet. 0 bis 10080 (eine Woche). Vorgabe 60. |
+   | **Tolerierte Fehler je Welle (%)** | Erlaubte fehlgeschlagene Boxen in jeder Welle nach dem Canary. Der Canary toleriert keine. Vorgabe 10. |
+   | **Sicherheitsrelease** | Zählt **Tolerierte fehlgeschlagene Boxen** über den ganzen Rollout statt eines Prozentsatzes je Welle. Vorgabe 2. |
+
+3. Wählen Sie **Entwurf anlegen**. Der Rollout öffnet sich als **Entwurf**. Noch erreicht nichts eine Box.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="01-new-rollout"
+  route="/devices/gateway-rollouts"
+  state="New rollout drawer with a stable release chosen, All Periscope gateways, waves 1, 10%, 100%, soak 60 minutes and tolerance 10 %"
+  alt="Das Formular „Neuer Rollout“"
+/>
+
+## Ihn starten {#start-it}
+
+Wählen Sie auf der Seite des Rollouts **Starten** und bestätigen Sie. Die Gateways und ihre Wellen werden jetzt gewählt; fixierte Gateways und Gateways mit pausierten Updates werden übersprungen. Der Canary wird innerhalb einer Minute angesteuert.
+
+IoT Breeze bewegt den Rollout jede Minute weiter. Eine Welle öffnet, nachdem mindestens die benötigte Zahl Boxen der vorigen Welle bestätigt hat und die Beobachtungszeit innerhalb der Toleranz verstrichen ist. Andernfalls pausiert der Rollout, und seine Seite nennt den Grund. Ein Rollout eines Releases, das inzwischen zurückgezogen wurde, pausiert ebenfalls.
+
+## Ihn verfolgen {#follow-it}
+
+Die Seite des Rollouts, **Rollout von** und die Version, zeigt:
+
+- den Status und, solange er **Pausiert** ist, den Grund;
+- oben **Gateways**, **Erfolgreich**, **Wird aktualisiert** und **Fehlgeschlagen**, nach einem Abbruch auch **Zurückgerufen**;
+- **Einstellungen**: Release, Gateways, Beobachtungszeit, **Toleranz**, wann er begann und endete;
+- **Wellen**: jede Welle, zuerst **Canary**, mit wie vielen von wie vielen benötigten bestätigt und wie vielen fehlgeschlagen;
+- **Gateways**: jedes Gateway mit seiner Welle, seinem Zustand und seit wann.
+
+<Screenshot
+  page="gateways/rollouts"
+  id="02-rollout-detail"
+  route="/devices/gateway-rollouts/:id"
+  state="Running rollout: canary wave done with 1 of 1 committed, wave 2 updating, the gateway list with Succeeded, Updating and Waiting rows"
+  alt="Ein laufender Rollout mit seinen Wellen und Gateways"
+/>
+
+Der Zustand eines Gateways:
+
+| Zustand | Bedeutung |
+| --- | --- |
+| **Wartet** | Seine Welle hat noch nicht geöffnet. |
+| **Wird aktualisiert** | Hat die Anweisung, das Release zu installieren. |
+| **Erfolgreich** | Führt das Release aus und hat es bestätigt. |
+| **Zurückgesetzt**, **Fehlgeschlagen**, **Zeitüberschreitung** | Zählen gegen die Toleranz. **Zeitüberschreitung**: keine Antwort innerhalb von 24 Stunden oder nicht innerhalb von 7 Tagen fertig. |
+| **Unklar** | Zählt nicht gegen die Toleranz, aber auch nicht als bestätigt. |
+| **Übersprungen (fixiert)**, **Übersprungen (Updates pausiert)** | Ausgelassen, als seine Welle öffnete. |
+| **Zurückgerufen** | Wurde noch aktualisiert, als der Rollout abgebrochen wurde. Es bleibt auf seiner Version. |
+
+## Pausieren, fortsetzen oder abbrechen {#pause-resume-or-abort}
+
+- **Pausieren**: Kein weiteres Gateway wird angesteuert. Gateways, die schon aktualisieren, machen weiter. Fügen Sie bei Bedarf einen **Grund (optional)** hinzu; er wird beim Rollout angezeigt.
+- **Fortsetzen**: Der Rollout macht mit der nächsten Welle weiter. Die Fehler, die ihn pausiert haben, pausieren ihn nicht erneut.
+- **Abbrechen**: Der Rollout endet endgültig. Gateways, die das Release noch nicht installiert haben, werden zurückgerufen und bleiben auf ihrer Version. Gateways, die es installiert haben, behalten es; nichts wird zurückgestuft.
+
+Ein **Entwurf** kann gestartet oder abgebrochen werden, ein Rollout, der **Läuft**, pausiert oder abgebrochen, ein **Pausiert**er fortgesetzt oder abgebrochen. **Abgeschlossen**e und **Abgebrochen**e Rollouts ändern sich nicht mehr.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der Rollout wird **Abgeschlossen**, wenn seine letzte Welle abgeschlossen ist. Die **Version** jedes Gateways auf seinem Tab **Zugriff & Schlüssel** zeigt das neue Release.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Kein Release kann ausgerollt werden: keines ist importiert oder alle sind zurückgezogen.** Releases kommen innerhalb einer Stunde nach ihrer Veröffentlichung an.
+- **Ein gewähltes Gateway ist bereits in einem anderen laufenden oder pausierten Rollout.** Schließen Sie den anderen Rollout ab oder brechen Sie ihn zuerst ab.
+- **Keines der gewählten Gateways kann dieses Release übernehmen.** Die Auswahl enthält kein Gateway, für das das Release gilt.
+- **Der Rollout bleibt nach dem Starten auf Pausiert**: Eine Box ist über die Toleranz hinaus gescheitert, oder eine Welle endete unter ihren benötigten Bestätigungen. Sehen Sie sich die fehlgeschlagenen Gateways an, beheben Sie die Ursache und wählen Sie dann **Fortsetzen**.
+
+## Siehe auch {#related}
+
+- [Periscope sicher aktualisieren](./periscope/deploy/updates-and-signed-releases.mdx)
+- [Gateway-Referenz](./gateway-reference.mdx#rollouts) · [Zustand und Datenverkehr von Gateways prüfen](./fleet-health.mdx)

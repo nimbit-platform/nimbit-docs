@@ -1,0 +1,112 @@
+---
+title: Aktionen und Destinationen
+sidebar_position: 5.5
+description: Finden Sie alle Aktionen Ihres Arbeitsbereichs in einer Liste, sehen Sie ihr letztes Ergebnis und legen Sie Webhook-Adressen und Anmeldungen in Destinationen ab.
+type: how-to
+app:
+  routes: ["/automation/actions", "/automation/actions/destinations"]
+translated_from: 515fd96
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Automatisierung › Aktionen** listet alle Aktionen Ihres Arbeitsbereichs, egal wo sie liegen: an einem Event-Typ, einem Thing-Typ, einem Thing, einer Regel, einer Vorfallsautomatisierung oder einem geplanten Job. Der Tab **Destinationen** enthält die Adressen und Anmeldungen, über die Webhook-Aktionen senden. Was jeder Aktionstyp tut, steht unter [Aktionstypen](./action-types.mdx).
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Die Berechtigung, Aktionen zu lesen. Ohne sie fehlt **Aktionen** im Menü.
+- Für Destinationen: die Berechtigung, Destinationen zu lesen, um sie zu sehen, sie anzulegen oder zu aktualisieren, um sie zu ändern, und die Berechtigung „Ausführen“ für Destinationen, um über eine zu senden. Siehe [Rollen und Berechtigungen](../administer/roles.mdx).
+
+## Die Liste lesen {#read-the-list}
+
+Jede Zeile zeigt:
+
+| Spalte | Bedeutung |
+| --- | --- |
+| **Name** | Die Aktion. Ein Regelschritt erscheint als Regel und Schritt. |
+| **Typ** | Der Aktionstyp, zum Beispiel **E-Mail** oder **Webhook**. |
+| **Gehört zu** | Wo die Aktion liegt: **Ereignistyp**, **Thing-Typ**, **Thing**, **Regel**, **Vorfallsautomatisierung**, **Geplanter Job**, **Mandant (Canvases)** oder **Nicht zugeordnet**. |
+| **Verwendet in** | Wo die Aktion verwendet wird. |
+| **Letztes Ergebnis** | Wie der letzte Lauf endete, mit Zeit. Unter einem fehlgeschlagenen Lauf steht der Fehlertext. |
+| **Ausgelöst durch** | Was den letzten Lauf ausgelöst hat, zum Beispiel **Regel**, **Ereignis**, **Zeitplan** oder **Manuell**. |
+| **An** | Ob die Aktion läuft. Ein Regelschritt wird im Regel-Designer ein- und ausgeschaltet. |
+
+**Letztes Ergebnis** zeigt:
+
+| Ergebnis | Bedeutung |
+| --- | --- |
+| **Gesendet** | Die Aktion lief. |
+| **Fehlgeschlagen** | Der Lauf fand statt und schlug fehl. Der Fehlertext sagt, warum. |
+| **Blockiert** | IoT Breeze hat den Lauf abgelehnt, bevor er gesendet wurde, zum Beispiel **Zu viele Ausführungen in kurzer Zeit**, **Ein zweiter Faktor war erforderlich** oder **Die Abklingzeit lief noch**. Ein abgelehnter Webhook zeigt **Abgelehnt**. |
+| **Zurückgehalten** | Eine Regel hat den Lauf zurückgehalten: Ihr Erinnerungsintervall war nicht abgelaufen, das Thing wurde gerade erst angesprochen, der Alarm war quittiert, oder der Lauf ging in einer zusammengefassten Sendung auf. Siehe [Erinnern und zusammenfassen in Regeln](./action-types.mdx#remind). |
+| **Läuft** | Der Lauf hat begonnen. |
+| **Noch nicht ausgeführt** | Die Aktion lief noch nie. |
+| **Aus · wird nicht ausgeführt** | Die Aktion ist ausgeschaltet. |
+
+Filtern Sie nach **Typ**, **An / aus**, **Letztes Ergebnis**, **Gehört zu** und **Anmeldung**. Die Kurzfilter über der Liste zeigen, wie viele Aktionen **nicht zugeordnet** sind und wie viele Webhooks sich **mit eigenen Zugangsdaten** anmelden. Hat Ihr Arbeitsbereich sehr viele Aktionen, zeigt die Liste nur die ersten, und Suche und Filter berücksichtigen nur diese.
+
+<Screenshot
+  page="automate/actions"
+  id="01-actions-list"
+  route="/automation/actions"
+  state="Actions tab with rows of different types: Lives in Rule, Event type and Thing type, Last result Sent, Failed with error text and Held"
+  alt="Die Liste der Aktionen mit Gehört zu und Letztes Ergebnis"
+/>
+
+## Mit einer Aktion arbeiten {#work-with-an-action}
+
+Öffnen Sie das Menü der Zeile:
+
+- **Bearbeiten** öffnet die Aktion. Sie bearbeiten sie mit den Werten des Ortes, zu dem sie gehört.
+- **Zum Einsatzort** öffnet den Event-Typ, Thing-Typ, die Regel oder die Richtlinie.
+- **Zuordnen zu…** gibt einer Aktion, die **Nicht zugeordnet** ist, einen Ort: einen Ereignistyp, einen Thing-Typ oder ein Thing. Eine Aktion ohne Ort wird nie gesendet.
+- **In eine Destination verschieben…** verschiebt die eigene Anmeldung eines Webhooks in eine Destination. Siehe unten.
+- **Löschen** löscht die Aktion mit ihren Einstellungen. Das kann nicht rückgängig gemacht werden.
+
+Eine Aktion, deren Thing-Typ gelöscht wurde, ist ausgeschaltet und mit **Thing-Typ gelöscht** markiert. Ordnen Sie sie neu zu, um sie wieder zu verwenden.
+
+## Eine Aktion anlegen {#create-an-action}
+
+1. Wählen Sie **Neue Aktion**.
+2. Wählen Sie unter **Gehört zu**, wohin sie gehört, und dann den Ereignistyp, den Thing-Typ, das Thing, die Regel oder die Vorfallsrichtlinie.
+3. Wählen Sie **Weiter**. Für eine Regel wählen Sie **Regel-Designer öffnen** und fügen die Aktion als Schritt hinzu. Für eine Vorfallsrichtlinie wählen Sie **Automatisierungen der Richtlinie öffnen**.
+
+## Anmeldungen in einer Destination ablegen {#keep-logins-in-a-destination}
+
+Eine Destination ist eine Basis-URL und eine Anmeldung. Webhook-Aktionen, die über sie senden, ergänzen Pfad, Header und Body, und die Zugangsdaten liegen einmal und verschlüsselt an einer Stelle.
+
+1. Öffnen Sie den Tab **Destinationen** und wählen Sie **Neue Destination**.
+2. Geben Sie einen **Name** und bei Bedarf eine **Beschreibung** und eine **Standardmethode** ein.
+3. Geben Sie die **Basis-URL** ein. Sie muss mit `https://` beginnen und darf keine Abfrage und kein Fragment haben.
+4. Fügen Sie unter **Header** Header hinzu, die mit jeder Anfrage gesendet werden. Zugangsdaten gehören in die Anmeldung, nicht hierher.
+5. Wählen Sie unter **Anmeldung** **Keine Anmeldung**, **Basic** (**Benutzername** und Passwort), **Bearer-Token**, **API-Schlüssel** (**Schlüssel senden in** einem **Header** oder **Query-Parameter**, mit seinem Namen) oder **OAuth 2.0 (Client Credentials)** (**Token-URL**, **Client-ID**, **Scope** und Client-Secret).
+6. Wählen Sie **Speichern**.
+
+Ein Secret lässt sich nur schreiben: Es wird verschlüsselt gespeichert und nie wieder angezeigt. Mit **Ersetzen…** ändern Sie es. Ändern Sie den Host, die Token-URL oder die Anmeldeart, geben Sie das Secret erneut ein.
+
+Die Liste zeigt für jede Destination **Basis-URL**, **Anmeldung**, **Zuletzt verwendet** und **Verwendet von**. **Zuletzt verwendet** zeigt **Gesendet**, **Fehlgeschlagen** mit dem Status, **Keine Antwort** oder **Noch nicht verwendet**. Eine Destination folgt keinen Redirects.
+
+Eine Destination, über die noch Aktionen senden, können Sie nicht löschen. Verschieben Sie diese zuerst auf eine andere Destination oder löschen Sie sie.
+
+<Screenshot
+  page="automate/actions"
+  id="02-destination"
+  route="/automation/actions/destinations"
+  state="Destinations tab with the Edit destination sheet open: Name, Base URL, one header, Login Bearer token with the secret shown as stored"
+  alt="Der Bereich zum Bearbeiten einer Destination"
+/>
+
+### Die Anmeldung eines Webhooks in eine Destination verschieben {#move-a-webhooks-login-into-a-destination}
+
+1. Filtern Sie im Tab **Aktionen** die **Anmeldung** nach **Eigene Zugangsdaten**, oder wählen Sie den Kurzfilter **mit eigenen Zugangsdaten**.
+2. Öffnen Sie das Menü der Zeile eines Webhooks und wählen Sie **In eine Destination verschieben…**.
+3. Wählen Sie **Eine vorhandene Destination**, die an denselben Host sendet, oder **Eine neue Destination**, die den Host und die Anmeldung der Aktion erhält.
+4. Wählen Sie **Zugangsdaten verschieben**.
+
+Die Zugangsdaten werden auf dem Server verschoben und erreichen Ihren Browser nie. Die Aktion sendet danach über die Destination, mit dem Rest ihrer URL als Pfad. Einen Regelschritt verschieben Sie im Regel-Designer, mit **In Destination verschieben** am Schritt.
+
+## Verwandte Seiten {#related}
+
+- [Aktionstypen](./action-types.mdx)
+- [Aus einer Regel ein anderes System aufrufen](./webhook-from-rule.mdx)
+- [Zeitpläne und Ausführungsprotokoll](./schedules.mdx)

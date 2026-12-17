@@ -9,7 +9,9 @@ app:
   tour: build-dashboards
 ---
 
-A dashboard is a page of widgets. Each widget answers one question: how warm is it now, how did a value move today, which things are offline. Three things decide what a widget shows: the thing it reads, the time range it covers, and how it refreshes. A bar at the top of the dashboard controls all three for every widget at once.
+import Screenshot from "@site/src/components/Screenshot";
+
+A dashboard is a page of widgets. Each widget answers one question: how warm is it now, how did a value move today, which things are offline. Three things decide what a widget shows: the thing it reads, the time range it covers, and how it refreshes. A bar on the dashboard can control all three for every widget at once.
 
 ```mermaid
 flowchart LR
@@ -55,13 +57,21 @@ A dashboard is offered on a thing because it is **assigned**: to the thing, to i
 
 ### Time
 
-Charts and other time-based widgets show the dashboard's time range. Dashboard time is always on.
+A Smart dashboard can have one time range for all its widgets, or none. The **Time range** switch under **Dashboard settings › Display settings** decides it.
 
-- **Time range.** Pick a preset from **Last 5 minutes** up to **Last 5 years**, or **Today**, **Yesterday** and other calendar ranges, or set your own start and end. The range is part of the link, so a shared link shows what you see.
+- **Time range on.** Viewers pick one range for the whole dashboard, and the time bar shows it. The other dashboard kinds always have a range.
+- **Time range off.** The dashboard has no time range picker. Every widget keeps its own time range, set in the widget's settings. The refresh setting (for example *refreshed only when I ask*) and **Time travel** stay.
+
+With the time range on:
+
+- **Range.** Pick a preset from **Last 5 minutes** up to **Last 5 years**, or **Today**, **Yesterday** and other calendar ranges, or set your own start and end. The range is part of the link, so a shared link shows what you see.
 - **Default range.** If you change the range while editing, saving asks **Save this time range too?** **Save with range** makes it the dashboard's default. **Dashboard only** keeps the old default.
 - **Updates.** **Live mode** shows values as they are reported. **Interval mode** reloads at the **Refresh Rate** you choose. **Manual** reloads when you select the refresh button.
 - **Widgets with their own range.** A widget can keep its own range. When some do, the bar reads *N widgets keep their own*. To make one follow the dashboard again, remove the range in the widget's settings.
-- **Time travel.** Shows the whole dashboard as it was at an earlier moment. Select **Live** to return to now.
+- **Time travel.** Shows the whole dashboard as it was at an earlier moment. A bar at the bottom shows the window and the moment you pinned. Drag the pin, or select the pinned time to type one. Select **Live** to return to now.
+- **Play.** In time travel, **Play** moves the pin through the window and the widgets follow. At **1×** it crosses the whole window in about 30 seconds; the speed menu next to it offers **2×**, **5×** and **10×**. Playing stops at the end of the window, and any move of your own pauses it. With a handle of the bar selected, the space bar plays and pauses.
+
+<Screenshot page="visualize/dashboards" id="01-time-bar" route="/dashboards/:id" state="Smart dashboard with Time range on; Time travel on, the bottom time bar with the pin in the middle of the window and the speed menu at 1×" alt="Dashboard time bar with the time travel pin, Play button and speed menu" />
 
 ### Mock data and files
 
@@ -78,7 +88,7 @@ Before a device sends data you can design with **Mock data** (patterns **Random*
 
 ## Dashboard hierarchy
 
-Optionally, a tenant admin can turn on **Dashboard hierarchy** under **Workspace › Workspace settings › Features**. It is a tree of nodes, such as sites, buildings or areas, to file and browse dashboards. The tree only helps people find dashboards. A dashboard appears on a thing through its assignment, not through its node.
+Optionally, a tenant admin can turn on **Dashboard hierarchy** under **Workspace › Workspace settings › Features**. It is a tree of hierarchy nodes, such as sites, buildings or areas, to file and browse dashboards. The hierarchy is optional and only helps people find dashboards. A dashboard appears on a thing through its assignment, not through its hierarchy node. Smart dashboards are not tied to the hierarchy: find them under **All dashboards**.
 
 ## Limits
 

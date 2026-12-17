@@ -5,7 +5,7 @@ type: how-to
 sidebar_position: 8
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 Verhindern Sie, dass ein Gateway sendet, übergeben Sie seine Identität an eine neue Box oder löschen Sie es. Wie sich ein Gateway anmeldet, steht unter [Wie Gateways funktionieren](./how-gateways-work.mdx).
@@ -48,7 +48,7 @@ Die Registrierung ersetzt jeden Schlüssel des Gateways. Das Gateway behält sei
 2. Kopieren Sie das **Passwort** oder wählen Sie **Konfiguration herunterladen**. IoT Breeze zeigt es einmal an.
 3. Übertragen Sie die neuen Zugangsdaten auf das Gerät oder auf sein Ersatzgerät.
 
-Anmeldungen mit dem alten Passwort werden sofort abgelehnt. Eine Verbindung, die schon offen ist, endet innerhalb von 10 Minuten. Das Gateway behält seine Things. Betreiben Sie das alte und das neue Gerät nicht mit derselben Client-ID: Zwei Verbindungen mit einer Client-ID verdrängen sich gegenseitig. Geben Sie jedem ein eigenes `:<suffix>`, um sie nebeneinander zu betreiben.
+Anmeldungen mit dem alten Passwort werden sofort abgelehnt. Eine Verbindung, die schon offen ist, endet innerhalb von 10 Minuten. Das Gateway behält seine Things. Betreiben Sie das alte und das neue Gerät nicht mit derselben Client-ID: Zwei Verbindungen mit einer Client-ID verdrängen sich gegenseitig. Um sie nebeneinander zu betreiben, geben Sie dem einen das **Client-ID-Präfix** und dem anderen das Präfix mit `:out`, `:out2`, `:out3` oder `:ctl` dahinter.
 
 ## Ein Gateway entfernen {#remove-a-gateway}
 
@@ -70,7 +70,11 @@ Lässt sich das Gateway-Thing nicht zusammen mit dem Gateway löschen, ist das G
 
 ## Alle MQTT-Gateway-Zugangsdaten auf einmal beenden {#end-every-mqtt-gateway-credential-at-once}
 
-Das Rotieren des Signaturschlüssels des Tenants beendet die Zugangsdaten, die mit dem rotierten Schlüssel signiert wurden. MQTT-Geräte-Gateways verwenden den Schlüssel **Primär**. Nach der Rotation braucht jedes MQTT-Gateway **Neue Zugangsdaten**. Dieselbe Rotation sperrt auch alle Gerätezugangsdaten dieses Schlüssels. Tun Sie das nur, wenn sich alle ändern müssen; siehe [Gerätezugangsdaten anlegen und rotieren](../connect/credentials.mdx).
+Das Rotieren des Signaturschlüssels des Tenants beendet die Zugangsdaten, die mit dem rotierten Schlüssel signiert wurden. MQTT-Geräte-Gateways verwenden den Schlüssel **Primär**. Nach der Rotation braucht jedes MQTT-Gateway **Neue Zugangsdaten**. Tun Sie das nur, wenn sich alle ändern müssen; siehe [Gerätezugangsdaten anlegen und rotieren](../connect/credentials.mdx).
+
+:::warning Der Signaturschlüssel gilt für den ganzen Tenant
+Wenn Sie **Rotieren** wählen, fragt IoT Breeze **Signaturschlüssel rotieren?**: Alle Geräte und Gateways, die den Schlüssel oder ein damit signiertes Token oder Basic-Credential noch verwenden, werden abgelehnt, bis sie neue Zugangsdaten erhalten. Das betrifft alle Gerätezugangsdaten dieses Schlüssels, nicht nur die Gateways.
+:::
 
 ## Prüfen, ob es geklappt hat {#check-that-it-worked}
 

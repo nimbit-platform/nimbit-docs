@@ -5,7 +5,7 @@ type: concept
 sidebar_position: 2
 app:
   routes: ["/access/api-keys"]
-translated_from: be26cb0
+translated_from: ccb9ca8
 ---
 
 Ein API-Schlüssel ist ein Geheimnis, mit dem ein Skript, eine Integration oder ein KI-Assistent IoT Breeze aufrufen kann, ohne dass sich eine Person anmeldet. Er handelt als ein Mitglied Ihrer Organisation, darf nur tun, was seine Scopes erlauben, und läuft ab.
@@ -41,7 +41,7 @@ Ein Scope ist ein benannter Berechtigungssatz, der zu einer App gehört. Sie hak
 
 | Scope | App | Label |
 | --- | --- | --- |
-| `ocb:read` | OCB | Read the platform |
+| `ocb:read` | OCB | Plattform lesen |
 | `things:write`, `rules:manage`, `dashboards:manage`, `reports:run`, `files:manage`, `events:write` | OCB | Manage or write the named area |
 | `users:manage` | OCB | Sync members. Sensitive. |
 | `telemetry:read` | nbq | Read time series |
@@ -76,6 +76,8 @@ OCB-Routen, die Berechtigungen deklarieren, werden anhand dieser Berechtigungen 
 ## Laufzeit und Rotation {#lifetime-and-rotation}
 
 Ein Schlüssel läuft nach 30, 90 oder 365 Tagen ab. **Nie** wird nur für Service-Account-Schlüssel angeboten, wenn die Richtlinie kein Maximum setzt. Kein Access-Token überlebt seinen Schlüssel. Um einen Schlüssel ohne Unterbrechung zu ersetzen, rollen Sie ihn: Der neue Schlüssel hat dieselben Scopes, und der alte funktioniert für einen Zeitraum weiter, den Sie wählen. Widerrufen beendet einen Schlüssel endgültig, und Clients, die ihn verwenden, funktionieren nach spätestens fünf Minuten nicht mehr. Die Schritte stehen unter [Einen API-Schlüssel anlegen](../administer/api-key.mdx#rotate-or-revoke-a-key).
+
+Jeder angelegte, geänderte oder widerrufene Schlüssel und jede Änderung an Rollen oder an der Schlüsselrichtlinie wird mit Urheber im [Audit-Log](../administer/audit-log.mdx) festgehalten. Kein Schlüsselgeheimnis wird gespeichert. Der **Verlauf** eines Schlüssels listet außerdem abgelehnte Nutzungen und die tägliche Nutzung.
 
 ## Schlüssel sicher aufbewahren {#keep-keys-safe}
 

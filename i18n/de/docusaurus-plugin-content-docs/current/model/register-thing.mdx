@@ -6,7 +6,7 @@ type: how-to
 app:
   routes: ["/devices/things", "/devices/things/:id"]
   primary: true
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -59,6 +59,40 @@ Legen Sie als Nächstes auf dem Tab **Verbindungen** des Things Zugangsdaten an:
 ## Prüfen, ob es geklappt hat {#check-that-it-worked}
 
 Das Thing erscheint unter **Things** im Tab **Alle**. Sein **Gerätestatus** ist **Unbekannt**, bis es seine erste Nachricht sendet, dann **Verbunden**. Die Seite des Things zeigt die Messwerte und Eigenschaften des Things auf dem Tab **Schema**, übernommen von seinem Thing-Typ.
+
+Um die Nachrichten des Geräts beim Eintreffen zu sehen, öffnen Sie die Leiste **Nachrichten** unten auf der Thing-Seite. **Empfangen** listet jede Nachricht live ab dem Moment, in dem Sie die Leiste öffnen, mit **Empfangen**, **Quelle**, **Messwerte** und **Größe**; klappen Sie eine Zeile für den Datensatz auf, oder wählen Sie **JSON kopieren**. Mit **Nach Messwert filtern** grenzen Sie die Liste ein, mit **Pausieren** halten Sie sie beim Lesen an (**Fortsetzen** zeigt, wie viele inzwischen ankamen). **Fehler** listet Nachrichten, die die Plattform für dieses Thing abgelehnt hat, mit **Alle Fehler dieses Things** für die vollständige Liste. Ein Aggregat-Thing hat keine Leiste **Nachrichten**.
+
+<Screenshot
+  page="model/register-thing"
+  id="01-messages-sheet"
+  route="/devices/things/:id"
+  state="Thing page of Meeting room 1 with the Messages sheet open at half height on Received, three live messages, one row expanded"
+  alt="Die Leiste „Nachrichten“ eines Things mit Live-Nachrichten"
+/>
+
+## Die Thing-Seite {#the-thing-page}
+
+| Tab | Zeigt |
+| --- | --- |
+| **Überblick** | Status, letztes Signal, Messwerte, Events und Fehler auf einen Blick. |
+| **Mitglieder** | Die Mitglieder-Things eines Aggregat-Things, statt der Geräte-Tabs. |
+| **Dashboards**, **Schema**, **Dokumente** | Die Dashboards des Things, seine Messwerte und Eigenschaften und Dateien. |
+| **Aktionen** | Die Aktionen, die Sie auf dem Thing ausführen können, und **Aktionsprotokolle**. |
+| **Events** | Die Events des Things, mit seinen Vorfällen als zweitem Bereich. |
+| **Verbindungen** | Wie sich das Gerät verbindet, und seine Zugangsdaten. Braucht Änderungsrecht auf dem Thing. |
+| **Benutzer und Gruppen** | Wer das Thing sieht. |
+| **Aktionsverlauf** | Jede auf dem Thing ausgeführte Aktion, neueste zuerst: **Zeit**, **Benutzer**, **Aktion**, **Herkunft** (Regel, Zeitplan, Canvas, **Manuell** oder **Testsendung**), der gesendete Wert mit dem Wert davor, der angegebene **Grund** und das **Ergebnis**. Braucht Leserecht auf Aktionen; ein Aggregat-Thing hat keinen. |
+| **Prüfprotokoll** | Änderungen am Thing, für alle, die das Prüfprotokoll lesen dürfen. |
+
+Ein Tab ohne Inhalt erscheint grau, und Tabs, die nicht passen, wandern unter **Mehr**.
+
+<Screenshot
+  page="model/register-thing"
+  id="02-action-history"
+  route="/devices/things/:id"
+  state="Action history tab of a thing with three rows: a rule action, a manual action with a reason, and a test send"
+  alt="Der Tab „Aktionsverlauf“ eines Things"
+/>
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 

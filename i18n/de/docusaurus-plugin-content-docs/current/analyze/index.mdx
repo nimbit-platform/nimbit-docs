@@ -5,8 +5,10 @@ type: landing
 sidebar_position: 1
 app:
   routes: ["/workspace/settings"]
-translated_from: d6a87f6
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Wie analysiere ich meine Historie in eigenen Tools? Lake Connect gibt einem Programm Lesezugriff auf den Langzeitspeicher Ihres Tenants: die Telemetrie, Rollups, Events und Pipeline-Fehler, die IoT Breeze als Apache-Iceberg-Tabellen ablegt. Ein Tenant-Admin legt in IoT Breeze Zugangsdaten an, und Ihr Tool liest die Tabellen direkt, ohne Export.
 
@@ -20,6 +22,14 @@ flowchart LR
 ```
 
 Lake Connect ist aus, bis der Plattformbetreiber es einschaltet. Zeigt **Arbeitsbereich › Arbeitsbereich-Einstellungen › Daten** den Hinweis **Lake Connect ist auf dieser Bereitstellung nicht aktiviert.**, fragen Sie Ihren Betreiber und verweisen Sie ihn auf [Lake Connect betreiben](./operate/index.mdx).
+
+<Screenshot
+  page="analyze/index"
+  id="01-lake-connect"
+  route="/workspace/settings?tab=data"
+  state="Data tab scrolled to the Lake Connect card: endpoints, External credentials with one active lake user, Last 30 days usage"
+  alt="Die Karte Lake Connect im Tab Daten der Arbeitsbereich-Einstellungen"
+/>
 
 ## Verstehen {#understand}
 - [So funktioniert Lake Connect](./how-lake-connect-works.mdx): die Bausteine, was ein Zugang lesen darf, wie aktuell die Daten sind und wie Zugriff entzogen wird.

@@ -1,0 +1,57 @@
+---
+title: Ein Canvas auf einem Wanddisplay zeigen
+sidebar_label: Wanddisplay
+description: Ein Canvas im Vollbild auf einem gemeinsamen Monitor in der Leitwarte oder in der Halle zeigen, nur zum Ansehen und ohne Bildschirmschoner.
+type: how-to
+sidebar_position: 7
+app:
+  routes: ["/bare/canvas/:id"]
+translated_from: b1588d9
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Zeigen Sie ein Canvas auf einem Monitor, den alle im Raum sehen. Das Wanddisplay zeigt das Canvas live, ohne die Menüs der App, und hält den Bildschirm an.
+
+## Voraussetzungen {#before-you-start}
+- Ein Canvas, siehe [Einen Grundriss zeichnen](./draw-a-floor-plan.mdx).
+- Ein Browser auf dem Display-Rechner, in IoT Breeze angemeldet mit einem Konto, dessen Rolle das Canvas und seine Things lesen darf.
+
+## Schritte {#steps}
+
+1. Öffnen Sie das Canvas unter **Überwachung › Canvas**.
+2. Hat das Canvas Interfaces, wählen Sie in der Kopfzeile das Thing, das es zeigen soll. Verschieben und zoomen Sie auf den Teil, den das Display zeigen soll, und blenden Sie Ebenen aus, die dort nicht erscheinen sollen.
+3. Wählen Sie in der Kopfzeile **Als Wanddisplay öffnen**. In einem schmalen Fenster steht es im Menü der Kopfzeile.
+4. Das Canvas öffnet sich in einem neuen Tab. Ziehen Sie diesen Tab auf das Display und wählen Sie die Vollbild-Schaltfläche in seiner Ecke, sofern der Browser sie anbietet.
+
+<Screenshot
+  page="visualize/canvas/wall-display"
+  id="01-wall-display"
+  route="/bare/canvas/:id"
+  state="Canvas as wall display: no app menus, a plant drawing with live values fitted to the screen, pointer moved so the full-screen button shows in the corner"
+  alt="Ein Canvas auf einem Wanddisplay ohne die Menüs der App"
+/>
+
+Das Wanddisplay:
+
+- übernimmt Thing, Ausschnitt und ausgeblendete Ebenen von der Seite, von der Sie es öffnen. Ohne Ausschnitt passt es das Canvas an den Bildschirm an.
+- zeigt immer Live-Werte. Ein Zeitraum der Canvas-Seite wird nicht übernommen.
+- dient nur zum Ansehen. Bearbeiten und Bedienen sind dort nicht möglich.
+- verhindert, dass der Bildschirm in den Ruhezustand geht, und blendet Mauszeiger und Steuerelemente nach einigen Sekunden ohne Bewegung aus.
+- prüft jede Minute, ob das Canvas erneut gespeichert wurde, und lädt es dann neu.
+- zeigt Zeiten in der Zeitzone des Tenants aus den Tenant-Einstellungen, sodass jedes Display die Uhr der Anlage liest.
+
+Die Adresse des Tabs hat die Form `<your IoT Breeze address>/bare/canvas/<canvasId>`, mit `?thingId=`, `?view=` und `?hide=` für Thing, Ausschnitt und ausgeblendete Ebenen. Legen Sie ein Lesezeichen an oder setzen Sie sie als Startseite im Browser des Displays.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der Tab-Titel nennt das Canvas, und die Werte ändern sich, sobald Geräte melden.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Dieses Display wurde abgemeldet**: Die Sitzung des Displays ist abgelaufen. Wählen Sie **Anmelden**, melden Sie sich erneut an, und das Canvas erscheint wieder. Das Display zeigt diesen Hinweis statt des Anmeldeformulars, damit auf einem gemeinsamen Bildschirm nichts versehentlich eingegeben wird.
+- **Keine Vollbild-Schaltfläche**: Der Browser erlaubt für die Seite kein Vollbild. Nutzen Sie den Vollbildmodus des Browsers.
+- **Das Canvas ist leer oder zeigt keine Werte**: Das Konto des Displays darf das Canvas oder seine Things nicht lesen. Melden Sie sich mit einem Konto an, das es darf, siehe [Benutzer, Gruppen und Rollen](../../administer/access.mdx).
+
+## Verwandte Seiten {#related}
+- [Wie ein Canvas funktioniert](./how-canvas-works.mdx) · [Ein Canvas auf ein Dashboard legen](./embed-a-canvas.mdx) · [Ein Dashboard teilen oder einbetten](../share.mdx)

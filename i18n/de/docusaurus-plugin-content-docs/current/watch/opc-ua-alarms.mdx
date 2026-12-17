@@ -1,0 +1,57 @@
+---
+title: OPC-UA-Alarme
+sidebar_position: 8.6
+description: Sehen Sie die OPC-UA-Alarme, die Ihre Periscope-Gateways melden, welche aktiv sind und welche noch quittiert werden müssen, und ihren Verlauf.
+type: how-to
+app:
+  routes: ["/monitor/alarms"]
+translated_from: 515fd96
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Überwachung › Alarme** listet die OPC-UA-Alarme, die Ihre Gateways von den Maschinen dahinter melden. Sie sehen, welche Alarme aktiv sind, welche noch quittiert werden müssen und wann sich jeder geändert hat. Quittieren Sie einen Alarm am HMI oder an der SPS, nicht in IoT Breeze.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Ein Periscope-Gateway, das OPC-UA-Alarme liest. Alarme kommen nur von Periscope-Gateways. Siehe [Gateways und Edge](../gateways/index.mdx).
+- Die Berechtigung, Events zu lesen. Ohne sie fehlt **Alarme** im Menü.
+
+## Einen Alarm finden {#find-an-alarm}
+
+1. Öffnen Sie **Überwachung › Alarme**. Die Liste öffnet sich mit den Alarmen im Zustand **Aktiv**.
+2. Wählen Sie unter **Alarmzustand** **Aktiv**, **Unquittiert**, **Gegangen** oder alle Alarme.
+3. Wählen Sie den **Zeitraum**: 24 Stunden, 7 Tage (die Vorgabe), 30 Tage oder 90 Tage. Aktive Alarme werden unabhängig vom Zeitraum angezeigt, bis zu 90 Tage zurück.
+4. Grenzen Sie die Liste nach Schweregrad, Thing und Gateway ein.
+
+Jede Zeile zeigt Schweregrad, **Alarm**, Thing, Gateway, **Zustand**, **Seit** wann er in diesem Zustand ist, und die **Quittierung**. Eine Markierung zeigt einen Alarm, der **Zurückgestellt**, **Unterdrückt** oder **Außer Betrieb** ist. Zurückgestellte oder unterdrückte Alarme hält das Gateway zurück; sie erscheinen hier, sobald sie freigegeben sind.
+
+Dieselbe Liste für ein einzelnes Gateway steht im Tab **Alarme** des Gateways.
+
+## Einen Alarm lesen {#read-an-alarm}
+
+Wählen Sie eine Zeile, um den Alarm zu öffnen.
+
+- **Verlauf** zeigt, wann der Alarm aktiviert, quittiert, bestätigt, gegangen und aktualisiert wurde, zum Beispiel bei einer Änderung von Schweregrad oder Meldung.
+- **Details** zeigt die Bedingung, ihre Quelle, die **Bedingungsklasse**, den **Gateway-Eingang**, **Zurückgehalten bis**, ob er **Beibehalten** wird, die **Qualität** und den OPC-UA-Schweregrad.
+- **Alle Ereignisse dieses Alarms** öffnet seine Events unter **Überwachung › Events**.
+
+Der Zustand **Gegangen (nicht beobachtet)** bedeutet, dass das Gateway den Alarm nach einer Wiederverbindung gegangen vorfand. Wann genau er ging, ist nicht bekannt.
+
+<Screenshot
+  page="watch/opc-ua-alarms"
+  id="01-alarm-sheet"
+  route="/monitor/alarms"
+  state="Alarms list on Active with the sheet of one unacknowledged alarm open: Timeline with Activated, Details with Condition and Gateway input, hint to acknowledge on the HMI or PLC"
+  alt="Ein geöffneter OPC-UA-Alarm mit Verlauf und Details"
+/>
+
+## Auf einen Alarm reagieren {#act-on-an-alarm}
+
+Jede Änderung eines Alarms ist ein Event. Eine [Vorfallsrichtlinie](./incident-policy.mdx) kann für diese Events einen Vorfall eröffnen, mit **OPC-UA-Alarme** als Quelle, auf die sie passt, und ihn erledigen, wenn jeder Alarm aus ist.
+
+## Verwandte Seiten {#related}
+
+- [Events, Vorfälle und Benachrichtigungen](./events-incidents-notifications.mdx)
+- [Eine Vorfallsrichtlinie einrichten](./incident-policy.mdx)
+- [Event-Typen](./event-types.mdx)

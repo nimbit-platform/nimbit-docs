@@ -44,12 +44,17 @@ process.stdout.write(JSON.stringify(out, null, 2) + '\\n');
 `,
 );
 
+// Next.js compiles `next/root-params` away; outside its compiler the module throws on import. Tour
+// definitions never call it, so a stub that answers every named import is enough here.
+const rootParamsStub = path.join(dir, "next-root-params.cjs");
+fs.writeFileSync(rootParamsStub, "module.exports = new Proxy({}, { get: () => async () => undefined });\n");
+
 const esbuild = createRequire(path.join(repo, "package.json")).resolve("esbuild/bin/esbuild");
 const bundle = path.join(dir, "out.cjs");
 execFileSync(
   esbuild,
   [entry, "--bundle", "--platform=node", "--format=cjs", `--tsconfig=${path.join(app, "tsconfig.json")}`,
-    "--loader:.svg=text", "--loader:.png=empty", "--loader:.css=empty", "--log-level=error", `--outfile=${bundle}`],
+    `--alias:next/root-params=${rootParamsStub}`, "--loader:.svg=text", "--loader:.png=empty", "--loader:.css=empty", "--log-level=error", `--outfile=${bundle}`],
   { cwd: app, stdio: "inherit" },
 );
 const raw = JSON.parse(execFileSync(process.execPath, [bundle], { cwd: app }).toString());

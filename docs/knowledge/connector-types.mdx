@@ -50,7 +50,7 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | --- | --- |
 | **Service URL** | The service root, before the entity set. Add `?sap-client=<client>` if your system needs it. |
 | **Entity set** | The set to read. **Read service** lists them from `$metadata`. |
-| **Fields (`$select`)** | Comma-separated. Blank reads every field. |
+| **Fields to read** | Sent as `$select`. Comma-separated. Blank reads every field. |
 | **Filter (`$filter`)** | An OData filter. |
 | **Read changes by** | A last-changed field such as `LastChangeDateTime`. Blank reads the whole set each time. |
 | **Paging order** | Comma-separated fields. Blank orders pages by the entity key. |
@@ -58,6 +58,8 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | **Time between reads (ms)** | Blank: every 5 minutes with a change field, hourly without. Minimum 30 s with a change field, 5 minutes without. |
 | **User** and **Password**, or **OAuth client ID**, **OAuth client secret**, **OAuth token URL**, **Scope** | Sign-in. Dynamics 365 needs the scope `<org URL>/.default`; SAP needs none. |
 | **Shared credential** | Replaces the connector's own secret. |
+
+The first read takes the whole set; later reads take only what changed since. If the service supports OData change tracking (SAP's delta in OData v2 too), the connector follows the service's delta links and reads only the changes, including entities removed in the source. Otherwise it reads by the **Read changes by** field. When the service refuses a saved delta link, the connector reads the set whole once and starts again. Changing **Fields to read** also reads the set whole once.
 
 ## MQTT
 
@@ -96,7 +98,7 @@ Every field of the connector types under **Knowledge › Sources**. To set one u
 | **API key** | A key sent in a header or a query parameter. |
 | **OAuth 2 client credentials** | Client ID, secret and **Token URL**. |
 
-A credential has a **Name** (fixed after creation) and **Allowed hosts**, one per line, where `*.example.com` covers subdomains. **Rotate** restarts every connector that uses it. A credential in use cannot be deleted. **Move to a shared credential** moves a connector's own secret into one. Only tenant admins create, rotate or delete credentials.
+A credential has a **Name** (fixed after creation and unique: creating one with a name in use is refused) and **Allowed hosts**, one per line, where `*.example.com` covers subdomains. **Rotate** restarts every connector that uses it. A credential in use cannot be deleted. **Move to a shared credential** moves a connector's own secret into one. Only tenant admins create, rotate or delete credentials.
 
 ## Uploads
 

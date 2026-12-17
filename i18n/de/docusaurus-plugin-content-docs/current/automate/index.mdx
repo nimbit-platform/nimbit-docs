@@ -1,37 +1,39 @@
 ---
 title: "Automatisieren"
 sidebar_position: 1
-description: "Lassen Sie IoT Breeze für Sie handeln: bei einer Bedingung alarmieren, ein anderes System aufrufen, ein Gerät steuern oder einen Bericht nach Zeitplan senden."
+description: "Lassen Sie IoT Breeze für Sie handeln: bei einer Bedingung alarmieren, ein anderes System aufrufen, ein Gerät steuern oder einen Job oder Bericht nach Zeitplan ausführen."
 type: landing
 app:
   routes: ["/automation/rule-designer", "/automation/reports"]
-translated_from: ea8697a3
+translated_from: 515fd96
 ---
 
-Dieser Bereich beantwortet eine Frage: Wie lasse ich die Plattform handeln, ohne dass jemand ein Dashboard beobachtet? Eine Regel reagiert auf eingehende Daten, ein Gerätebefehl reagiert auf eine Person, und ein Bericht läuft nach der Uhr.
+Dieser Bereich beantwortet eine Frage: Wie lasse ich die Plattform handeln, ohne dass jemand ein Dashboard beobachtet? Eine Regel reagiert auf eingehende Daten, ein Gerätebefehl reagiert auf eine Person, und ein geplanter Job oder ein Bericht läuft nach der Uhr.
 
 ```mermaid
 flowchart LR
   D[Daten von Things] --> R[Regel]
   R --> A[Aktionen]
   P[Person] --> C[Gerätebefehl]
-  T[Zeitplan] --> RP[Bericht]
+  T[Zeitplan] --> RP[Job oder Bericht]
   A --> N[Benachrichtigung, E-Mail, Event, Webhook]
   RP --> F[PDF in einem Ordner und in Postfächern]
 ```
 
 ## Verstehen {#understand}
-- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx): was jede Automatisierung tut und die drei verschiedenen Listen von „Aktionen“.
+- [Regeln, Aktionen und Berichte](./rules-actions-reports.mdx): was jede Automatisierung tut und die verschiedenen Listen von „Aktionen“.
 
 ## Umsetzen {#do}
 - [Alarmieren, wenn ein Wert eine Grenze überschreitet](./threshold-alert.mdx): sich selbst benachrichtigen, wenn eine Temperatur über 25 °C steigt.
 - [Einen Befehl an ein Gerät senden](./device-command.mdx): einen MQTT-Befehl definieren und von einer Thing-Seite oder einem Dashboard aus auslösen.
 - [Aus einer Regel ein anderes System aufrufen](./webhook-from-rule.mdx): einer Regel eine Webhook-Aktion hinzufügen.
+- [Eine Regel versionieren, vergleichen und testen](./rule-versions-and-testing.mdx): einen Entwurf veröffentlichen, die Live-Version wählen, eine Regel auf gespeicherten Messwerten wiedergeben.
+- [Aktionen und Destinationen](./actions.mdx): alle Aktionen Ihres Arbeitsbereichs in einer Liste und die gespeicherten Ziele, an die Webhooks senden.
+- [Zeitpläne und Ausführungsprotokoll](./schedules.mdx): Jobs wie eine Event-Zusammenfassung nach Zeitplan ausführen und jede Ausführung sehen.
 - [Einen wöchentlichen PDF-Bericht per E-Mail senden](./weekly-report.mdx): einen Bericht erstellen, planen und Abonnenten hinzufügen.
 - [Checklisten und Wartungspläne](./checklists/index.mdx): Checklisten erstellen, an Things ausfüllen und Wartung nach Zähler, Kalender oder als tägliche Prüfung planen.
 
 ## Nachschlagen {#look-up}
-- [Regelbedingungen und Funktionen](./conditions.mdx): einfache und erweiterte Bedingungen, Operatoren, Fensterfunktionen.
+- [Regelbedingungen und Funktionen](./conditions.mdx): der Baukasten für Bedingungen, seine Messwerte und Vergleiche sowie GRL-Ausdrücke.
 - [Aktionstypen](./action-types.mdx): jede Aktion, die Sie hinzufügen können, danach geordnet, wo Sie sie hinzufügen.
 - [Berichtseinstellungen](./report-settings.mdx): jedes Feld eines Berichts und seines Zeitplans.
-- [Node-RED](./node-red.mdx): der externe Flow-Editor.

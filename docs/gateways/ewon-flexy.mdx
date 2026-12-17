@@ -33,11 +33,13 @@ The topics, client ID rule, payload and limits below are read from the platform.
    | `NIMBIT_MQTT_HOST`, `NIMBIT_MQTT_PORT` | The broker. |
    | `NIMBIT_MQTT_TLS` | `1` when the broker wants TLS, `0` when not. |
    | `NIMBIT_MQTT_USERNAME`, `NIMBIT_MQTT_PASSWORD` | The gateway credential. |
-   | `NIMBIT_MQTT_CLIENT_ID` | The **Client ID prefix**, `<tenant>:gateway:<gateway id>`. You can add `:<suffix>`. |
+   | `NIMBIT_MQTT_CLIENT_ID` | The **Client ID prefix**, `<tenant>:gateway:<gateway id>`. The broker also accepts it followed by `:out`, `:out2`, `:out3` or `:ctl`, and no other client ID. |
    | `NIMBIT_MQTT_TOPIC_PREFIX` | The prefix of every topic. |
    | `NIMBIT_MQTT_TELEMETRY_TOPIC` | One thing's data. Replace `<thing>` with the thing's ID or alternate ID. |
    | `NIMBIT_MQTT_BATCH_TOPIC` | One array for several things. |
    | `NIMBIT_MQTT_STATUS_TOPIC` | The gateway's own health. |
+   | `NIMBIT_MQTT_PRESENCE_TOPIC`, `NIMBIT_MQTT_WILL_PAYLOAD` | The topic and payload of the last will to register at connect. |
+   | `NIMBIT_MQTT_SESSION_MAX_AGE_S` | How long the broker keeps a session, at most 600 seconds. Reconnect cleanly about a minute before. See [Stay online across reconnects](./mqtt-gateway.mdx#stay-online-across-reconnects). |
    | `NIMBIT_MQTT_GATEWAY_ID`, `NIMBIT_MQTT_TENANT` | The IDs inside the topics. |
 
 4. Load the program on the unit. It is expected to connect with MQTT 3.1.1, publish with QoS 1 and no retain, and reconnect with a back-off when the connection drops. On a timer it reads the tags, groups them by device and publishes. Every 5 minutes it sends the gateway's health to the status topic. **Unverified**: how the BASIC commands behave on your firmware.

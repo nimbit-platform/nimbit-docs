@@ -47,7 +47,7 @@ Enrolling replaces every key of the gateway. The gateway keeps its name, namespa
 2. Copy the **Password** or select **Download config**. IoT Breeze shows it once.
 3. Put the new credential on the device or on its replacement.
 
-Logins with the old password are refused at once. A connection that is already open ends within 10 minutes. The gateway keeps its things. Don't run the old and the new unit with the same client ID: two connections with one client ID evict each other. Give each its own `:<suffix>` to run them side by side.
+Logins with the old password are refused at once. A connection that is already open ends within 10 minutes. The gateway keeps its things. Don't run the old and the new unit with the same client ID: two connections with one client ID evict each other. To run them side by side, give one the **Client ID prefix** and the other the prefix followed by `:out`, `:out2`, `:out3` or `:ctl`.
 
 ## Remove a gateway
 
@@ -69,7 +69,11 @@ If the gateway thing can't be deleted along with the gateway, the gateway is gon
 
 ## End every MQTT gateway credential at once
 
-Rotating the tenant's signing key ends the credentials that were signed with the rotated key. MQTT device gateways use the **Primary** key. After you rotate it, every MQTT gateway needs a **New credential**. The same rotation also cuts off every device credential of that key. Do it only when all of them must change; see [Create and rotate device credentials](../connect/credentials.mdx).
+Rotating the tenant's signing key ends the credentials that were signed with the rotated key. MQTT device gateways use the **Primary** key. After you rotate it, every MQTT gateway needs a **New credential**. Do it only when all of them must change; see [Create and rotate device credentials](../connect/credentials.mdx).
+
+:::warning The signing key belongs to the whole tenant
+When you select **Rotate**, IoT Breeze asks **Rotate the signing key?**: every device and gateway that still uses the key, or a token or basic credential signed with it, is rejected until it gets new credentials. That includes every device credential of that key, not only the gateways.
+:::
 
 ## Check that it worked
 

@@ -1,0 +1,84 @@
+---
+title: Eine Box stilllegen oder übergeben
+sidebar_label: Eine Box stilllegen
+description: Eine Periscope-Box aus IoT Breeze entfernen und ihre Schlüssel, Zugangsdaten, Puffer und Konfiguration löschen, bevor sie verkauft, zurückgegeben, verschrottet oder weiterverwendet wird.
+sidebar_position: 8.5
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+translated_from: ea70630
+---
+
+Bevor eine Box verkauft, zurückgegeben, verschrottet oder an einen anderen Standort gebracht wird, entfernen Sie ihr Gateway aus IoT Breeze und löschen, was Periscope auf ihr aufbewahrt. `periscope decommission` löscht Schlüssel, Zugangsdaten, Tokens, gepufferte Werte und Konfiguration in einem Schritt. Das Programm selbst bleibt; die Befehle, die es entfernen, folgen unten.
+
+## Voraussetzungen {#before-you-start}
+
+- Die Berechtigung **Gateway** in IoT Breeze.
+- root-Zugriff auf die Box oder der Benutzer, dem das State-Verzeichnis gehört.
+- Werte, die noch auf der Box warten, werden mitgelöscht. Brauchen Sie sie, lassen Sie die Box die Plattform erreichen, bis ihre Warteschlangen leer sind.
+
+## Schritte {#steps}
+
+1. Entfernen Sie das Gateway in IoT Breeze, wie unter [Gateway widerrufen, ersetzen oder entfernen](../../revoke-and-replace.mdx) beschrieben. Ein Gateway kann sich nicht selbst von der Plattform entfernen. Sobald es entfernt ist, funktionieren seine Schlüssel nicht mehr, sodass sich auch eine Kopie des Schlüssels nicht anmelden kann. Die Things, die es angelegt hat, und ihre Daten bleiben in IoT Breeze, bis Sie sie dort löschen.
+2. Stoppen Sie den Agent und legen Sie ihn still.
+   - **Binary mit systemd**:
+
+     ```sh
+     sudo systemctl stop periscope
+     sudo /opt/periscope/current/periscope decommission -yes -config /etc/periscope/periscope.toml
+     ```
+
+   - **Podman Quadlet oder Docker**: Der Container ist gestoppt, führen Sie den Befehl also in einem einmaligen Container desselben Images auf demselben Volume aus:
+
+     ```sh
+     image=$(sudo podman inspect --format '{{.ImageName}}' periscope)   # before the stop
+     sudo systemctl stop periscope
+     sudo podman run --rm --env-file /etc/periscope/periscope.env \
+       -v /etc/periscope:/etc/periscope:ro -v periscope-state:/var/lib/periscope \
+       "$image" decommission -yes
+     ```
+
+     Mit Docker verwenden Sie `docker` statt `sudo podman` und stoppen den Container mit `docker stop periscope`. Im Container ist `/etc/periscope` schreibgeschützt, daher listet der Befehl `periscope.toml` und `periscope.env` als übrig, mit dem Befehl, der sie auf dem Host entfernt.
+3. Lesen Sie den Bericht. Er listet, was entfernt und was übrig gelassen wurde, jeweils mit dem Befehl, der es entfernt.
+4. Entfernen Sie, was übrig ist:
+
+   | Was | Entfernen mit |
+   | --- | --- |
+   | Das leere State-Verzeichnis | `sudo rmdir /var/lib/periscope` oder `sudo podman volume rm periscope-state` |
+   | Das Binary und seine Unit | `sudo ./install.sh --form binary --uninstall`, dann `sudo rm -rf /opt/periscope` |
+   | Die Quadlet-Unit und das Image | `sudo ./install.sh --uninstall`, dann `sudo podman rmi "$image"` |
+   | `/etc/periscope` | `sudo rm -rf /etc/periscope` |
+   | Die Zeilen des Agents im Journal | `sudo journalctl --rotate && sudo journalctl --vacuum-time=1s` (leert das gesamte archivierte Journal des Hosts) |
+
+Das Löschen einer Datei überschreibt sie nicht: Auf einer SD-Karte oder SSD können die Daten lesbar bleiben. Für eine Box, die Ihre Kontrolle verlässt, löschen oder zerstören Sie zusätzlich den Speicher, oder verwenden Sie von Anfang an eine Festplattenverschlüsselung und verwerfen Sie den Schlüssel.
+
+## Was der Befehl löscht {#what-the-command-deletes}
+
+Alles im State-Verzeichnis: Schlüssel und Identität des Gateways, die Sitzung eines Servicekontos, zwischengespeicherte Zugangsdaten, Benutzer, Sitzungen und Audit-Log der Web-Oberfläche, die in der Oberfläche oder von der Plattform erstellte Konfiguration, nicht gesendete Werte, Snapshots, Vorschläge, Änderungen und die Zuordnung. Danach die Konfigurationsdateien neben `-config`.
+
+Er folgt nie einem symbolischen Link. Er verweigert, solange der Agent läuft, und verweigert ein State-Verzeichnis, das nichts enthält, was Periscope schreibt, etwa einen vertippten Pfad. Bei einer Box, die sich mit einem Servicekonto anmeldet, beendet er zuerst die Sitzung bei der Plattform; ist die Plattform nicht erreichbar, hält er an, bevor er etwas löscht. `-offline` löscht trotzdem, und die Sitzung endet dann mit ihrem Ablauf. Ein zweiter Lauf entfernt nichts mehr.
+
+## Eine Box zurücksetzen und ihre Konfiguration behalten {#reset-a-box-and-keep-its-configuration}
+
+Um die Box am selben Standort weiterzuverwenden, löschen Sie den Zustand, behalten aber die Konfiguration:
+
+```sh
+sudo /opt/periscope/current/periscope decommission -yes -keep-config -config /etc/periscope/periscope.toml
+```
+
+Entfernen Sie zuerst das alte Gateway in IoT Breeze, wie in Schritt 1. Die Box startet dann wie eine neue: [Richten Sie sie](./onboard.mdx) mit einem neuen Code ein.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Der Bericht endet ohne Fehler, und ein zweiter Lauf entfernt nichts. In IoT Breeze ist das Gateway aus **Geräte › Gateways** verschwunden.
+
+## Wenn es nicht klappt {#if-it-doesnt-work}
+
+- **Der Befehl verweigert, weil das State-Verzeichnis belegt ist**: Der Agent läuft noch. Stoppen Sie ihn zuerst.
+- **Er hält an, weil die Plattform nicht erreichbar ist**: Prüfen Sie die Verbindung der Box oder fügen Sie `-offline` hinzu.
+- **Er findet keine Konfigurationsdatei**: Dann löscht er keine Konfiguration. Nennen Sie die Datei mit `-config`.
+
+## Verwandte Seiten {#related}
+
+- [Eine Box ersetzen](./replace-a-box.mdx) · [Was Periscope auf der Box aufbewahrt](./state-and-backup.mdx)
+- [Kommandozeilen-Referenz](../commands.mdx#decommission)

@@ -5,8 +5,10 @@ type: reference
 sidebar_position: 9
 app:
   routes: ["/access/roles"]
-translated_from: 0200b9f
+translated_from: ccb9ca8
 ---
+
+import Screenshot from "@site/src/components/Screenshot";
 
 Die Berechtigungen der vier Systemrollen in jedem Tenant, je Ressourcentyp. Rollen legen fest, welche Art von Aktion erlaubt ist. [Gruppen](./access.mdx) legen fest, auf welchen Things.
 
@@ -22,6 +24,14 @@ Die Berechtigungen der vier Systemrollen in jedem Tenant, je Ressourcentyp. Roll
 
 Ein Strich bedeutet, dass die Rolle auf diese Ressource keine Berechtigung hat. Die Ressourcennamen sind so geschrieben, wie die Berechtigungsmatrix unter **Personen & Zugriff › Rollen** sie zeigt. Systemrollen lassen sich nicht ändern. Ein Benutzer mit mehreren Rollen hat alle ihre Berechtigungen zusammen.
 
+<Screenshot
+  page="administer/roles"
+  id="01-matrix"
+  route="/access/roles"
+  state="The Viewer system role open: the permission matrix with Create, Read, Update, Delete and Execute columns, read-only"
+  alt="Die Berechtigungsmatrix einer Systemrolle"
+/>
+
 ## Things und Modelle {#things-and-models}
 
 | Ressource | Administrator | Manager | Modellierer | Viewer |
@@ -34,15 +44,16 @@ Ein Strich bedeutet, dass die Rolle auf diese Ressource keine Berechtigung hat. 
 | Ressourcenhierarchie | `crudx` | `crudx` | `crudx` | `r` |
 | Geräteauthentifizierung | `crudx` | `r` | `crudx` | `r` |
 | Abonnement | `crudx` | `crudx` | `crudx` | `r` |
-| Aas (Verwaltungsschale) | `ru` | `r` | – | `r` |
-| Passport (Produktlinks) | `ru` | `r` | – | – |
+| Verwaltungsschale | `ru` | `r` | – | `r` |
+| Produktlink | `ru` | `r` | – | – |
+| Sperren | `crd` | `cr` | – | `r` |
 
 ## Dashboards, Daten und Dateien {#dashboards-data-and-files}
 
 | Ressource | Administrator | Manager | Modellierer | Viewer |
 | --- | --- | --- | --- | --- |
 | Dashboard | `crudx` | `crudx` | `crudx` | `r` |
-| Abfrage | `crudx` | `crudx` | `crudx` | `crud` |
+| Abfrage | `crudx` | `crudx` | `crudx` | `r` |
 | Canvas | `crudx` | `crudx` | `crudx` | `r` |
 | Bericht | `crudx` | `r` | `crudx` | `r` |
 | Datei | `crudx` | `crudx` | `crud` | `r` |
@@ -70,6 +81,9 @@ Ein Strich bedeutet, dass die Rolle auf diese Ressource keine Berechtigung hat. 
 | VNC-Server | `crudx` | `crudx` | `crudx` | `rx` |
 | Knowledge | `crudx` | `crudx` | `crudx` | `rx` |
 | Kontext | `crudx` | – | – | – |
+| Aktionsanfrage | `rux` | `rx` | – | `r` |
+| Checklisten-Vorlage | `crudx` | `cru` | – | `r` |
+| Checkliste | `crudx` | `crux` | – | `cr` |
 
 ## Personen, Zugriff und Tenant {#people-access-and-tenant}
 
@@ -81,14 +95,15 @@ Ein Strich bedeutet, dass die Rolle auf diese Ressource keine Berechtigung hat. 
 | Organisation | `crudx` | `crudx` | `r` | `r` |
 | Rolle | `crudx` | `r` | `r` | `r` |
 | Tenant | `rudx` | `r` | `r` | `r` |
-| Theme | `crudx` | – | – | – |
 | API-Client | `crudx` | – | – | – |
-| ApiKey | `crud` | – | `c` | – |
-| ServiceAccount | `crud` | – | – | – |
-| Gateway | `crud` | – | – | – |
+| API-Schlüssel | `crud` | – | `c` | – |
+| Dienstkonto | `crud` | – | – | – |
+| Gateway | `crud` | `r` | `r` | `r` |
+| Gateway-Release | `cru` | – | – | – |
+| Gateway-Konfiguration | `rux` | – | – | – |
 | Prüfprotokoll | `r` | – | – | – |
 
-Die Berechtigungsliste enthält außerdem Property Set, Zeitfolgen, Widget, Konto und Regelversion. Keine Systemrolle hat Berechtigungen darauf.
+Die Berechtigungsliste enthält außerdem Eigenschaftssatz, Zeitreihen, Widget, Konto und Regelversion. Keine Systemrolle hat Berechtigungen darauf.
 
 ## Was die Buchstaben bei manchen Ressourcen bedeuten {#what-the-letters-mean-for-some-resources}
 
@@ -99,19 +114,24 @@ Die Berechtigungsliste enthält außerdem Property Set, Zeitfolgen, Widget, Kont
 | Knowledge | `r` liest den Knowledge-Graphen und seine Dokumente. `c`, `u` und `d` erstellen, ändern und löschen Datensätze und die Knowledge-Einrichtung. `x` fragt NimBit AI und nutzt die MCP-Tools. |
 | Vorfall | `c` erstellt einen Vorfall von Hand. `x` löst Vorfälle auf und führt sie zusammen. Nur Administrator darf löschen. |
 | Vorfallsrichtlinie | Dieselben Buchstaben, für die Richtlinien und Automatisierungen, die Vorfälle eröffnen, und für Vorfallsstatus, Lösungsgründe und eigene Felder. |
-| ApiKey | `c` erstellt einen Schlüssel, `r` listet die Schlüssel des Tenants, `u` ändert einen Schlüssel oder die Schlüsselrichtlinie, `d` widerruft einen Schlüssel. Das `c` des Modellierers gilt für persönliche Schlüssel. |
-| Gateway | `r` listet Gateways und ihre Schlüssel, `c` erstellt eines, `u` stellt einen Onboarding-Code aus oder widerruft einen Schlüssel, `d` entfernt eines. |
+| API-Schlüssel | `c` erstellt einen Schlüssel, `r` listet die Schlüssel des Tenants, `u` ändert einen Schlüssel oder die Schlüsselrichtlinie, `d` widerruft einen Schlüssel. Das `c` des Modellierers gilt für persönliche Schlüssel. |
+| Gateway | `r` listet Gateways, ihre Schlüssel und die Gateway-Releases, `c` erstellt eines, `u` stellt einen Onboarding-Code aus oder widerruft einen Schlüssel, `d` entfernt eines. |
+| Gateway-Release | `c` erstellt einen Rollout, `r` liest Rollouts, `u` startet, pausiert, setzt fort und bricht einen ab. Ein Rollout wird nie gelöscht. |
+| Gateway-Konfiguration | `r` liest die Konfigurationsversionen eines Gateways und ihre Unterschiede, `u` legt eine Version an, `x` gibt eine frei. |
+| Sperren | `c` setzt eine Sperre (Lockout) an einem Thing, das Sie lesen können, und entfernt Ihre eigene. `r` liest den Sperrverlauf eines Things. `d` entfernt die Sperre einer anderen Person. Die aktiven Sperren eines Things sieht jeder, der das Thing lesen kann. |
+| Checklisten-Vorlage | `c` erstellt eine Vorlage und veröffentlicht eine Version, `r` liest Vorlagen und Zuweisungen, `u` bearbeitet und veröffentlicht einen Entwurf, `d` entfernt eine Zuweisung, `x` archiviert eine Vorlage. |
+| Checkliste | `c` startet, füllt und reicht Ihren eigenen Durchlauf ein, `r` liest Durchläufe (Sie müssen auch das Thing lesen können), `x` macht einen Durchlauf ungültig oder ersetzt ihn. |
 
 ## Hinweise zu den Systemrollen {#notes-on-the-system-roles}
 
 | Rolle | Hinweis |
 | --- | --- |
-| **Administrator** | Einzige Rolle mit Einladung, Theme, ApiKey, ServiceAccount, Gateway, Datenlöschung und Prüfprotokoll. Hat keine Erstellen-Berechtigung für Benutzer und Tenant; Personen kommen über Einladungen dazu. |
-| **Manager** | Liest Berichte, kann sie aber nicht erstellen oder ändern. Bearbeitet Vorfälle und liest Vorfallsrichtlinien. |
-| **Modellierer** | Hat keine Berechtigung für Regel, Ziel, Arbeit, Vorfall, Aas oder Passport. Aas oder Passport vergeben Sie ausdrücklich über eine benutzerdefinierte Rolle. |
-| **Viewer** | Dashboards sind schreibgeschützt: Ein Viewer kann sie nicht erstellen oder ändern. Darf Vorfälle erstellen, Aktionen ausführen, VNC-Verbindungen öffnen und NimBit AI fragen. Behält `crud` auf Abfrage. |
+| **Administrator** | Einzige Rolle mit Einladung, API-Schlüssel (außer dem `c` des Modellierers), Dienstkonto, Datenlöschung, Prüfprotokoll, Gateway-Release und Gateway-Konfiguration, und die einzige, die Gateways ändern darf. Hat keine Erstellen-Berechtigung für Benutzer und Tenant; Personen kommen über Einladungen dazu. |
+| **Manager** | Liest Berichte, kann sie aber nicht erstellen oder ändern. Bearbeitet Vorfälle und liest Vorfallsrichtlinien. Baut Checklisten-Vorlagen, kann sie aber nicht löschen oder archivieren. Liest Gateways. |
+| **Modellierer** | Hat keine Berechtigung für Regel, Ziel, Arbeit, Vorfall, Verwaltungsschale, Produktlink, Sperren oder Checklisten. Vergeben Sie sie über eine benutzerdefinierte Rolle. Liest Gateways. |
+| **Viewer** | Dashboards und gespeicherte Abfragen sind schreibgeschützt: Ein Viewer kann sie nicht erstellen oder ändern. Darf Vorfälle erstellen, Aktionen ausführen, VNC-Verbindungen öffnen, NimBit AI fragen und Checklisten ausfüllen. Liest Gateways. |
 
-Ältere Installationen zeigen möglicherweise auch Rollen aus einer früheren Benutzerverwaltung, etwa **System Admin**, **Invitation** oder **Theme Designer**. Sie erscheinen als benutzerdefinierte Rollen. **System Admin** hat wie **Administrator** `ru` auf Aas und Passport.
+Ältere Installationen zeigen möglicherweise auch Rollen aus einer früheren Benutzerverwaltung, etwa **System Admin** oder **Invitation**. Sie erscheinen als benutzerdefinierte Rollen. Die Berechtigung Theme ist stillgelegt: Keine Rolle hat sie, und sie steht nicht mehr in der Matrix.
 
 ## Benutzerdefinierte Rollen {#custom-roles}
 
@@ -121,8 +141,6 @@ Die Berechtigungsliste enthält außerdem Property Set, Zeitfolgen, Widget, Kont
 | Vergabe | Sie können nur Berechtigungen ankreuzen, die Sie selbst haben. Die anderen sind gesperrt. |
 | Ändern oder löschen | Nur ein Mitglied, das alle Berechtigungen der Rolle hat, kann sie ändern oder löschen. |
 | Löschen | Benutzer, die die Rolle hatten, verlieren ihre Berechtigungen. |
-
-{/* TODO(product): The Viewer role keeps crud on Query (QueryConfig). Is that intended now that Viewer dashboards are read-only? */}
 
 ## Verwandte Seiten {#related}
 

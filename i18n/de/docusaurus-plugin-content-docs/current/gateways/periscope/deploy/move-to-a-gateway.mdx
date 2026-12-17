@@ -6,7 +6,7 @@ sidebar_position: 7
 type: how-to
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 Stellen Sie eine Box, die sich als Benutzer mit E-Mail und Passwort anmeldet, auf ein Gateway um, das sich mit eigenem Schlüssel anmeldet. Die Box erscheint dann unter **Gateways** mit einem Status und sendet mit Zugangsdaten, die auf ihre eigenen Things beschränkt sind. Den Unterschied beschreibt [Wie Periscope funktioniert](../how-periscope-works.mdx#is-a-periscope-instance-a-gateway).
@@ -45,7 +45,7 @@ Stellen Sie eine Box, die sich als Benutzer mit E-Mail und Passwort anmeldet, au
 | Kein Zustand. | Eine Zustandsmeldung alle `agent.health_interval`. |
 | Die Platzierung in Contexus wird nach einem Anwenden gesendet. | Sie wird nicht gesendet. Das Token eines Gateways gilt nur für das Plattform-Backend. |
 
-Neue Things erhalten neue IDs, ihre Historie beginnt also leer. Räumen Sie die alten Things auf, wie in [Eine Box aktualisieren](./upgrade.mdx#clean-up-the-old-things) beschrieben.
+Neue Things erhalten neue IDs, ihre Historie beginnt also leer. Entfernen Sie die alten Things in IoT Breeze, sobald die neuen die benötigten Daten haben.
 
 {/* TODO(product): Is there a supported way to keep the existing things and their history, for example choosing a namespace equal to agent.name and assigning the existing things to the gateway? Does the box then link them instead of creating duplicates? */}
 

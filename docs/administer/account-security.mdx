@@ -1,0 +1,75 @@
+---
+title: Your password, passkeys and second factor
+sidebar_label: Your account security
+description: Change your password, add a passkey, turn on two-step verification and keep recovery codes, from your own account settings.
+type: how-to
+sidebar_position: 5.7
+app:
+  routes: ["/user-settings"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Keep your own sign-in safe: change your password, sign in with a passkey instead of a password, or ask for a code from an authenticator app at every sign-in. Every member can do this for their own account. To make a second factor compulsory for everyone, see [Require a second factor](./sign-in-security.mdx).
+
+## Before you start
+
+- Open your account settings: select your name at the bottom of the sidebar, then your name at the top of the menu that opens. The page is **User Settings**.
+- Your password, passkeys and two-step verification are kept on the shared NimBit sign-in page, so they work on every tenant you belong to. The buttons below take you there, and the sign-in page brings you back.
+- Changing your passkeys or two-step verification asks you to sign in again first if your sign-in is too old.
+
+<Screenshot
+  page="administer/account-security"
+  id="01-user-settings"
+  route="/user-settings"
+  state="User Settings: Profile with name and email, the Password, Passkeys and Two-step verification cards with their buttons, API keys and connected apps with one key"
+  alt="User Settings with the Password, Passkeys and Two-step verification cards"
+/>
+
+## Change your password
+
+1. On the **Password** card, select **Change password**.
+2. Enter your current password, then the new one twice. The page shows the rules a new password must meet, for example **At least 8 characters**.
+3. Save. You are signed out on every other browser and device.
+
+## Add a passkey
+
+A passkey signs you in with your fingerprint, face or screen lock, on this device or through a password manager. It never asks for a code.
+
+1. On the **Passkeys** card, select **Manage passkeys**.
+2. Select **Add a passkey**. Optional: give it a name, for example `Work laptop`.
+3. Confirm with your device.
+
+On the same page you can **Rename** or **Delete** a passkey.
+
+## Turn on two-step verification
+
+With two-step verification, signing in with your password or an email code also asks for a 6-digit code from an authenticator app.
+
+1. On the **Two-step verification** card, select **Manage two-step verification**.
+2. Select **Set up an authenticator app**.
+3. Scan the QR code with your authenticator app, or type in the key. The QR code and key are shown only once.
+4. Enter the 6-digit code the app shows and select **Confirm and turn on**.
+5. Save the **Recovery codes** somewhere safe, such as a password manager, then select **I saved them**.
+
+:::warning Keep your recovery codes
+The recovery codes are shown only now. Each code works once, if you lose access to your authenticator app. Using one turns two-step verification off, so you can set it up again.
+:::
+
+The page shows how many recovery codes you have left. **Make new recovery codes** replaces them; the old ones stop working. **Turn off two-step verification** asks for a current code from your app, and your recovery codes stop working.
+
+## Check that it worked
+
+- The **Two-step verification** page shows the authenticator app with the date you set it up.
+- Your next sign-in asks for a code from the app, or signs you in with your passkey.
+
+## If it doesn't work
+
+- **You lost your phone and your recovery codes**: ask a tenant admin to use **Reset second factor** on your user page (see [Users, groups and roles](./access.mdx#where-you-see-a-user)). If the admin is told that only a NimBit platform operator can reset it, contact NimBit support.
+- **The Passkeys card is missing**: passkeys are turned off on your installation.
+- **"Your sign-in is too old to change this"**: select **Sign in again**, then retry.
+- **Adding a passkey says your account already has a passkey or an authenticator app**: sign in with it first, then add the new passkey.
+
+## Related
+
+- [Require a second factor](./sign-in-security.mdx) · [Create an API key](./api-key.mdx)

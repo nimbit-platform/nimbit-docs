@@ -6,14 +6,17 @@ type: landing
 app:
   routes: ["/monitor/canvas", "/monitor/canvas/:id"]
   tour: canvas
-translated_from: be26cb0
+translated_from: b1588d9
 ---
 
 import TourLink from "@site/src/components/TourLink";
+import Screenshot from "@site/src/components/Screenshot";
 
 Ein Canvas ist eine Zeichnung Ihrer Anlage oder Maschine mit Live-Werten. Sie platzieren Werte, Gauges, Diagramme, Formen und Prozesssymbole, binden sie an Things, und Betrachter sehen sie sich aktualisieren, sobald Geräte melden. Canvases öffnen Sie unter **Überwachung › Canvas**.
 
 <TourLink id="canvas" />
+
+<Screenshot page="visualize/canvas/index" id="01-canvas-list" route="/monitor/canvas" state="Canvas list with several canvases of kind Monitoring and P&ID, one of them Managed by Nimbit" alt="Die Canvas-Liste unter Monitoring › Canvas" />
 
 ```mermaid
 flowchart LR
@@ -33,6 +36,7 @@ flowchart LR
 - [Zustand durch Farbe, Icon und Bewegung zeigen](./states-and-colors.mdx): Störungen auf einen Blick erkennbar machen.
 - [Aktionen aus einem Canvas ausführen](./actions.mdx): Schaltflächen, die einen Befehl senden, ein Canvas öffnen oder das Thing wechseln.
 - [Ein Canvas auf ein Dashboard legen](./embed-a-canvas.mdx): ein Canvas neben anderen Widgets zeigen.
+- [Ein Canvas auf einem Wanddisplay zeigen](./wall-display.mdx): ein Canvas im Vollbild auf einem gemeinsamen Monitor, nur zum Ansehen und ohne Bildschirmschoner.
 
 ## Nachschlagen {#look-up}
 - [Referenz des Canvas-Editors](./editor-reference.mdx): jedes Werkzeug, Element, jede Bindungsoption und Aktionsart.

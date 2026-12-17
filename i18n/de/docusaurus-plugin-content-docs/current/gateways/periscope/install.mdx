@@ -1,43 +1,59 @@
 ---
 title: "Periscope installieren und die erste Quelle streamen"
 sidebar_label: Installieren und erste Quelle streamen
-description: Periscope auf einer Edge-Box installieren, per Onboarding-Code als Gateway verbinden, eine Quelle erkennen, anwenden und Werte in IoT Breeze sehen.
+description: Ein signiertes Periscope-Release prüfen, auf einer Edge-Box starten, per Onboarding-Code als Gateway verbinden, eine Quelle erkennen, anwenden und Werte in IoT Breeze sehen.
 type: tutorial
 sidebar_position: 2
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
 
-In etwa 30 Minuten haben Sie Periscope auf einer Edge-Box laufen, als Gateway mit IoT Breeze verbunden, mit einer Quelle, die erkannt, bestätigt wurde und Werte streamt.
+In etwa 30 Minuten haben Sie Periscope in einem Container auf einer Edge-Box laufen, als Gateway mit IoT Breeze verbunden, mit einer Quelle, die erkannt, bestätigt wurde und Werte streamt.
 
 :::info Was Sie brauchen
-- Eine Linux-Box neben Ihrer Anlage, die die URL der Plattform über HTTPS erreicht, und die Quelle, die Sie lesen wollen (eine SPS, ein OPC-UA-Server oder ein Broker). Um es ohne Anlage auszuprobieren, starten Sie einen Simulator: `periscope sim`, siehe [Kommandozeilen-Referenz](./commands.mdx#sim).
+- Eine Linux-Box mit Docker neben Ihrer Anlage, die die URL der Plattform über HTTPS erreicht, und die Quelle, die Sie lesen wollen (eine SPS, ein OPC-UA-Server oder ein Broker). Um es ohne Anlage auszuprobieren, starten Sie einen Simulator: `periscope sim`, siehe [Kommandozeilen-Referenz](./commands.mdx#sim).
 - Die Berechtigung **Gateway** in IoT Breeze (die eingebaute Rolle **Administrator** hat sie).
-- Docker oder die Möglichkeit, einen systemd-Dienst zu installieren.
-- Das Periscope-Paket (Container-Image oder Binary). Fordern Sie es beim NimBit-Support unter [info@nimbit.de](mailto:info@nimbit.de) an; Sie erhalten den Image-Namen und die zu verwendende Version.
+- Vom NimBit-Support, über einen einmaligen Download-Link: das Periscope-Release (Image-Name, Version und Image-Digest) und das CA-Bundle Ihrer Plattform, `cell-ca.pem`. Schreiben Sie an [info@nimbit.de](mailto:info@nimbit.de).
+- cosign 3 oder neuer auf dem Rechner, auf dem Sie das Release prüfen.
 :::
 
 ## 1. Das Gateway in IoT Breeze hinzufügen {#1-add-the-gateway-in-iot-breeze}
 
-Tun Sie das zuerst: Den Onboarding-Code brauchen Sie in Schritt 3. Folgen Sie [Gateway hinzufügen](../add-a-gateway.mdx), bis IoT Breeze den Code zeigt, und kopieren Sie ihn. Er wird nur einmal angezeigt und beginnt mit `ONB-`. Seine Standardgültigkeit beträgt 24 Stunden.
+Tun Sie das zuerst: Den Onboarding-Code brauchen Sie in Schritt 5. Folgen Sie [Gateway hinzufügen](../add-a-gateway.mdx), bis IoT Breeze den Code zeigt, und kopieren Sie ihn. Er wird nur einmal angezeigt und beginnt mit `ONB-`. Seine Standardgültigkeit beträgt 24 Stunden.
 
-## 2. Periscope installieren {#2-install-periscope}
+## 2. Das Release prüfen {#2-check-the-release}
 
-Periscope ist ein statisches Linux-Binary, das auch als Container läuft. Schreiben Sie zuerst eine minimale Konfiguration, damit der Agent etwas zu lesen hat. Speichern Sie sie als `/etc/periscope/periscope.toml`:
+Prüfen Sie die Signatur des Images, bevor Sie es starten. Die Identität legt den Release-Build von NimBit auf Ihre Version fest:
+
+```sh
+cosign verify <periscope-image>:v<version> \
+  --certificate-identity 'https://github.com/nimbit-platform/nimbit/.github/workflows/periscope-release-build.yml@refs/tags/v<version>' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+cosign gibt den geprüften Digest aus. Er muss mit dem Digest vom NimBit-Support übereinstimmen. Ab jetzt starten Sie das Image über diesen Digest, nie über ein Tag. Mehr unter [Periscope sicher aktualisieren](./deploy/updates-and-signed-releases.mdx).
+
+## 3. Die Konfiguration schreiben {#3-write-the-configuration}
+
+Kopieren Sie das CA-Bundle nach `/etc/periscope/cell-ca.pem`. Speichern Sie dann dies als `/etc/periscope/periscope.toml`:
 
 ```toml
 [agent]
-name = "werk-altena-01"            # names this agent; the gateway's namespace prefixes thing IDs
+name = "werk-altena-01"
 
 [ocb]
 url     = "https://nimbit.example.com"
+ca      = "/etc/periscope/cell-ca.pem"
 gateway = true
 mode    = "confirm"
 mount   = "lenneform/werk-altena"
 levels  = ["site", "area", "line"]
+
+[server]
+token = "${PERISCOPE_SERVER_TOKEN}"
 
 [[inputs.opcua]]
 alias    = "press-shop"
@@ -45,20 +61,28 @@ endpoint = "opc.tcp://192.168.10.20:4840"
 include  = ["Machines/**"]
 
 [[outputs.tsflux_stream]]
+url = "https://nimbit.example.com:8301"
 ```
 
-Ersetzen Sie `url` durch die Adresse Ihrer Plattform. Für eine andere Art von Quelle nehmen Sie die passende Seite, zum Beispiel [Eine Siemens-S7-SPS lesen](./s7.mdx). Der eigene `mount` eines Eingangs und, bei einem Gateway, sein Namespace sind Teil der Identität jedes Things. Der `mount` unter `[ocb]` legt fest, wo die Things in Ihrer Hierarchie liegen. Wählen Sie sie vor dem ersten Anwenden.
+Ersetzen Sie beide URLs durch die Adresse Ihrer Plattform. Für eine andere Art von Quelle verwenden Sie die passende Seite, etwa [Eine Siemens-S7-SPS lesen](./s7.mdx). Der `mount` eines Eingangs und der Namespace des Gateways sind Teil der Identität jedes Things, und `mount` unter `[ocb]` legt fest, wo die Things in Ihrer Hierarchie liegen. Wählen Sie sie vor dem ersten Anwenden.
 
-Starten Sie den Agent als Container:
+Mit dem Token melden Sie sich an der Web-Oberfläche an. Erzeugen Sie eines und legen Sie es in die Umgebungsdatei:
 
 ```sh
-docker run -d --name periscope --restart unless-stopped \
-  -v /etc/periscope:/etc/periscope:ro \
-  -v periscope-state:/var/lib/periscope \
-  -p 8400:8400 <periscope-image>:<version>
+echo "PERISCOPE_SERVER_TOKEN=$(openssl rand -base64 32)" | sudo tee /etc/periscope/periscope.env
+sudo chmod 600 /etc/periscope/periscope.env
 ```
 
-Ersetzen Sie `<periscope-image>:<version>` durch das Image und die Version, die Ihnen der NimBit-Support genannt hat. Um ihn stattdessen als systemd-Dienst zu betreiben, siehe [Kommandozeilen-Referenz](./commands.mdx#run-as-a-systemd-service).
+## 4. Periscope starten {#4-start-periscope}
+
+```sh
+docker run -d --name periscope --restart unless-stopped --stop-timeout 40 \
+  -v /etc/periscope:/etc/periscope:ro \
+  -v periscope-state:/var/lib/periscope \
+  --env-file /etc/periscope/periscope.env \
+  -p 127.0.0.1:8400:8080 \
+  <periscope-image>@sha256:<digest>
+```
 
 Prüfen Sie die Installation und die Datei:
 
@@ -67,19 +91,17 @@ docker exec periscope periscope version
 docker exec periscope periscope validate -config /etc/periscope/periscope.toml -offline
 ```
 
-`validate` endet mit `configuration is valid`. Der Agent legt seinen Zustand in `/var/lib/periscope` ab. Halten Sie dieses Verzeichnis auf einem Volume und sichern Sie es. Diese Seite ist für einen ersten Versuch. Für eine Box im Produktivbetrieb nutzen Sie [Periscope bereitstellen](./deploy/index.mdx): Voraussetzungen, Betrieb als Dienst, Upgrades und Austausch einer Box.
+`validate` endet mit `configuration is valid`. Der Agent hält seinen Zustand im Volume `periscope-state`; behalten und sichern Sie es. Diese Seite ist für einen ersten Versuch. Für eine Produktiv-Box verwenden Sie [Periscope bereitstellen](./deploy/index.mdx).
 
-## 3. Die Box mit dem Onboarding-Code verbinden {#3-connect-the-box-with-the-onboarding-code}
-
-Führen Sie den Befehl `enroll` auf der Box aus:
+## 5. Die Box mit dem Onboarding-Code verbinden {#5-connect-the-box-with-the-onboarding-code}
 
 ```sh
 docker exec periscope periscope enroll -code ONB-XXXX-XXXX-XXXX-XXXX
 ```
 
-Die Box erzeugt ihr eigenes Schlüsselpaar, löst den Code ein und behält die IDs des Gateways. Sie gibt den Namespace des Gateways und das Gateway-Thing aus. Der Code ist nun verbraucht, und die Box hält kein Passwort. Die Einrichtungsseite der Box nimmt den Code ebenfalls an, wie [Gateway hinzufügen](../add-a-gateway.mdx) beschreibt.
+Die Box erzeugt ihr eigenes Schlüsselpaar, löst den Code ein und behält die IDs des Gateways. Sie gibt den Namespace des Gateways und das Gateway-Thing aus. Der Code ist nun verbraucht, und die Box hält kein Passwort.
 
-Der Agent lädt seine Datei selbstständig neu; um sicherzugehen, führen Sie `docker restart periscope` aus. Der Agent fragt zuerst die Plattform nach dem Datensatz des Gateways und erkennt, bis sie antwortet, nichts. In IoT Breeze zeigt das Gateway innerhalb von etwa 5 Minuten **Online**, wenn seine erste Zustandsmeldung eintrifft.
+Starten Sie den Agent mit `docker restart periscope` neu. Er fragt die Plattform zuerst nach dem Eintrag des Gateways und erkennt nichts, bis sie antwortet. In IoT Breeze zeigt das Gateway innerhalb von etwa 5 Minuten **Online**, wenn seine erste Zustandsmeldung eintrifft.
 
 <Screenshot
   page="gateways/install"
@@ -89,9 +111,7 @@ Der Agent lädt seine Datei selbstständig neu; um sicherzugehen, führen Sie `d
   alt="Die Gateway-Liste mit dem neuen Gateway im Status Online"
 />
 
-## 4. Die Quelle erkennen {#4-discover-the-source}
-
-Starten Sie eine Erkennung:
+## 6. Die Quelle erkennen {#6-discover-the-source}
 
 ```sh
 docker exec periscope periscope discover
@@ -110,13 +130,21 @@ thing      Press1        PressType     proposed  -
 
 `ERROR` ist leer, wenn der Eingang seine Quelle lesen konnte. Zeigt er einen Fehler, sehen Sie am Ende der Seite Ihrer Quelle nach.
 
-## 5. Bestätigen und anwenden {#5-confirm-and-apply}
+## 7. Bestätigen und anwenden {#7-confirm-and-apply}
 
-Öffnen Sie `http://<box>:8400/ui/proposals`, benennen Sie generierte Namen um und wählen Sie **Confirm all proposed** und dann **Apply now**. Die Status wechseln zu `applied`. Einzelheiten stehen unter [Periscope-Erkennungen freigeben](./approve-discoveries.mdx).
+Die Web-Oberfläche lauscht nur im Container. Starten Sie den Begleit-Container, der sie weiterleitet, und öffnen Sie dann einen Tunnel von Ihrem Laptop:
+
+```sh
+docker run --rm -d --name periscope-ui --network "container:periscope" \
+  alpine/socat TCP-LISTEN:8080,fork,reuseaddr TCP:127.0.0.1:8400
+ssh -L 8400:127.0.0.1:8400 <box>     # on your laptop
+```
+
+Öffnen Sie `http://localhost:8400/ui/proposals` und melden Sie sich mit dem Token aus `periscope.env` an. Benennen Sie generierte Namen um und wählen Sie **Confirm all proposed** und dann **Apply now**. Die Status wechseln zu `applied`. Einzelheiten stehen unter [Periscope-Erkennungen freigeben](./approve-discoveries.mdx). Stoppen Sie den Begleit-Container mit `docker stop periscope-ui`, wenn Sie fertig sind.
 
 Öffnen Sie in IoT Breeze den Tab **Things** des Gateways. Die Things, die Periscope angelegt hat, sind dort aufgelistet.
 
-## 6. Die Werte sehen {#6-see-the-values}
+## 8. Die Werte sehen {#8-see-the-values}
 
 Öffnen Sie eines der Things aus dem Tab **Things** des Gateways. Seine neuesten Werte erscheinen innerhalb von ein bis zwei Minuten. Öffnen Sie dann den Tab **Zustand** des Gateways: Die Karte **Datenverkehr** zeigt **Nachrichten pro Minute** und **Aktive Things** über null und **Verworfen pro Minute** bei 0.
 
@@ -124,11 +152,11 @@ Um auch von der Box aus zu prüfen, siehe [Prüfen, ob Daten angekommen sind](./
 
 ## Was Sie gebaut haben {#what-you-built}
 
-Periscope läuft auf Ihrer Box als Gateway Ihrer Organisation. Es hat eine Quelle erkannt, Sie haben das vorgeschlagene Modell freigegeben, und nun streamt es die Werte. IoT Breeze zeigt Zustand und Datenverkehr des Gateways.
+Periscope läuft auf Ihrer Box als Gateway Ihrer Organisation, aus einem Release, das Sie geprüft haben. Es hat eine Quelle erkannt, Sie haben das vorgeschlagene Modell freigegeben, und nun streamt es die Werte. IoT Breeze zeigt Zustand und Datenverkehr des Gateways.
 
 ## Weiter {#next}
 
 - [Periscope-Erkennungen freigeben](./approve-discoveries.mdx) und weitere Quellen verbinden: [OPC UA](./opc-ua.mdx), [Modbus](./modbus.mdx), [S7](./s7.mdx), [Sparkplug B und MQTT](./sparkplug-and-mqtt.mdx), [HTTP](./http.mdx)
-- [Werte transformieren, bevor sie die Edge verlassen](./processors.mdx)
-- [Periscope bereitstellen](./deploy/index.mdx): Voraussetzungen, Betrieb als Dienst, Upgrades und Austausch einer Box
+- [Namen und Einheiten von Periscope vorschlagen lassen](./suggest-names.mdx)
+- [Periscope bereitstellen](./deploy/index.mdx): Voraussetzungen, Quadlet oder Dienst, Upgrades und Austausch einer Box
 - [Zustand und Datenverkehr von Gateways prüfen](../fleet-health.mdx)

@@ -1,0 +1,111 @@
+---
+title: Actions and destinations
+sidebar_position: 5.5
+description: Find every action of your workspace in one list, see its last result, and keep webhook addresses and logins in destinations.
+type: how-to
+app:
+  routes: ["/automation/actions", "/automation/actions/destinations"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+**Automation › Actions** lists every action in your workspace, wherever it lives: on an event type, a thing type, a thing, a rule, an incident automation or a scheduled job. The **Destinations** tab holds the addresses and logins that webhook actions send through. What each action type does is in [Action types](./action-types.mdx).
+
+## Before you start
+
+- Permission to read actions. Without it, **Actions** is not in the menu.
+- For destinations: permission to read destinations to see them, to create or update them to change them, and the Execute permission for destinations to send through one. See [Roles and permissions](../administer/roles.mdx).
+
+## Read the list
+
+Each row shows:
+
+| Column | Meaning |
+| --- | --- |
+| **Name** | The action. A rule step reads as the rule and the step. |
+| **Type** | The action type, for example **Email** or **Webhook**. |
+| **Lives in** | Where the action is kept: **Event type**, **Thing type**, **Thing**, **Rule**, **Incident automation**, **Scheduled job**, **Tenant (canvases)** or **Not attached**. |
+| **Used in** | Where the action is used. |
+| **Last result** | How the last run ended, with its time. Below a failed run, the error text. |
+| **Started by** | What started the last run, for example **Rule**, **Event**, **Schedule** or **Manual**. |
+| **On** | Whether the action runs. A rule's step is switched on and off in the rule designer. |
+
+**Last result** reads:
+
+| Result | Meaning |
+| --- | --- |
+| **Sent** | The action ran. |
+| **Failed** | The run was made and failed. The error text says why. |
+| **Blocked** | IoT Breeze refused the run before it was sent, for example **Too many runs in a short time**, **A second factor was needed** or **The cooldown was still running**. A webhook that was refused shows **Refused**. |
+| **Held** | A rule held the run back: its reminder interval had not passed, the thing was acted on very recently, the alert was acknowledged, or the run was combined into a grouped send. See [Remind and combine in rules](./action-types.mdx#remind). |
+| **Running** | The run has started. |
+| **Not run yet** | The action never ran. |
+| **Off · does not run** | The action is switched off. |
+
+Filter by **Type**, **On / off**, **Last result**, **Lives in** and **Login**. The shortcuts above the list show how many actions are **not attached** and how many webhooks log in **with own credentials**. If your workspace has very many actions, the list shows only the first ones, and search and filters look only at these.
+
+<Screenshot
+  page="automate/actions"
+  id="01-actions-list"
+  route="/automation/actions"
+  state="Actions tab with rows of different types: Lives in Rule, Event type and Thing type, Last result Sent, Failed with error text and Held"
+  alt="The list of actions with Lives in and Last result"
+/>
+
+## Work with an action
+
+Open the row menu:
+
+- **Edit** opens the action. It edits with the values of the place it lives in.
+- **Open where it lives** opens the event type, thing type, rule or policy.
+- **Attach to…** gives an action that is **Not attached** a home: an event type, a thing type or a thing. An action without a home is never sent.
+- **Move to a destination…** moves a webhook's own login into a destination. See below.
+- **Delete** deletes the action with its settings. This cannot be undone.
+
+An action whose thing type was deleted is switched off and marked **Thing type deleted**. Attach it again to use it.
+
+## Create an action
+
+1. Select **New action**.
+2. Under **Lives in**, choose where it goes, and choose the event type, thing type, thing, rule or incident policy.
+3. Select **Continue**. For a rule, select **Open the rule designer** and add the action as a step. For an incident policy, select **Open the policy's automations**.
+
+## Keep logins in a destination
+
+A destination is a base URL and a login. Webhook actions that send through it add their own path, headers and body, and the credentials are kept once, encrypted.
+
+1. Open the **Destinations** tab and select **New destination**.
+2. Enter a **Name** and, if you like, a **Description** and a **Default method**.
+3. Enter the **Base URL**. It must start with `https://` and have no query or fragment.
+4. Under **Headers**, add headers sent with every request. Credentials go in the login, not here.
+5. Under **Login**, choose **No login**, **Basic** (**User name** and password), **Bearer token**, **API key** (**Send key in** a **Header** or **Query parameter**, with its name) or **OAuth 2.0 (client credentials)** (**Token URL**, **Client ID**, **Scope** and client secret).
+6. Select **Save**.
+
+A secret is write-only: it is stored encrypted and never shown again. Select **Replace…** to change it. If you change the host, the token URL or the login type, enter the secret again.
+
+The list shows each destination's **Base URL**, **Login**, **Last used** and **Used by**. **Last used** reads **Sent**, **Failed** with the status, **No answer** or **Not used yet**. A destination follows no redirects.
+
+You cannot delete a destination that actions still send through. Move them to another destination or delete them first.
+
+<Screenshot
+  page="automate/actions"
+  id="02-destination"
+  route="/automation/actions/destinations"
+  state="Destinations tab with the Edit destination sheet open: Name, Base URL, one header, Login Bearer token with the secret shown as stored"
+  alt="The sheet to edit a destination"
+/>
+
+### Move a webhook's login into a destination
+
+1. In the **Actions** tab, filter **Login** by **Own credentials**, or select the shortcut **with own credentials**.
+2. Open the row menu of a webhook and select **Move to a destination…**.
+3. Choose **An existing destination** that sends to the same host, or **A new destination**, which gets the action's host and login.
+4. Select **Move credentials**.
+
+The credentials move on the server and never reach your browser. The action then sends through the destination, with the rest of its URL as its path. A rule step is moved in the rule designer, with **Move to destination** on the step.
+
+## Related
+
+- [Action types](./action-types.mdx)
+- [Call another system from a rule](./webhook-from-rule.mdx)
+- [Schedules and run log](./schedules.mdx)

@@ -4,9 +4,7 @@ Everything the docs wait on: features that haven't landed, screenshots, files an
 
 ## Waiting on features in development
 
-| What | Docs affected | Waiting on | Then |
-|---|---|---|---|
-| Gateways under **Devices › Gateways** (`/devices/gateways`), the gateway detail page (Traffic card, Scope and Events tabs) | All of `gateways/` (21 pages) | The IoT Breeze route move (CU-1247yh20874). PR 1623 has landed: `development` builds have **Devices › Gateways** and the detail page, still at `/onboarding/gateways` until the route move merges; on its branch they are at `/devices/gateways`. | Capture the 4 gateway screenshots; check menu labels and tab names against the merged UI |
+Nothing at the moment.
 
 ## Screenshots
 
@@ -51,7 +49,7 @@ Found while translating the docs. The German docs follow the app's labels exactl
 - Tenant vs "Mandant" (Mandanteneinstellungen) and a few "du" strings where the app otherwise says "Sie".
 - Thing type measure form says "Mindestwert" / "Maximaler Wert", thresholds say "Minimalwert" / "Maximalwert".
 
-**English app strings with typos:** "Embedd" (dashboard More menu), "Colour by" (map; the app is otherwise American English), "Subscriptions will not be send as Email" (reports).
+**English app strings with typos:** "Colour by" (map; the app is otherwise American English), "Subscriptions will not be send as Email" (reports).
 
 ## Downloads
 

@@ -1,6 +1,6 @@
 ---
 title: "Workspace settings"
-description: "Every tab of Workspace settings: general, features, theme, email, statistics, data and connections."
+description: "Every tab of Workspace settings: general, features, theme, email, usage, data and connections."
 type: reference
 sidebar_position: 10
 app:
@@ -8,7 +8,9 @@ app:
   primary: true
 ---
 
-The tabs of **Workspace › Workspace settings**, which apply to everyone in the tenant. Only the **Admin** role can open it (it needs permission to update the tenant).
+import Screenshot from "@site/src/components/Screenshot";
+
+The tabs of **Workspace › Workspace settings**, which apply to everyone in the tenant. Only the **Admin** role can open it (it needs permission to update the tenant). A custom role that may update the tenant but not read it sees no **Email** and no **Connections** tab.
 
 Changes on **General**, **Features**, **Theme** and **Email** are saved together with **Save**. A badge shows **Unsaved changes**. **Reset to default** resets theme colors, branding images and email settings after confirmation and cannot be undone.
 
@@ -20,7 +22,16 @@ Changes on **General**, **Features**, **Theme** and **Email** are saved together
 | **Display name** | The name people see in the app. |
 | **Time zone**, **Language** | Defaults for the tenant. |
 | **Allowed hosts** | Sites that may be embedded, for example on canvases. One host per line, such as `grafana.example.com`, or `*.example.com` for all subdomains. Empty allows none. |
+| **Checklist PDF branding** | **Open branding settings** opens a page for the PDF of every submitted checklist: **Logo** (the sign-in page logo, your own PNG, JPEG or SVG up to 512 KB, or none), **Accent colour** (needs a contrast of at least 4.5:1 against white), **Company name**, **Address block** (up to 6 lines of 80 characters), **Footer text** and **Paper size** (**A4** or **US Letter**). **Preview** shows a sample record. PDFs already filed keep their look. |
 | **Branding Images** | **Favicon** (`.ico`, 48 × 48), **Default logo**, **Light mode logo**, **Dark mode logo** (PNG or SVG, up to 5 MB) and **Cover image** (PNG, SVG, JPEG or WebP, up to 5 MB). See [Brand your tenant](./branding.mdx). |
+
+<Screenshot
+  page="administer/tenant-settings"
+  id="01-general"
+  route="/workspace/settings"
+  state="General tab: Display name, Time zone and Language filled, Allowed hosts with one host, the Checklist PDF branding card, Branding Images with a logo"
+  alt="The General tab of Workspace settings"
+/>
 
 ## Features
 
@@ -48,17 +59,28 @@ Changes on **General**, **Features**, **Theme** and **Email** are saved together
 | **Microsoft 365** | Sign in with Microsoft (OAuth2). **Save** first, then **Sign in with Microsoft**. Optional **Shared mailbox address** to send from it. **Sign out** before switching provider. |
 | **Custom SMTP** | Your own mail server. Turn on **Enable custom SMTP**. |
 
-Custom SMTP fields: **Host**, **Port** (587 by default), **Username**, **Password**, **From**, and the security **STARTTLS** or **SSL/TLS**. **Send a test mail** sends a mail with the current configuration and needs an enabled provider.
+Custom SMTP fields: **Host**, **Port** (587 by default, 1 to 65535), **Username**, **Password**, **From**, and the security **STARTTLS** or **SSL/TLS**. **Send a test mail** sends a mail with the current configuration and needs an enabled provider.
 
-## Statistics
+## Usage
 
-Read only.
+Read only. Days are counted in UTC, complete days only. Today is shown apart and counts in no total.
 
 | Item | Shows |
 | --- | --- |
-| **Row Count**, **Storage** | Measurements and the space they use, each with the value for **Yesterday**. |
-| **Total file size in storage** | Size of all files in the tenant. |
-| Area charts, **Last 30 Days** table | Row count and storage per day. **No data available** before any measurement arrives. |
+| **Messages received**, **Data received** | Messages and bytes of message payload that arrived yesterday, compared with the **Day before yesterday** and the **30-day average**, and **Today so far**. Data received counts payload, not storage. |
+| **Per day** | The last 30 complete days, newest first. **Export CSV** downloads them, with days in UTC. |
+| **Stored data** | Per data store: retention, size split into raw data, positions and aggregates, and rows. Needs the **Data deletion** read permission. |
+| **Files** | All files of the tenant by area (workspace files, record folders, checklist attachments, other internal files, public files), counted for the whole tenant whatever folders you may open. Needs permission to read the tenant. |
+
+<Screenshot
+  page="administer/tenant-settings"
+  id="02-usage"
+  route="/workspace/settings?tab=usage"
+  state="Usage tab: Messages received and Data received cards with Day before yesterday, 30-day average and Today so far, the chart and the Per day table with Export CSV"
+  alt="The Usage tab with messages and data received per day"
+/>
+
+**No data available** shows until messages arrive. What lake users read is on the **Lake Connect** card of the **Data** tab: see [Create and manage lake users](../analyze/lake-users.mdx#usage).
 
 ## Schedules
 
@@ -66,7 +88,7 @@ Schedules are no longer a tab here: they are under **Automation › Schedules**,
 
 ## Data
 
-Shows the data stores to everyone who may read them. **Delete recorded data** needs the **Data deletion** permission. See [Delete data](./delete-data.mdx).
+Shows the data stores, with each store's current size and when it was measured, to everyone who may read them. **Delete recorded data** needs the **Data deletion** permission. See [Delete data](./delete-data.mdx).
 
 The **Lake Connect** card, shown to users who may update the tenant, creates read-only credentials for analytics tools and shows their usage. See [Create and manage lake users](../analyze/lake-users.mdx).
 

@@ -6,7 +6,7 @@ type: reference
 app:
   routes: ["/monitor/events", "/monitor/events/:id", "/alerting/event-types", "/alerting/event-types/:id"]
   tour: find-your-way-alerts
-translated_from: be26cb0
+translated_from: 515fd96
 ---
 
 import TourLink from "@site/src/components/TourLink";
@@ -86,7 +86,7 @@ Eine Aktion läuft jedes Mal, wenn ein Event des Typs ausgesendet wird, außer b
 
 Die Aktionstabelle zeigt **Typ**, **Name**, **Benutzer**, **Gruppen**, **Geändert** und einen Schalter **Aktiv**. Eine ausgeschaltete Aktion läuft nicht. Eine neue Aktion startet ausgeschaltet, schalten Sie **Aktiv** also nach dem Anlegen ein. Schlägt eine Aktion fehl, wird der Fehler als eigenes Event erfasst.
 
-Azure-Cloud-to-Device- und MQTT-Nachrichtenaktionen gehören zu Thing-Typen. Siehe [Aktionstypen](../automate/action-types.mdx).
+Azure-Cloud-to-Device- und MQTT-Aktionen gehören zu Thing-Typen, und eine Regel hat ihre eigene Aktion **MQTT-Nachricht**. **Automatisierung › Aktionen** listet die Aktionen aller Event-Typen mit ihrem letzten Ergebnis. Siehe [Aktionstypen](../automate/action-types.mdx) und [Aktionen und Destinationen](../automate/actions.mdx).
 
 ## Filter der Event-Liste {#event-list-filters}
 
@@ -94,12 +94,23 @@ Azure-Cloud-to-Device- und MQTT-Nachrichtenaktionen gehören zu Thing-Typen. Sie
 
 | Filter | Optionen |
 | --- | --- |
-| **Titel** | Text im Event-Titel |
+| **Titel** | **Ereignisse suchen**: Text im Event-Titel, so wie Sie ihn lesen |
 | **Event Typ** | Ein oder mehrere Event-Typen |
 | **Zeitraum** | **Letzte 24 Stunden**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letzte 90 Tage**, **Letztes Jahr** |
 | **Ressourcentyp** | Worum es im Event geht, zum Beispiel Thing, Thing-Typ, Gruppe, Benutzer |
 | **Schweregrad** | Ein oder mehrere Schweregrade |
 | **Nur offene Episoden** | Nur Alarme und Ausfälle, die noch andauern |
+
+Die Liste lädt von selbst neu, wenn neue Events ankommen. Eine Suche, die zu weit zurückreichen würde, endet mit **Suchbudget erreicht — grenzen Sie den Zeitraum oder die Filter ein, um ältere Ereignisse zu durchsuchen.**
+
+## Event-Titel {#event-titles}
+
+IoT Breeze formuliert den Titel eines Events, wenn jemand ihn liest, in der Sprache dieser Person. Die Titelsuche arbeitet mit diesen Titeln. Bei einem Event aus der Aktion **Ereignis** einer Regel findet sie auch die Werte, die in den Titel eingesetzt wurden.
+
+Wo der Titel IoT Breeze verlässt, steht er fest:
+
+- Die Aktionen **E-Mail** und **Benachrichtigung** verwenden `{{event.title}}` in der Standardsprache des Arbeitsbereichs.
+- Webhook- und MQTT-Aktionen senden den Titel so, wie er beim Anlegen des Events gespeichert wurde.
 
 ## Verwandte Seiten {#related}
 

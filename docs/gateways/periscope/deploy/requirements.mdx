@@ -15,8 +15,9 @@ What a box needs before you install Periscope on it. Nothing has to reach the bo
 | Item | Requirement |
 | --- | --- |
 | Operating system | Linux. Periscope is one static binary with no other dependency. Other operating systems are not supported. |
-| Architectures | The binary is built for `linux/amd64`, `linux/arm64` and 32-bit ARM (ARMv7). `uname -m` prints `x86_64`, `aarch64` or `armv7l`. |
-| Container | An image based on Alpine Linux that runs as user ID 1001 and has a health check. See [Run Periscope in a container](./run-in-a-container.mdx). {/* TODO(product): which architectures does the published image support (amd64 only, or arm64 too)? */} |
+| Architectures | `linux/amd64`, `linux/arm64` and 32-bit ARM (`linux/arm/v7`). The image is one multi-architecture image for all three. `uname -m` prints `x86_64`, `aarch64` or `armv7l`. |
+| Container | Podman 5.2 or newer for the Quadlet unit, or Docker. The image runs as user ID 1001, listens on loopback only and has a health check. See [Run Periscope in a container](./run-in-a-container.mdx). |
+| Service | systemd, for the binary form. See [Run Periscope as a service](./run-as-a-service.mdx). |
 | CPU and memory | {/* TODO(product): minimum and tested CPU and RAM for a box with N sources and M values per second. */} |
 | Persistent storage | The [state directory](./state-and-backup.mdx), `/var/lib/periscope` by default. It must survive restarts: it holds the box's identity. |
 
@@ -27,9 +28,9 @@ While the platform is unreachable, each platform output keeps values on disk and
 | Output | Queue | Bytes per value |
 | --- | --- | --- |
 | `tsflux_stream` | `state_dir/tsflux-stream/<output>/` | about 9 |
-| `tsflux`, `nimbit_mqtt` | `state_dir/spool/<output>/` | about 15 |
+| `tsflux`, `nimbit_mqtt` | `state_dir/spool/<output>/` | about 23 |
 
-The default bound is 256 MiB per output. At start, the output lowers it to half of its share of the free space. To ride out an outage of a given length, plan for the outage in seconds times values per second times the bytes per value, and leave twice that much free. The table of outage lengths is in the [Outputs reference](../outputs.mdx).
+The default bound is 256 MiB per output. At start, the output lowers it to half of its share of the free space. Below 64 MB free on the state directory (`agent.watchdog.disk_min_free_mb`) the agent reports a low disk, and the queues stop growing: new values push out the oldest unsent ones. To ride out an outage of a given length, plan for the outage in seconds times values per second times the bytes per value, and leave twice that much free. The table of outage lengths is in the [Outputs reference](../outputs.mdx).
 
 ## Network
 
@@ -39,12 +40,16 @@ Periscope opens every connection itself, so the firewall needs outbound rules on
 | --- | --- | --- | --- |
 | The platform's host | 443, HTTPS | Onboarding and sign-in at the identity directory, the platform backend (apply, the gateway's record, credentials), the `tsflux` HTTP output, and `periscope verify` | Always |
 | The platform's host | 8301, HTTP/2 with TLS (gRPC) | The `tsflux_stream` output | With that output |
-| The MQTT broker | 8883 (`mqtts://`) or 1883 (`mqtt://`) | The `nimbit_mqtt` output. The broker address comes from the platform unless you set `broker`. | With that output |
+| The MQTT broker | 8883 (`mqtts://`) or 1883 (`mqtt://`), or 443 for MQTT over WebSocket (`transport = "mqtt_ws"`) | The `nimbit_mqtt` output. The broker address comes from the platform unless you set `broker`. | With that output |
 | Your sources | Their own ports | OPC UA, Modbus, S7, MQTT and HTTP sources, as on each source page | Always |
 
 A port in `[ocb] url` replaces 443. If the identity directory's token API is not routed through the platform's host, `[auth] url` names another address. Plain `http://`, `mqtt://` and `h2c://` to a host that is not loopback are refused unless the setting `allow_insecure` is `true`.
 
-The web UI and the HTTP API listen on `127.0.0.1:8400`, and in the container image on `0.0.0.0:8400`. Only people who open the UI need to reach that port. Before you open it to the network, set `server.token` or `[server.auth]`.
+The web UI and the HTTP API listen on `127.0.0.1:8400`, in the container image too. Only people who open the UI need to reach that port. A listener off loopback is refused unless the agent has a `server.token` (at least 16 characters) or `[server.auth]`, and `[server.tls]`.
+
+### TLS inspection
+
+A gateway trusts only your platform's own root certificates, from the CA bundle in `[ocb] ca`. A site proxy that inspects TLS re-signs every certificate, so each connection to the platform fails, on purpose: the gateway's key, its tokens and the onboarding code never pass through it. Ask the site to exempt the platform's hosts from inspection: the platform host and the broker. A plain proxy that only tunnels (`HTTPS_PROXY`) needs no exemption.
 
 ### Proxies
 
@@ -52,7 +57,7 @@ The HTTPS requests honor `HTTPS_PROXY` and `NO_PROXY` in the agent's environment
 
 ## Clock
 
-Keep the box's clock right. Sign-in assertions and tokens carry times, and Periscope's health message reports `clock_offset_ms`, the platform's clock minus the box's, measured with the `tsflux` output only. Source values are sent in UTC. A box without a battery-backed clock needs time synchronization at boot. {/* TODO(product): how much clock skew does the platform tolerate before sign-in fails? */}
+Keep the box's clock right, with time synchronization such as chrony or systemd-timesyncd: `timedatectl show -p NTPSynchronized` prints `NTPSynchronized=yes`. Sign-in assertions and tokens carry times, and Periscope's health message reports `clock_offset_ms`, the platform's clock minus the box's, measured with the `tsflux` output only. Source values are sent in UTC. A box without a battery-backed clock needs time synchronization at boot. {/* TODO(product): how much clock skew does the platform tolerate before sign-in fails? */}
 
 ## Related
 

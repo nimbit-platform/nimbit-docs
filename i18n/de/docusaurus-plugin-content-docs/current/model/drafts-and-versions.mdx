@@ -5,7 +5,7 @@ description: Schema-Änderungen landen in einem Entwurf, den Geräte ignorieren,
 type: concept
 app:
   routes: ["/devices/thing-types/:id", "/devices/interfaces/:id"]
-translated_from: be26cb0
+translated_from: 180f9d1
 ---
 
 Thing-Typen und Interfaces halten ihr Schema in nummerierten Versionen. Ihre Änderungen an Messwerten und Eigenschaften landen in einem Entwurf, den nichts verwendet. Veröffentlichen Sie den Entwurf, wird er zur Live-Version, und die Version, die er ersetzt, wird archiviert.
@@ -56,7 +56,7 @@ Ein Interface fügt einen Schritt hinzu. Ein Thing-Typ nutzt weiter die Interfac
 
 ## Auto-Schema-Evolution nutzt den Entwurf nicht {#auto-schema-evolution-does-not-use-the-draft}
 
-Ist **Auto-Schemas Entwicklung** an, wird ein Feld, das ein Gerät sendet und das Schema nicht kennt, zum veröffentlichten Schema des Thing-Typs hinzugefügt. Das erzeugt sofort eine neue veröffentlichte Version und markiert das Feld als **Automatisch erstellt**. Ist ein Entwurf offen, wird das neue Feld auch dort hinzugefügt, und Ihre eigenen Änderungen bleiben. Ist sie aus, werden unbekannte Felder verworfen.
+Ist **Auto-Schemas Entwicklung** an, wird ein Feld, das ein Gerät sendet und das Schema nicht kennt, zum veröffentlichten Schema des Thing-Typs hinzugefügt. Das erzeugt sofort eine neue veröffentlichte Version und markiert das Feld als **Automatisch erstellt**. Der Kopfbereich des Thing-Typs zeigt dann **Auto-Evolution aktiv**, und sein **Überblick** zeigt **Schema-Evolution** als **Automatisch**, mit dem Hinweis **Neue Felder werden als neue Version veröffentlicht**. Ist ein Entwurf offen, wird das neue Feld auch dort hinzugefügt, und Ihre eigenen Änderungen bleiben. Ist sie aus, werden unbekannte Felder verworfen.
 
 ## Grenzen {#limits}
 

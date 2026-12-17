@@ -1,0 +1,73 @@
+---
+title: Einen VNC-Server registrieren
+sidebar_label: VNC-Server
+description: Den VNC- oder BMC-Bildschirm einer Maschine hinter dem Edge-VNC-Proxy registrieren, damit Mitglieder ihn im Widget VNC-Konsole eines Dashboards bedienen können.
+type: how-to
+sidebar_position: 11
+translated_from: 180f9d1
+app:
+  routes: ["/devices/vnc", "/devices/vnc/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Registrieren Sie einen entfernten Bildschirm, etwa das HMI einer Maschine oder die BMC-Konsole eines Servers, damit Mitglieder ihn im Widget **VNC-Konsole** eines Dashboards sehen und bedienen können. IoT Breeze erreicht den Bildschirm über den Edge-VNC-Proxy, der in Ihrem Standortnetz läuft; es verbindet sich nie direkt mit dem Bildschirm.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- VNC ist für Ihre Installation aktiviert. Ohne das fehlt **Geräte › VNC-Server** im Menü.
+- Sie brauchen Anlege-, Änderungs- oder Löschrecht auf VNC-Server. Die eingebauten Rollen **Admin**, **Manager** und **Modeler** haben sie. Eine Verbindung zu öffnen braucht Ausführungsrecht, das jede eingebaute Rolle hat.
+- Sie können die `config.yml` des Edge-VNC-Proxys bearbeiten und den Proxy neu laden, oder jemand, der das kann, ist erreichbar.
+- Der Proxy hat eine private IPv4-Adresse (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` oder `127.0.0.0/8`) oder ist `localhost`, erreichbar für die Personen, die sich verbinden, meist über VPN.
+
+## Schritte {#steps}
+
+1. Öffnen Sie **Geräte › VNC-Server** und wählen Sie **Server erstellen**. Die Seite **VNC-Server hinzufügen** öffnet sich.
+2. Füllen Sie unter **Verbindung** aus:
+
+   | Feld | Was Sie eingeben |
+   | --- | --- |
+   | **Servername** | Der Name, den Mitglieder im Widget wählen, zum Beispiel `Production BMC #1`. |
+   | **Label / Tag** | Optional, zum Gruppieren, zum Beispiel `prod`. |
+   | **Host / IP** | Die IPv4-Adresse des Edge-Proxys. Ein Hostname, ein Port oder ein Schema wird abgelehnt. |
+   | **WebSocket-Port** | Der WebSocket-Port des Proxys. |
+   | **JWT-Secret** | Signiert die Sitzungstokens. Ein neuer Server erhält ein generiertes Secret; wählen Sie **Generieren** für ein anderes. Ein Secret, das Sie eintippen, hat mindestens 32 Zeichen. |
+
+3. Geben Sie unter **Server** die **Server-ID** ein: Kleinbuchstaben, Ziffern, `-` und `_`, bis zu 64 Zeichen, eindeutig in Ihrem Mandanten. Sie muss dem Schlüssel des Servers in der `config.yml` des Proxys entsprechen. Geben Sie das **VNC-Passwort** ein, wenn der Bildschirm eines verlangt; lassen Sie es bei einem Server ohne Passwort leer. Es wird verschlüsselt gespeichert.
+4. Stellen Sie **Anzeigequalität** (**Qualitätsvorgabe**, **Farbtiefe**, **Komprimierung**, **JPEG-Qualität**, **Skalierungsmodus**) und **Interaktion & Verhalten** ein: **Nur Ansicht**, **Lokaler Cursor**, **Geteilte Sitzung**, **Automatisch wiederverbinden** und **Zwischenablage synchronisieren**. **Nur Ansicht** entscheidet, ob Mitglieder in den Bildschirm tippen können; das Widget kann das nicht ändern.
+5. Kopieren Sie den Eintrag unter **Edge-Proxy-Konfiguration**. Er enthält die Server-ID und das Secret:
+
+   ```yaml
+   servers:
+     prod-bmc-1:
+       target: "HOST:PORT"   # VNC server as reachable from the proxy
+       secret: "<your-jwt-secret>"
+   ```
+
+   Kopieren Sie ihn vor dem Speichern: Das Secret wird nicht noch einmal angezeigt.
+6. Wählen Sie **Server erstellen**.
+7. Fügen Sie den Eintrag in die `config.yml` des Proxys ein, ersetzen Sie `HOST:PORT` durch die Adresse des Bildschirms, wie der Proxy ihn erreicht, und laden Sie den Proxy neu.
+
+<Screenshot
+  page="connect/vnc-servers"
+  id="01-vnc-form"
+  route="/devices/vnc/new"
+  state="Add VNC server page with name, private host IP, WebSocket port and a generated JWT secret filled in, and the Edge proxy config entry below"
+  alt="Das Formular „VNC-Server hinzufügen“ mit dem Eintrag für die Edge-Proxy-Konfiguration"
+/>
+
+Um das Secret später zu ändern, öffnen Sie den Server, geben ein neues ein oder generieren es und wählen **Änderungen speichern**. Das Speichern ersetzt das gespeicherte Secret, daher schlagen Sitzungen fehl, bis Sie die `config.yml` aktualisieren und den Proxy neu laden. Lassen Sie das Feld leer oder wählen Sie **Aktuelles behalten**, um das Secret zu behalten.
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Öffnen Sie den Server und schalten Sie **Vorschau** ein: Der Bildschirm erscheint. Wählen Sie in der Liste in der Zeile des Servers **Verbinden**. Fügen Sie dann einem Dashboard ein Widget **VNC-Konsole** hinzu; siehe [Widget-Galerie](../visualize/widgets.mdx#vnc-console).
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Der Host wird abgelehnt**: Verwenden Sie die IPv4-Adresse des Proxys in einem privaten Bereich oder `localhost`. Ihre Installation kann die erlaubten Adressen weiter einschränken.
+- **Verbindung fehlgeschlagen**: Der Proxy kennt die Server-ID nicht, sein Secret weicht ab, oder Sie sind nicht im VPN. Prüfen Sie den Eintrag in der `config.yml` und laden Sie den Proxy neu.
+- **Der VNC-Server erfordert ein Passwort**: Bearbeiten Sie den Server und geben Sie das **VNC-Passwort** ein.
+
+## Siehe auch {#related}
+
+- [Widget-Galerie](../visualize/widgets.mdx#vnc-console) · [Rollen und Berechtigungen](../administer/roles.mdx)

@@ -8,6 +8,8 @@ sidebar_position: 4
 
 nbq counts catalog requests and credential issues on its own. Reads from the object store happen between the customer's tool and the store, so nbq sees them only if the store sends its audit log to nbq's audit webhook. Without it, **Data read**, **Denied requests** and **Est. 30d cost** stay at 0.
 
+These figures appear per lake user under **Last 30 days usage** on the **Lake Connect** card (**Workspace › Workspace settings › Data**). The workspace's **Usage** tab is separate: it counts messages and data received, stored data and files.
+
 ## Before you start
 
 - Lake Connect is on with `usage_enabled: true` (the default). See [Turn on Lake Connect](./enable.mdx).

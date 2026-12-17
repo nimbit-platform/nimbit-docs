@@ -1,0 +1,77 @@
+---
+title: Let Periscope suggest names and units
+sidebar_label: Suggest names and units
+description: Turn on the Suggest step so Periscope offers readable names, units and data types for what it discovered, and accept, correct or reject each one.
+sidebar_position: 9.5
+type: how-to
+app:
+  routes: ["/devices/gateways"]
+---
+
+Discovery proposes what the plant calls things: `Druck_bar`, `HeaterOn`, `DB15.R12`. The Suggest step offers readable names, units and data types beside them, such as **Pressure** in `bar`. It changes nothing by itself: you accept, correct or reject each suggestion, and an accepted one becomes an edit that every later discovery keeps. It is off by default.
+
+## Before you start
+
+- Periscope runs and has discovered at least one source. See [Approve what Periscope discovers](./approve-discoveries.mdx).
+- You can change the agent: sign in to its web UI as an admin, or edit `periscope.toml` on the box.
+
+## Steps
+
+1. Turn the step on in `periscope.toml`:
+
+   ```toml
+   [suggest]
+   enabled = true
+   ```
+
+   It applies from the next discovery, without a restart. To run it once without turning it on, select **Suggest now** on the **Proposals** screen, or run `periscope suggest run`.
+2. Open the agent's **Proposals** screen. The **Suggested names and units** card lists each suggestion: what it is **For**, the **Field**, what the **Source says**, the **Suggested** value and **Why**.
+3. Decide on each row:
+   - **Accept** writes the suggested value as an edit. Change the value in the field first to correct it.
+   - **Reject** writes nothing. The suggestion isn't offered again until the source changes.
+4. To accept many at once, pick **Strong rules only** or **Strong and likely** and select **Accept all**. Each one becomes its own edit, which you can still change.
+5. Confirm and apply the proposals as usual. Accepted names and units reach IoT Breeze with the next apply.
+
+The same works on the command line: `periscope suggest list`, `periscope suggest accept <id>` (with `-value` to correct) and `periscope suggest reject <id>`. See the [Command-line reference](./commands.mdx#suggest).
+
+## What it does and doesn't do
+
+- By default it uses only dictionaries built into the agent: units, OPC UA companion specifications, German and English words and common PLC abbreviations, and the S7 and Modbus address formats. Nothing leaves the box.
+- A field you already edited isn't suggested again. A suggestion never overwrites your decision: if the field changed since, the row says **Out of date** and can't be accepted.
+- An applied thing type or thing keeps its name in IoT Breeze. An edit to it is refused, as by hand.
+- A suggestion that marks a value as configuration or identification stops streaming it when accepted. The row says so, and such a suggestion is never part of **Accept all**.
+
+## Optional: your organization's names, or a language model
+
+Two more sources are off unless you turn them on:
+
+| Key | Does | Where data goes |
+| --- | --- | --- |
+| `hints = "ocb"` | Reads your organization's thing types, measures and thing names from IoT Breeze, and suggests the names and units you already use. | Read from the platform, kept on the box only. |
+| `mode = "model"` | Also asks an OpenAI-compatible language model server you run, such as llama-server or Ollama, for what the dictionaries couldn't name. Periscope ships no model. | Names and paths only, never values. Loopback by default; another host needs `allow_remote = true` in `[suggest.model]`. |
+
+```toml
+[suggest]
+enabled = true
+hints   = "ocb"
+mode    = "model"
+
+[suggest.model]
+base_url = "http://127.0.0.1:8080"
+```
+
+With a model, the card shows where names and paths go. Every key is in the [Configuration reference](./configuration.mdx#suggest).
+
+## Check that it worked
+
+The card's description counts the suggestions. After you accept one and apply, the thing type in IoT Breeze shows the new display name or unit.
+
+## If it doesn't work
+
+- **The card says the step is off**: set `[suggest] enabled = true`, or select **Suggest now**.
+- **`Nothing to suggest right now`**: every name is already readable, edited, or has a word the dictionaries don't know. A name with one unknown word gets no suggestion.
+- **A model server on another host refuses to load**: set `allow_remote = true`, and for `http://` also `allow_insecure = true`, in `[suggest.model]`.
+
+## Related
+
+- [Approve what Periscope discovers](./approve-discoveries.mdx) · [Periscope's web UI](./web-ui.mdx)

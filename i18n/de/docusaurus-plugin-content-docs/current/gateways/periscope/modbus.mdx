@@ -5,7 +5,7 @@ type: how-to
 sidebar_position: 5
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 Modbus hat keinen Adressraum zum Durchsuchen, daher beschreiben Sie jeden Punkt in einer Registertabelle. Die Tabelle ist die Erkennung: Periscope schlägt pro Zeile einen Thing-Typ, ein Thing und einen Messwert vor, und der Stream fragt die Tabelle ab. Die Stufen erklärt [Wie Periscope funktioniert](./how-periscope-works.mdx).
@@ -17,6 +17,8 @@ Modbus hat keinen Adressraum zum Durchsuchen, daher beschreiben Sie jeden Punkt 
 - Für Modbus RTU: das serielle Gerät auf der Box (`/dev/ttyUSB0`), Baudrate, Parität und Stoppbits sowie die Unit-IDs an der Leitung. Der Benutzer des Agents braucht Zugriff auf das serielle Gerät, meist über die Gruppe `dialout`.
 - Die Registerliste aus dem Gerätehandbuch. Verwenden Sie Protokolladressen, die bei 0 beginnen: Holding-Register 40001 hat die Adresse `0`.
 
+Fragen Sie das Gerät schon mit Telegraf ab? `periscope import telegraf-modbus telegraf.conf -o ./periscope` macht aus seinen `[[inputs.modbus]]` eine Registertabelle und die Eingangstabelle. Für eine Schneider Modicon (M340, M580) exportieren Sie ihre Variablen aus Control Expert und führen `periscope import modicon pumpstation.xsy -address 192.168.10.20:502 -o ./periscope` aus. Siehe [Kommandozeilen-Referenz](./commands.mdx#import-telegraf-modbus).
+
 ## Schritte {#steps}
 
 1. Schreiben Sie die Registertabelle als CSV, eine Zeile pro Punkt. Der Name lautet `<thingType>/<thing>/<measure>`:
@@ -26,6 +28,7 @@ Modbus hat keinen Adressraum zum Durchsuchen, daher beschreiben Sie jeden Punkt 
    Pump/P01/Pressure,1,holding,0,float32,,,CDAB,,,bar,Pressure,Discharge pressure
    Pump/P01/Speed,1,holding,2,uint16,,,,0.1,,rpm,Speed,
    Pump/P01/Running,1,coil,0,bool,,,,,,,Running,
+   Pump/P01/Serial,1,holding,10,string,12,,BADC,,,,Serial number,
    Meter/M01/DoorOpen,3,holding,200,bool,,3,,,,,Door open,Bit 3 of the status word
    ```
 
@@ -35,7 +38,8 @@ Modbus hat keinen Adressraum zum Durchsuchen, daher beschreiben Sie jeden Punkt 
    | `register` | `coil`, `discrete`, `input` oder `holding` (Vorgabe). |
    | `address` | Die 0-basierte Protokolladresse. |
    | `type` | `bool`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, `float64` oder `string`. |
-   | `order` | Byte- und Wortreihenfolge: `ABCD` (Modbus-eigen), `CDAB` (niederwertiges Wort zuerst), `BADC`, `DCBA`. |
+   | `length` | Bei einem `string`: seine Länge in Byte, 1 bis 250. Gelesen wird die Hälfte an Registern, aufgerundet. Ein String endet am ersten NUL-Byte; Leerzeichen am Ende werden entfernt. |
+   | `order` | Byte- und Wortreihenfolge: `ABCD` (Modbus-eigen), `CDAB` (niederwertiges Wort zuerst), `BADC`, `DCBA`. Bei einem String vertauschen `BADC` und `DCBA` die Bytes innerhalb jedes Registers. |
    | `scale`, `offset` | `value × scale + offset`. |
    | `bit` | Für ein `bool` in einem Register: das Bit, 0 bis 15. |
    | `unit`, `display_name`, `description` | Einheit, Anzeigename und Beschreibung des Messwerts. |
@@ -67,14 +71,16 @@ Modbus hat keinen Adressraum zum Durchsuchen, daher beschreiben Sie jeden Punkt 
    names    = ["Pump/*/Pressure"]
    ```
 
-4. Prüfen und erkennen:
+4. Achten Sie auf die Last des Geräts. Alle Zyklen und Verbindungen eines Eingangs senden zusammen höchstens `max_requests_per_second` Leseanfragen (Standard 20). `validate` lehnt eine Abfrage ab, die mehr braucht, und nennt die Zyklen. Erhöhen Sie den Wert nur für ein Gerät, von dem Sie wissen, dass es mehr verträgt. Antwortet das Gerät auf Lesevorgänge mit „device busy“ (Exception 6), setzen Sie `busy_retries`, um einen solchen Lesevorgang zu wiederholen, jeweils nach `busy_retries_wait` (Standard 100 ms).
+5. Prüfen und erkennen:
 
    ```sh
    periscope validate -config /etc/periscope/periscope.toml
    periscope discover -config /etc/periscope/periscope.toml
    ```
 
-5. Prüfen und bestätigen Sie die Vorschläge. Siehe [Periscope-Erkennungen freigeben](./approve-discoveries.mdx).
+6. Prüfen Sie die Wortreihenfolge, bevor Sie anwenden. Für jeden 32- und 64-Bit-Punkt zeigen die Bildschirme **Snapshot**, **Proposals** und **Mapping** den Wert in allen vier Reihenfolgen, die konfigurierte markiert, und warnen, wenn diese einen unplausiblen Wert ergibt, eine andere aber nicht. Vergleichen Sie mit der Anzeige des Geräts oder einem bekannten Wert, korrigieren Sie `order` in der Tabelle und erkennen Sie erneut. Nichts ändert die Reihenfolge für Sie.
+7. Prüfen und bestätigen Sie die Vorschläge. Siehe [Periscope-Erkennungen freigeben](./approve-discoveries.mdx).
 
 Um den Aufbau ohne Hardware auszuprobieren, starten Sie `periscope sim modbus`. Es stellt eine Beispieltabelle auf `127.0.0.1:5020` bereit.
 
@@ -96,7 +102,9 @@ Nach dem Anwenden lautet die Adresse eines Punkts in Zuordnung und Metriken `<un
 - **Werte sind völlig falsch**, etwa `1.2e-38` oder `16384`: falsche Byte- oder Wortreihenfolge oder eine 1-basierte Adresse. Probieren Sie `CDAB` und ziehen Sie bei einer Adresse im Modicon-Stil 1 ab.
 - **`illegal data address` (Exception 2)**: Das Gerät hat dort kein Register. Dieser Lesevorgang schlägt fehl, die anderen laufen weiter.
 - **`read_errors` wächst, oder RTU läuft in einen Timeout**: falsche Baudrate oder Parität oder eine Unit, die nicht antwortet.
-- **`overruns` wächst auf dem Bildschirm Metrics**: Eine Abfrage dauert länger als `interval`. Erhöhen Sie `interval` oder `max_gap`, verringern Sie die Punkte oder legen Sie Punkte in einen langsameren Zyklus.
+- **`overruns` wächst auf dem Bildschirm Metrics**: Eine Abfrage dauert länger als `interval`, oder die Anfragegrenze hält sie zurück. Erhöhen Sie `interval` oder `max_gap`, verringern Sie die Punkte oder legen Sie Punkte in einen langsameren Zyklus.
+- **`polling sends … read requests per second …, above max_requests_per_second`**: Die Zyklen brauchen zusammen mehr Anfragen als die Grenze erlaubt. Verlängern Sie die Intervalle oder erhöhen Sie `max_requests_per_second`, wo das Gerät es bekanntermaßen verträgt.
+- **Ein String wird als breiter als `max_registers` abgelehnt**: Seine `length` braucht mehr Register, als ein Lesevorgang nehmen darf. Kürzen Sie ihn oder setzen Sie `max_registers` (Standard 125, die Grenze des Protokolls) nicht niedriger, als der String braucht.
 - **Eine geänderte Tabelle hat keine Wirkung**: Die Tabelle wird beim Start gelesen. Starten Sie den Agent neu.
 
 Mehr unter [Periscope-Probleme beheben](./troubleshooting.mdx).

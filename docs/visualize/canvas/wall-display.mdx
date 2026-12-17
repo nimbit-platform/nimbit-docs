@@ -1,0 +1,56 @@
+---
+title: Show a canvas on a wall display
+sidebar_label: Wall display
+description: Open a canvas full screen on a shared monitor in the control room or on the shop floor, view-only and kept awake.
+type: how-to
+sidebar_position: 7
+app:
+  routes: ["/bare/canvas/:id"]
+---
+
+import Screenshot from "@site/src/components/Screenshot";
+
+Put a canvas on a monitor that everyone in the room can see. The wall display shows the canvas live, without the app's menus, and keeps the screen on.
+
+## Before you start
+- A canvas, see [Draw a floor plan](./draw-a-floor-plan.mdx).
+- A browser on the display computer, signed in to IoT Breeze with an account whose role may read the canvas and the things on it.
+
+## Steps
+
+1. Open the canvas under **Monitoring › Canvas**.
+2. If the canvas has interfaces, pick the thing to show in the header. Pan and zoom to the part the display should show, and switch off layers you don't want there.
+3. Select **Open as wall display** in the header. On a narrow window it is in the header's menu.
+4. The canvas opens in a new tab. Move that tab to the display and select the full-screen button in its corner, if the browser offers it.
+
+<Screenshot
+  page="visualize/canvas/wall-display"
+  id="01-wall-display"
+  route="/bare/canvas/:id"
+  state="Canvas as wall display: no app menus, a plant drawing with live values fitted to the screen, pointer moved so the full-screen button shows in the corner"
+  alt="A canvas on a wall display without the app's menus"
+/>
+
+The wall display:
+
+- takes the thing, the view and the switched-off layers from the page you opened it from. Without a view it fits the canvas to the screen.
+- always shows live values. A time range from the canvas page is not carried over.
+- is view-only. You cannot edit or operate from it.
+- keeps the screen from going to sleep, and hides the pointer and the controls after a few seconds without movement.
+- checks every minute whether the canvas was saved again, and reloads it when it was.
+- shows times in the tenant's time zone from tenant settings, so every display reads the plant's clock.
+
+The address of the tab has the form `<your IoT Breeze address>/bare/canvas/<canvasId>`, with `?thingId=`, `?view=` and `?hide=` for the thing, the view and the hidden layers. Bookmark it, or set it as the start page of the display's browser.
+
+## Check that it worked
+
+The tab title names the canvas, and values change as devices report.
+
+## If it doesn't work
+
+- **This display was signed out**: the display's session ended. Select **Sign in**, sign in again, and the canvas comes back. The display shows this note instead of the sign-in form, so nothing is typed on a shared screen by accident.
+- **No full-screen button**: the browser does not allow full screen for the page. Use the browser's own full-screen mode.
+- **The canvas is empty or shows no values**: the display's account may not read the canvas or its things. Sign in with an account that may, see [Users, groups and roles](../../administer/access.mdx).
+
+## Related
+- [How a canvas works](./how-canvas-works.mdx) · [Put a canvas on a dashboard](./embed-a-canvas.mdx) · [Share or embed a dashboard](../share.mdx)

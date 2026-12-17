@@ -7,10 +7,12 @@ sidebar_position: 2
 app:
   routes: ["/dashboards", "/dashboards/:id"]
   tour: build-dashboards
-translated_from: be26cb0
+translated_from: 2ba0fdf
 ---
 
-Ein Dashboard ist eine Seite voller Widgets. Jedes Widget beantwortet eine Frage: Wie warm ist es jetzt, wie hat sich ein Wert heute entwickelt, welche Things sind offline. Drei Dinge bestimmen, was ein Widget zeigt: das Thing, das es liest, der Zeitraum, den es abdeckt, und wie es aktualisiert wird. Eine Leiste oben im Dashboard steuert alle drei für alle Widgets gleichzeitig.
+import Screenshot from "@site/src/components/Screenshot";
+
+Ein Dashboard ist eine Seite voller Widgets. Jedes Widget beantwortet eine Frage: Wie warm ist es jetzt, wie hat sich ein Wert heute entwickelt, welche Things sind offline. Drei Dinge bestimmen, was ein Widget zeigt: das Thing, das es liest, der Zeitraum, den es abdeckt, und wie es aktualisiert wird. Eine Leiste im Dashboard kann alle drei für alle Widgets gleichzeitig steuern.
 
 ```mermaid
 flowchart LR
@@ -56,13 +58,21 @@ Ein Dashboard wird an einem Thing angeboten, weil es **zugewiesen** ist: dem Thi
 
 ### Zeit {#time}
 
-Diagramme und andere zeitbezogene Widgets zeigen den Zeitraum des Dashboards. Die Dashboard-Zeit ist immer aktiv.
+Ein Smart-Dashboard kann einen Zeitraum für alle Widgets haben oder keinen. Das entscheidet der Schalter **Zeitraum** unter **Dashboard Einstellungen › Anzeige-Einstellungen**.
+
+- **Zeitraum an.** Betrachter wählen einen Zeitraum für das ganze Dashboard, und die Zeitleiste zeigt ihn. Die anderen Dashboard-Arten haben immer einen Zeitraum.
+- **Zeitraum aus.** Das Dashboard hat keine Zeitraumauswahl. Jedes Widget behält seinen eigenen Zeitraum aus seinen Einstellungen. Die Aktualisierung (zum Beispiel *aktualisiert nur auf Anfrage*) und die **Zeitreise** bleiben.
+
+Mit eingeschaltetem Zeitraum:
 
 - **Zeitraum.** Wählen Sie eine Vorgabe von **Letzte 5 Minuten** bis **Letzte 5 Jahre**, **Heute**, **Gestern** und andere Kalenderzeiträume oder legen Sie Anfang und Ende selbst fest. Der Zeitraum ist Teil des Links, ein geteilter Link zeigt also, was Sie sehen.
 - **Standardzeitraum.** Ändern Sie den Zeitraum beim Bearbeiten, fragt das Speichern **Diesen Zeitraum ebenfalls speichern?** **Mit Zeitraum speichern** macht ihn zum Standard des Dashboards. **Nur Dashboard** behält den alten Standard.
 - **Aktualisierung.** **Live-Charts** zeigt Werte, sobald sie gemeldet werden. **Intervall-Updates** lädt im gewählten **Aktualisierungsintervall** neu. **Manuell** lädt neu, wenn Sie die Schaltfläche zum Aktualisieren wählen.
-- **Widgets mit eigenem Zeitraum.** Ein Widget kann einen eigenen Zeitraum behalten. Tun das einige, steht in der Leiste *N Widgets behalten ihren eigenen*. Damit eines wieder dem Dashboard folgt, entfernen Sie den Zeitraum in den Einstellungen des Widgets.
-- **Zeitreise.** Zeigt das ganze Dashboard, wie es zu einem früheren Zeitpunkt war. Wählen Sie **Live**, um zur Gegenwart zurückzukehren.
+- **Widgets mit eigenem Zeitraum.** Ein Widget kann einen eigenen Zeitraum behalten. Tun das einige, steht in der Leiste *N Widgets behalten eigene*. Damit eines wieder dem Dashboard folgt, entfernen Sie den Zeitraum in den Einstellungen des Widgets.
+- **Zeitreise.** Zeigt das ganze Dashboard, wie es zu einem früheren Zeitpunkt war. Eine Leiste unten zeigt das Zeitfenster und den angehefteten Zeitpunkt. Ziehen Sie die Markierung, oder wählen Sie die angeheftete Zeit, um eine einzugeben. Wählen Sie **Live**, um zur Gegenwart zurückzukehren.
+- **Abspielen.** In der Zeitreise bewegt **Abspielen** die Markierung durch das Zeitfenster, und die Widgets folgen. Bei **1×** durchläuft sie das ganze Fenster in etwa 30 Sekunden; das Geschwindigkeitsmenü daneben bietet **2×**, **5×** und **10×**. Die Wiedergabe endet am Ende des Fensters, und jede eigene Bewegung hält sie an. Ist ein Griff der Leiste ausgewählt, startet und stoppt die Leertaste die Wiedergabe.
+
+<Screenshot page="visualize/dashboards" id="01-time-bar" route="/dashboards/:id" state="Smart dashboard with Time range on; Time travel on, the bottom time bar with the pin in the middle of the window and the speed menu at 1×" alt="Zeitleiste eines Dashboards mit Zeitreise-Markierung, Abspielen und Geschwindigkeitsmenü" />
 
 ### Testdaten und Dateien {#mock-data-and-files}
 
@@ -79,7 +89,7 @@ Bevor ein Gerät Daten sendet, können Sie mit **Testdaten** (Muster **Zufällig
 
 ## Dashboard-Hierarchie {#dashboard-hierarchy}
 
-Optional kann ein Tenant-Admin unter **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** die **Dashboard-Hierarchie** einschalten. Sie ist ein Baum aus Knoten, etwa Standorten, Gebäuden oder Bereichen, um Dashboards abzulegen und zu durchsuchen. Der Baum hilft nur beim Finden. Ein Dashboard erscheint an einem Thing über seine Zuweisung, nicht über seinen Knoten.
+Optional kann ein Tenant-Admin unter **Arbeitsbereich › Arbeitsbereich-Einstellungen › Funktionen** die **Dashboard-Hierarchie** einschalten. Sie ist ein Baum aus Hierarchieknoten, etwa Standorten, Gebäuden oder Bereichen, um Dashboards abzulegen und zu durchsuchen. Die Hierarchie ist optional und hilft nur beim Finden. Ein Dashboard erscheint an einem Thing über seine Zuweisung, nicht über seinen Hierarchieknoten. Smart-Dashboards sind nicht an die Hierarchie gebunden: Sie finden sie unter **Alle Dashboards**.
 
 ## Grenzen {#limits}
 

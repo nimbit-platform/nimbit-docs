@@ -1,11 +1,11 @@
 ---
 title: Put a dashboard on Home
 sidebar_label: Dashboard on Home
-description: Show a dashboard that needs no thing on Home, for everyone or only for you.
+description: Show a dashboard that needs no thing on Home, for everyone or only for you, and choose which one Home opens.
 type: how-to
 sidebar_position: 5
 app:
-  routes: ["/dashboards/:id"]
+  routes: ["/", "/dashboards/:id"]
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -29,11 +29,25 @@ Each tick saves at once; there is nothing more to save.
   page="visualize/home"
   id="01-show-on-home"
   route="/dashboards/:id"
-  state="Dashboard header with the Show on Home menu open, showing the checkboxes For everyone and Just for me"
+  state="Dashboard header with the Show on Home menu open, showing the checkboxes For everyone and Just for me (Set as default is a separate submenu of More on Home, not in this menu)"
   alt="The Show on Home menu with For everyone and Just for me"
 />
 
 To take it off Home, clear the tick.
+
+A dashboard you create on Home, or copy there with **Duplicate dashboard**, goes on Home at once and opens. A copy of a **Tenant dashboard** goes on everyone's Home, a copy of a **User dashboard** on yours. Neither becomes the default.
+
+## Choose which dashboard Home opens
+
+Home can hold several dashboards; one of them opens first. Its star in the dashboard switcher shows it.
+
+1. On **Home**, open the dashboard that should open first.
+2. Select **More** (⋮) **› Set as default**.
+3. Tick **For everyone** to make it the default on everyone's Home, or **Just for me** to open it for you only.
+
+Everyone's Home always opens a dashboard, so **For everyone** cannot be cleared. To change it, make another dashboard the default for everyone. Your own default wins over everyone's: the submenu then says which of your dashboards opens for you instead. When the open dashboard is your default, the submenu reads **Default dashboard**.
+
+**For everyone** is offered only for a **Tenant dashboard**.
 
 ## Check that it worked
 
@@ -42,6 +56,7 @@ The button reads **On Home for everyone** or **On my Home**. Open **Home**: the 
 ## If it doesn't work
 
 - **No Show on Home button**: the dashboard requires interfaces, or your role may not edit it.
+- **No Set as default entry**: the dashboard is not on Home, or your role may not edit it. **Set as default** is only on Home's **More** menu, not on the dashboard's own page.
 - **No For everyone tick**: the dashboard is a **User dashboard**. Change it to a **Tenant dashboard** in **Dashboard settings**.
 - **Getting started card disappeared**: Home leaves it out while a **Setup journey** widget is on the page.
 

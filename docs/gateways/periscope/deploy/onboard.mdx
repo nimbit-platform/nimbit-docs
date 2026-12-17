@@ -18,13 +18,30 @@ Connect an installed box to IoT Breeze as a gateway, using the one-time code of 
 - A gateway of type **Periscope** with an onboarding code that has not expired or been used. See [Add a gateway](../../add-a-gateway.mdx). The code starts with `ONB-`.
 - Periscope runs on the box, [in a container](./run-in-a-container.mdx) or [as a service](./run-as-a-service.mdx), and the box reaches the platform. See the [requirements](./requirements.mdx).
 - `[ocb] url` is set in `periscope.toml`, and none of `email`, `password` or `token` is. A configuration with a second credential is refused.
+- Your platform's CA bundle, `cell-ca.pem`, from NimBit support or your platform administrator, on the same channel as the onboarding code. It holds the platform's own root certificates. Compare its fingerprints with the ones they give you.
+
+## Put the CA bundle on the box
+
+Onboarding over `https://` is refused without the bundle, before the code is sent, so the code stays valid. Copy the file and name it in `periscope.toml`:
+
+```sh
+sudo install -m 0644 cell-ca.pem /etc/periscope/cell-ca.pem
+```
+
+```toml
+[ocb]
+url = "https://nimbit.example.com"
+ca  = "/etc/periscope/cell-ca.pem"
+```
+
+From then on the box trusts only these roots for every connection to the platform. A proxy on the site that inspects TLS breaks those connections on purpose; ask the site to exempt the platform's hosts from inspection. See [Requirements for an edge box](./requirements.mdx#network).
 
 ## Steps
 
 <Tabs groupId="onboard">
 <TabItem value="command" label="Command line" default>
 
-1. Run the enroll command with the code. In a container, prefix it with `docker exec periscope`. As a service, run it as the service's user, with `sudo -u periscope`.
+1. Run the enroll command with the code. In a container, prefix it with `docker exec periscope` (Docker) or `sudo podman exec periscope` (Quadlet). On a box that runs Periscope [as a service](./run-as-a-service.mdx), use the setup screen instead. {/* TODO(product): how to run enroll on the binary form, whose unit uses DynamicUser=yes? */}
 
    ```sh
    periscope enroll -config /etc/periscope/periscope.toml -code ONB-XXXX-XXXX-XXXX-XXXX
@@ -49,12 +66,12 @@ Connect an installed box to IoT Breeze as a gateway, using the one-time code of 
 <TabItem value="screen" label="Setup screen">
 
 1. Read the one-time setup code in the agent's log: `docker logs periscope` or `journalctl -u periscope`. If you are signed in to the web UI as an admin, you don't need it.
-2. Open `http://<box>:8400/ui/setup` and enter the setup code.
+2. Open the web UI, as [Run Periscope in a container](./run-in-a-container.mdx#open-the-web-ui) or [as a service](./run-as-a-service.mdx#what-the-unit-does) describes, go to `/ui/setup` and enter the setup code.
 3. Under **Platform**, enter the platform's address, and next to **Sign in with** choose **an onboarding code**.
 4. Paste the onboarding code. The screen shows each check with its result.
 5. Pick where the box's things sit under **Mount**, choose the output, and select **Write and reload**.
 
-The screen writes `ocb.gateway = true` and, when no file sets one, `agent.name` from the namespace, into `state_dir/config.ui.toml`. If `periscope.toml` sets `email`, `password` or `token`, the screen refuses before it uses the code. Remove that key first.
+The screen writes `ocb.gateway = true` and, when no file sets one, `agent.name` from the namespace, into `state_dir/config.ui.toml`. If `periscope.toml` sets `email`, `password` or `token`, or `[ocb] ca` is missing, the screen refuses before it uses the code. Fix that first.
 
 </TabItem>
 </Tabs>
@@ -85,6 +102,8 @@ In IoT Breeze, open **Devices › Gateways**. The row changes from **Waiting for
 ## If it doesn't work
 
 - **The code is refused**: it is unknown, used or expired. Issue a new one in IoT Breeze with **New onboarding code**.
+- **`this box has no pinned cell CA bundle`**: `[ocb] ca` is missing. Put the bundle on the box and run the command again; the code is still valid.
+- **`certificate signed by unknown authority` with `ca` set**: the box doesn't reach the platform directly. A proxy re-signs the certificates. Ask the site to exempt the platform's hosts from TLS inspection.
 - **`the gateway's namespace is not known yet`**: the platform hasn't answered `gateways.me`. Check the box's route to the platform. The agent asks again every minute.
 - **The gateway stays Offline**: check that `gateway = true` is set and an output is configured. See [Troubleshoot Periscope](../troubleshooting.mdx).
 - **`Not connected to Nimbit` banner**: `gateway = true` is set but `gateway.json` is missing. Enroll with a new code.

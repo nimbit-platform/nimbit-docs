@@ -55,7 +55,7 @@ An interface adds one step. A thing type keeps using the interface version it pi
 
 ## Auto schema evolution does not use the draft
 
-With **Auto Schema Evolution** on, a field that a device sends and the schema doesn't know is added to the thing type's published schema. This creates a new published version straight away and marks the field **auto-created**. If you have a draft open, the new field is added to it too, and your own edits stay. With it off, unknown fields are dropped.
+With **Auto Schema Evolution** on, a field that a device sends and the schema doesn't know is added to the thing type's published schema. This creates a new published version straight away and marks the field **auto-created**. The thing type's header then shows **Auto-evolution on**, and its **Overview** shows **Schema evolution** as **Automatic**, with the note **New fields are published as a new version**. If you have a draft open, the new field is added to it too, and your own edits stay. With it off, unknown fields are dropped.
 
 ## Limits
 

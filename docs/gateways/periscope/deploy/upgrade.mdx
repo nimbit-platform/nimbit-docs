@@ -1,66 +1,63 @@
 ---
 title: Upgrade a box
-description: Upgrade Periscope boxes that are already gateways, in the right order, and what changes on each box and on the platform.
+description: Install a newer, checked Periscope release on a box that already runs, by its digest or hash, and keep its state.
 sidebar_position: 6
 type: how-to
 app:
   routes: ["/devices/gateways"]
 ---
 
-Upgrade enrolled boxes to a Periscope version that uses the gateway's namespace and the gateway's own data credential. The order matters: boxes first, then the tenant key.
+Move a running box to a newer Periscope release. You check the release, install it again with its digest or hash, and the box keeps its state, its gateway identity and its queued values. How releases are signed is explained in [Update Periscope safely](./updates-and-signed-releases.mdx).
 
 ## Before you start
 
-- The platform runs a release that has gateways, `gateways.me` and the gateway credential. A box on an older platform keeps working with the tenant credential, warns once, and asks for the gateway credential again at its next start.
-- You can change the box's image or binary, and rotate the tenant key in IoT Breeze.
+- The new release from NimBit support: its version, and its image digest or the binary's SHA-256.
+- The release checked: the image's signature with cosign, or the binary's hash against the signed release document. See [Check a release before you install it](./updates-and-signed-releases.mdx#check-a-release-before-you-install-it).
+- Root access on the box, and Periscope's install script, `install.sh`, of the new release.
 - Start with one box. Upgrade the others when it is **Online** and its things receive values.
 
 ## Steps
 
-1. Back up the box's [state directory](./state-and-backup.mdx).
-2. Replace the software and keep the state.
-   - Container: pull the new image, remove the container and run it again with the same volume, as in [Run Periscope in a container](./run-in-a-container.mdx). The state stays in the volume.
-   - Service: replace `/usr/local/bin/periscope` and run `sudo systemctl restart periscope`.
-3. Check the version and the file:
+1. Back up the box's [state directory](./state-and-backup.mdx), with the agent stopped for a consistent copy.
+2. Check the new configuration before the new version runs it. It may refuse a setting the old version accepted:
+
+   ```sh
+   periscope validate -config /etc/periscope/periscope.toml
+   ```
+
+   Run it with the new binary or image. A configuration it refuses would not start; fix it first.
+3. Install the new release, in the form the box already uses:
+   - **Podman Quadlet**: `sudo ./install.sh --digest sha256:<new digest> --version <new version>`. The script rewrites the image of the unit and restarts `periscope`.
+   - **Docker**: remove the container and run it again with the new digest and the same volume, as in [Run Periscope in a container](./run-in-a-container.mdx). The state stays in the volume.
+   - **Docker Compose**: set `PERISCOPE_IMAGE` to the new digest and run `docker compose up -d`.
+   - **Binary with systemd**: `sudo ./install.sh --form binary --version <new version> --binary <file> --sha256 <sha256>`. The script switches `/opt/periscope/current` to the new release, keeps the old one as `/opt/periscope/previous` and restarts the service.
+4. Check the version:
 
    ```sh
    periscope version
-   periscope validate -config /etc/periscope/periscope.toml -offline
    ```
 
-4. Upgrade every other box the same way.
-5. When all boxes run the new version, rotate the tenant key, both slots. {/* TODO(product): where in IoT Breeze does a tenant admin rotate the tenant key, and who may? */} A tenant credential that a box cached before the upgrade then stops working.
-6. If you also run MQTT device gateways, issue them new credentials. The rotation ends every MQTT gateway's credential.
+   A released build prints its release version.
+5. Upgrade every other box the same way.
 
-## What changes on a box
+## Go back to the previous release
 
-| Change | Effect |
-| --- | --- |
-| The namespace replaces `agent.name` in alternate IDs | On its first start, the box asks `gateways.me`. Its next discovery proposes its things again under the namespace. In `zero-touch` mode they are created at once, in `confirm` mode they wait for you. The old things stay with a reason. Nothing is renamed or deleted. |
-| The gateway credential | The outputs ask for the gateway's own credential. The MQTT client ID becomes `<tenant>:gateway:<gateway id>:<suffix>` and the topics start with `tenant/<tenant>/gateway/<gateway id>/`. |
-| Ingest tokens | HTTP and stream ingest use a token of at most 10 minutes. A revoked gateway stops within one token lifetime. |
-| Health interval | `agent.health_interval` is at most `5m`. A longer value is refused. |
-
-A box on the old version that has no cached credential, such as a new box or one with a reset state, gets no credential at all: the platform no longer gives a gateway's token the tenant credential, and the old version doesn't ask for the gateway credential. That is why you upgrade the boxes first. See [Outputs reference](../outputs.mdx#the-gateway-credential).
-
-If `agent.name` already equals the gateway's namespace, the alternate IDs don't change and no thing is proposed twice.
-
-## Clean up the old things
-
-After the first discovery under the namespace, the old things remain, with the data they already hold. Reassign or delete them in IoT Breeze. New values go to the things under the namespace. A new thing whose name is taken by an old one is created as `<name> (<namespace>)`.
+- **Binary with systemd**: `sudo ./install.sh --form binary --version <previous version>`. The release is still under `/opt/periscope/releases/`.
+- **Container forms**: install the previous digest the same way as the new one.
 
 ## Check that it worked
 
-The gateway is **Online**, its **Traffic** card shows **Messages per minute** above zero and **Discards per minute** at 0, and `periscope verify -since 5m` exits 0. See [Verify that data arrived](../verify.mdx).
+In IoT Breeze, the gateway is **Online** and its **Traffic** card shows **Messages per minute** above zero and **Discards per minute** at 0. On the box, `periscope verify -since 5m` exits 0. See [Verify that data arrived](../verify.mdx). The gateway's health message reports the new version.
 
 ## If it doesn't work
 
-- **The agent logs that the namespace is not known yet**: the platform hasn't answered `gateways.me`. The box discovers nothing until it does.
-- **`agent.health_interval` is refused**: set it to `5m` or less.
-- **The broker refuses the connection, or topics are refused**: a custom `topic` in `nimbit_mqtt` must start with `tenant/{tenant}/gateway/{gateway}/`, or be removed. See [Troubleshoot Periscope](../troubleshooting.mdx).
-- **The platform answers `403 GATEWAY_SCOPE_REQUIRED`**: an old version asked a gateway for the tenant credential. Upgrade the box.
+- **The Quadlet script prints that the updater's setting overrides the image**: the box was set up with `periscope-updater`, and the script changes nothing that runs. See [Update Periscope safely](./updates-and-signed-releases.mdx#the-updater-not-usable-yet).
+- **`exists with other bytes: a release is never rewritten`**: a binary of that version is already installed with other content. Check that you have the right file; a different binary needs a new version.
+- **The agent doesn't start after the upgrade**: read `journalctl -u periscope` or `docker logs periscope`. A refused setting is named with its key. Go back to the previous release, fix the configuration, and try again.
+
+A box that still signs in with a service account rather than as a gateway moves over separately; see [Move a box from a service account to a gateway](./move-to-a-gateway.mdx).
 
 ## Related
 
-- [Move a box from a service account to a gateway](./move-to-a-gateway.mdx) · [Replace a box](./replace-a-box.mdx)
+- [Update Periscope safely](./updates-and-signed-releases.mdx) · [Replace a box](./replace-a-box.mdx)
 - [Gateway reference](../../gateway-reference.mdx)

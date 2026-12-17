@@ -125,6 +125,7 @@ To try either input without a broker of your own, run `periscope sim sparkplug` 
 
 - **Discovery finds nothing**: for Sparkplug, no edge node published a birth while Periscope listened, or `groups` or `edge_nodes` excludes it. Restart the edge node or make it answer `Node Control/Rebirth`. For a Unified Namespace, nothing is retained or `crawl_wait` is too short. Raise it, and check the filter with an MQTT client.
 - **`not authorized`**: the broker user or ACL. Allow subscribe on the filter.
+- **The input stays `reconnecting`, then `down`, while the broker is reachable**: the broker refused the subscription, for example through a topic ACL. Periscope retries it on the open connection every 5 seconds, doubling to 30. Allow subscribe on the filter; the input recovers without a restart.
 - **`dropped_no_birth` or `dropped_unknown_metric` grows**: data arrives for a node or metric whose birth Periscope hasn't seen. Allow Periscope to publish `NCMD`, or restart the edge node after changing its metrics.
 - **Values are an hour off, or verify reports them in the future**: the payload has local time without an offset. Set `timezone`.
 - **A tag belongs to the wrong thing**: the machine isn't the topic's parent. Set `thing_level`.

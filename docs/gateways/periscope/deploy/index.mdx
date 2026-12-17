@@ -22,19 +22,22 @@ The path takes five steps:
 
 1. In IoT Breeze, [add a gateway](../../add-a-gateway.mdx) and copy its onboarding code.
 2. Check the box against the [requirements](./requirements.mdx).
-3. Install Periscope [in a container](./run-in-a-container.mdx) or [as a service](./run-as-a-service.mdx).
-4. [Onboard the box](./onboard.mdx) with the code.
+3. Check the release from NimBit support and install it [in a container](./run-in-a-container.mdx) or [as a service](./run-as-a-service.mdx).
+4. [Onboard the box](./onboard.mdx) with the code and your platform's CA bundle.
 5. Wait for the first health message. It is sent about 15 seconds after the agent has learned its gateway's namespace, and the gateway is **Online** when it arrives.
 
 ## Understand
 - [What Periscope keeps on the box](./state-and-backup.mdx): the files that make a box a gateway, and what to back up.
+- [Update Periscope safely](./updates-and-signed-releases.mdx): signed releases, how to check one, and the updater.
+- [Keep Periscope running](../keeping-it-alive.mdx): what restarts the agent, and what it restarts for.
 - [How gateways work](../../how-gateways-work.mdx): namespace, scope and health, from the platform side.
 
 ## Do
 - [Run Periscope in a container](./run-in-a-container.mdx)
 - [Run Periscope as a service](./run-as-a-service.mdx)
 - [Onboard a box with an onboarding code](./onboard.mdx)
-- [Upgrade a box](./upgrade.mdx): what changes, and in which order.
+- [Upgrade a box](./upgrade.mdx): install a newer, checked release.
+- [Retire or hand over a box](./decommission.mdx): remove it from IoT Breeze and delete its data.
 - [Move a box from a service account to a gateway](./move-to-a-gateway.mdx)
 - [Replace a box](./replace-a-box.mdx)
 

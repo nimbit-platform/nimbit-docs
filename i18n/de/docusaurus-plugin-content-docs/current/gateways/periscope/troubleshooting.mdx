@@ -5,7 +5,7 @@ type: how-to
 sidebar_position: 15
 app:
   routes: ["/devices/gateways"]
-translated_from: be26cb0
+translated_from: ea70630
 ---
 
 Finden Sie die Ursache eines Fehlers, den Periscope meldet, und beheben Sie ihn. Fehler einzelner Anlagenprotokolle stehen am Ende der jeweiligen Quellenseite, zum Beispiel [Einen OPC-UA-Server verbinden](./opc-ua.mdx). Der Agent liefert außerdem eine längere Liste unter `http://<listen>/ui/docs`.
@@ -33,10 +33,18 @@ Suchen Sie Ihr Symptom in der passenden Gruppe.
 - **`ocb: set exactly one credential`**: Behalten Sie bei `[ocb] url` genau eines von `gateway = true`, `email` oder `token`.
 - **Overview zeigt `periscope.toml rejected: …; running the config from 10:42`**: Der Agent hat seine letzte gute Konfiguration behalten. Beheben Sie, was der Fehler nennt, und speichern Sie erneut.
 - **Overview zeigt `restart required: …`**: Ein Schlüssel wurde geändert, den ein laufender Agent nicht ändern kann. Starten Sie den Agent neu oder setzen Sie den Schlüssel zurück.
+- **`server.token is too short`**: Das Token braucht mindestens 16 Zeichen. Erzeugen Sie eines mit `openssl rand -base64 32`.
+- **`server.listen "…" is not loopback and neither server.token nor [server.auth] is set`**: Ein Listener im Netzwerk würde Anlagenstruktur und Logs für jeden öffnen. Setzen Sie ein Token oder `[server.auth]`, oder lauschen Sie auf `127.0.0.1:8400`.
+- **`server.listen "…" is not loopback and [server.tls] is not set`**: Token und Passwörter würden im Klartext über HTTP durchs Netz gehen. Fügen Sie `[server.tls]` hinzu (leer: ein selbstsigniertes Zertifikat) oder lauschen Sie auf Loopback. `server.allow_plaintext_listen = true` nur hinter einem Proxy, der TLS terminiert.
+- **`REMOTE_CONFIG_URL` wird abgelehnt**: Ihre Werte sind nicht signiert. Entfernen Sie die Variable.
+- **`tls_insecure is refused` oder `tls_ca is refused with a pinned cell CA bundle`**: Mit `[ocb] ca` ist das Bundle das einzige Vertrauen für die Plattform. Entfernen Sie `tls_ca` und `tls_insecure` des Ausgangs.
+- **Ein Thing-Typ-Name wird abgelehnt, obwohl er gültig aussieht**: Ein Name in UUID-Form (`8-4-4-4-12` Hex-Ziffern) wird abgelehnt, weil die Plattform einen Typ per ID oder Name findet. Wählen Sie einen anderen Namen.
 
 ### Der Agent kann sich nicht anmelden oder ist nicht verbunden {#the-agent-cant-sign-in-or-isnt-connected}
 
 - **Banner `Not connected to Nimbit` bei einem Gateway**: `[ocb] gateway = true` ist gesetzt, aber die Box ist nicht eingerichtet, daher fehlt `state_dir/gateway.json`. Führen Sie `periscope enroll -code ONB-…` mit einem neuen Code aus.
+- **`this box has no pinned cell CA bundle`**: Das Onboarding über `https://` braucht `[ocb] ca`. Legen Sie das CA-Bundle Ihrer Plattform auf die Box und führen Sie den Befehl erneut aus; der Code bleibt gültig. Siehe [Eine Box einrichten](./deploy/onboard.mdx).
+- **`certificate signed by unknown authority` trotz `[ocb] ca`**: Ein Proxy am Standort prüft TLS. Bitten Sie den Standort, die Hosts der Plattform von der Prüfung auszunehmen.
 - **Der Onboarding-Code wird abgelehnt**: Er ist unbekannt, benutzt oder abgelaufen. Ein Code funktioniert einmal. Stellen Sie in IoT Breeze einen neuen aus: **Neuer Onboarding-Code**. War das Identitätsverzeichnis oder die Plattform nicht erreichbar, wurde der Code nicht verbraucht. Hat die Plattform geantwortet, nachdem sie ihn akzeptiert hatte, ist der Code verbraucht, stellen Sie also einen weiteren aus.
 - **Der Zustand der Box gehört zu einer anderen Organisation**: Verwenden Sie ein für diese Organisation angelegtes State-Verzeichnis oder starten Sie mit einem leeren.
 - **`Wrong or expired setup code`**: Nehmen Sie den beim letzten Start ausgegebenen Code aus `docker logs periscope`. Bindestriche, Leerzeichen und Groß-/Kleinschreibung spielen keine Rolle.
@@ -83,6 +91,20 @@ Beginnen Sie mit `periscope verify -since 5m`. Seine Spalte `PROBLEM` nennt das 
 - **Ein Wert liegt in der Zukunft, oder aus einer Quelle in Ortszeit kommt nichts an**: Die Quelle sendet Ortszeit ohne Offset. Für MQTT setzen Sie `timezone`.
 - **Bei einem Gateway kommen Daten an, aber das Gateway ist Offline**: Die Zustandsmeldung läuft über einen Ausgang mit Live-Pfad. Ein Gateway ohne Ausgang `tsflux_stream`, `tsflux` oder `nimbit_mqtt` sendet keinen Zustand, und eine wiedergegebene Warteschlange zählt nie. Siehe [Ausgänge-Referenz](./outputs.mdx#the-gateway-credential).
 - **Im Tab „Zustand“ des Gateways erscheinen Verworfene**: Lesen Sie den Grund. Siehe [Gateway-Referenz](../gateway-reference.mdx).
+
+### Der Agent startet neu, oder der Container ist unhealthy {#the-agent-restarts-or-the-container-is-unhealthy}
+
+Jeder Start protokolliert, wie der vorige Lauf endete (`last_exit_reason`), und die Zustandsmeldung des Gateways trägt es mit. Hintergrund unter [Periscope am Laufen halten](./keeping-it-alive.mdx).
+
+- **`last_exit_reason=pipeline_hang`, Exit-Status 75**: Die Pipeline-Schleife hat 5 Minuten lang nicht iteriert, oder ein Plugin-Aufruf hing fest. Das Log vor dem Ende enthält den Stack jeder Goroutine. Senden Sie es mit der Konfiguration an den NimBit-Support.
+- **`last_exit_reason=memory_guard`, Exit-Status 76**: Der Prozess lag dauerhaft über 95 % von `memory_limit_mb`. Erhöhen Sie die Grenze oder prüfen Sie, ob eine Warteschlange wächst.
+- **`last_exit_reason=unknown`**: Der Lauf hat keinen Eintrag hinterlassen: der Out-of-Memory-Killer des Kernels, ein Stromausfall oder ein Supervisor, der das Stoppen bei seinem Timeout abgebrochen hat. Prüfen Sie `dmesg` und geben Sie einem Container ein Stopp-Timeout von 40 Sekunden.
+- **`boot loop: … backing off`**, und `quick_restarts` steigt: Der Agent ist dreimal oder öfter hintereinander schnell neu gestartet und wartet jetzt vor dem Start, bis zu 5 Minuten. Beheben Sie die Ursache, auf die die früheren Exit-Gründe zeigen. Ein Neustart von Hand wartet nicht erneut.
+- **Der Container ist `unhealthy`, läuft aber**: Die Pipeline steht. Der Agent beendet sich nach `exit_after` (5 Minuten) selbst, und die Restart-Policy startet ihn neu.
+- **`docker stop` braucht das ganze Timeout und endet mit Exit 137**: Das Stopp-Timeout ist kürzer als die 35 Sekunden, die der Agent zum Leeren brauchen kann. Verwenden Sie `--stop-timeout 40`.
+- **Die Unit bleibt `activating (start)` mit `start failed, retrying in 2m30s: …`**: Die Konfiguration lädt nicht oder das State-Verzeichnis ist gesperrt. Beheben Sie, was der Status nennt.
+- **`Result: start-limit-hit`, die Unit bleibt `failed`**: mehr als 30 Starts in einer Stunde. Beheben Sie die Ursache und führen Sie dann `systemctl reset-failed periscope && systemctl start periscope` aus.
+- **`spool_dropped_values` über 0**: Die Plattform war länger nicht erreichbar, als der Spool fasst, oder der Speicherplatz wurde knapp. Stellen Sie die Verbindung wieder her, erhöhen Sie `buffer_bytes`, wo die Platte es erlaubt, oder schaffen Sie Platz im State-Verzeichnis.
 
 ## Prüfen, ob es geklappt hat {#check-that-it-worked}
 

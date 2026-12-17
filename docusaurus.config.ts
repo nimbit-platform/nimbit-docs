@@ -88,6 +88,10 @@ const config: Config = {
           { from: "/docs/knowledge/ask-nimble-answers", to: "/docs/knowledge/nimbit-ai-answers" },
           { from: "/blog/ask-nimble", to: "/blog/nimbit-ai" },
           { from: "/blog/tags/ask-nimble", to: "/blog/tags/nimbit-ai" },
+          // The changelog starts with 1.0 (a rewrite): the 0.x pages are gone.
+          { from: ["/docs/changelog/unreleased", "/docs/changelog/v0-9-0", "/docs/changelog/v0-9-1", "/docs/changelog/v0-10-0", "/docs/changelog/v0-10-1", "/docs/changelog/v0-10-2", "/docs/changelog/v0-11-0", "/docs/changelog/v0-11-1", "/docs/changelog/v0-12-5"], to: "/docs/changelog" },
+          // Node-RED was removed from IoT Breeze (1.0).
+          { from: "/docs/automate/node-red", to: "/docs/automate" },
         ],
       },
     ],

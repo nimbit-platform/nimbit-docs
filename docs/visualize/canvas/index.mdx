@@ -9,10 +9,13 @@ app:
 ---
 
 import TourLink from "@site/src/components/TourLink";
+import Screenshot from "@site/src/components/Screenshot";
 
 A canvas is a drawing of your plant or machine with live values on it. You place values, gauges, charts, shapes and process symbols, bind them to things, and viewers see them update as devices report. Open canvases under **Monitoring › Canvas**.
 
 <TourLink id="canvas" />
+
+<Screenshot page="visualize/canvas/index" id="01-canvas-list" route="/monitor/canvas" state="Canvas list with several canvases of kind Monitoring and P&ID, one of them Managed by Nimbit" alt="The canvas list under Monitoring › Canvas" />
 
 ```mermaid
 flowchart LR
@@ -32,6 +35,7 @@ flowchart LR
 - [Show state by color, icon and motion](./states-and-colors.mdx): make trouble stand out at a glance.
 - [Run actions from a canvas](./actions.mdx): buttons that send a command, open a canvas or switch the thing.
 - [Put a canvas on a dashboard](./embed-a-canvas.mdx): show a canvas next to other widgets.
+- [Show a canvas on a wall display](./wall-display.mdx): a canvas full screen on a shared monitor, view-only and kept awake.
 
 ## Look up
 - [Canvas editor reference](./editor-reference.mdx): every tool, element, binding option and action type.
