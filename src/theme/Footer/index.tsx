@@ -13,6 +13,7 @@ const link =
 export default function Footer(): React.JSX.Element | null {
   const { footer } = useThemeConfig();
   const logoSrc = useBaseUrl("/img/nimbit.svg");
+  const logoDarkSrc = useBaseUrl("/img/nimbit-dark.svg");
   if (!footer) return null;
   const { links, copyright } = footer;
 
@@ -20,7 +21,8 @@ export default function Footer(): React.JSX.Element | null {
     <footer className="border-0 border-t border-solid border-[var(--docs-color-border)] bg-[var(--nb-sunk)]">
       <div className="mx-auto flex max-w-[1360px] flex-wrap justify-between gap-10 px-6 py-10 lg:px-10">
         <div className="flex flex-col gap-3.5">
-          <img src={logoSrc} alt="NimBit" className="h-7 w-fit dark:brightness-0 dark:invert" />
+          <img src={logoSrc} alt="NimBit" className="h-7 w-fit dark:hidden" />
+          <img src={logoDarkSrc} alt="NimBit" className="hidden h-7 w-fit dark:block" />
           <p className="m-0 text-sm text-[var(--docs-color-muted)]">
             <Translate
               id="footer.contact"

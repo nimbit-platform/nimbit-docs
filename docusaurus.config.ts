@@ -3,13 +3,15 @@ import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
 import { EMBED_HEAD_SCRIPT } from "./src/lib/embed";
 
+const baseUrl = process.env.DOCUSAURUS_BASE_URL ?? "/nimbit/";
+
 const config: Config = {
   title: "NimBit Documentation",
   tagline: "Learn how NimBit builds its IoT solution.",
   favicon: "img/favicon.ico",
 
   url: process.env.DOCUSAURUS_URL ?? "https://cparsinnovationlab.bitbucket.io",
-  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? "/nimbit/",
+  baseUrl,
 
   organizationName: "Nimbit GmbH",
   projectName: "nimbit-docs",
@@ -65,7 +67,11 @@ const config: Config = {
 
   clientModules: [require.resolve("./src/clientModules/appUrl.ts"), require.resolve("./src/clientModules/embed.ts"), require.resolve("./src/clientModules/d3Transition.ts")],
   // Embed mode (IoT Breeze's help panel) is decided before the page paints; see src/lib/embed.ts.
-  headTags: [{ tagName: "script", attributes: {}, innerHTML: EMBED_HEAD_SCRIPT }],
+  headTags: [
+    { tagName: "script", attributes: {}, innerHTML: EMBED_HEAD_SCRIPT },
+    { tagName: "link", attributes: { rel: "icon", type: "image/svg+xml", href: `${baseUrl}img/favicon.svg` } },
+    { tagName: "link", attributes: { rel: "apple-touch-icon", sizes: "180x180", href: `${baseUrl}img/apple-touch-icon.png` } },
+  ],
 
   plugins: [
     "docusaurus-plugin-image-zoom",
