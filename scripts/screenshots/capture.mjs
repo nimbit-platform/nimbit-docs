@@ -221,14 +221,16 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       await closeTour(page);
       for (const step of steps[shot.key] ?? []) await runStep(page, step);
       const script = path.join(STEPS, `${shot.key}.js`);
+      let scripted;
       if (fs.existsSync(script)) {
         const body = fs.readFileSync(script, "utf8");
-        await new Function("p", "lang", `return (async () => {\n${body}\n})()`)(page, lang);
+        scripted = await new Function("p", "lang", `return (async () => {\n${body}\n})()`)(page, lang);
       }
       await page.waitForTimeout(600);
       await closeTour(page);
-      // Park the pointer where it hovers nothing, unless a step hovered on purpose.
-      if (!(steps[shot.key] ?? []).some((s) => s.hover)) await page.mouse.move(1919, 1199);
+      // Park the pointer where it hovers nothing, unless a step hovered on purpose
+      // (a step script says so by returning { hover: true }).
+      if (!scripted?.hover && !(steps[shot.key] ?? []).some((s) => s.hover)) await page.mouse.move(1919, 1199);
       // A published picture must not show a real person: refuse a shot whose screen names one.
       const text = await page.evaluate(() => document.body.innerText + " " + [...document.querySelectorAll("input,textarea")].map((e) => e.value).join(" "));
       // Whole words only: "Hinz" must not match the German "hinzufügen".

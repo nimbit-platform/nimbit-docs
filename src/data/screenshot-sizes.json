@@ -19,6 +19,14 @@
     576,
     596
   ],
+  "administer/audit-log/01-list": [
+    1920,
+    1200
+  ],
+  "administer/files/01-browser": [
+    1920,
+    1200
+  ],
   "administer/invite/01-dialog": [
     680,
     1200
@@ -60,6 +68,14 @@
     1200
   ],
   "automate/device-command/01-create-mqtt-action": [
+    1920,
+    1200
+  ],
+  "automate/rule-versions-and-testing/01-versions": [
+    1920,
+    1200
+  ],
+  "automate/rule-versions-and-testing/02-test-dock": [
     1920,
     1200
   ],

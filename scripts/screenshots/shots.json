@@ -87,6 +87,12 @@
     },
     "automate/device-command/01-create-mqtt-action": {
       "id": "01a2881e-e957-7053-8b84-0611f2b57a6e?tab=actions"
+    },
+    "automate/rule-versions-and-testing/01-versions": {
+      "id": "01a2888f-7440-7316-846c-4b3da3938341"
+    },
+    "automate/rule-versions-and-testing/02-test-dock": {
+      "id": "01a2888f-7440-7316-846c-4b3da3938341"
     }
   },
   "steps": {},
