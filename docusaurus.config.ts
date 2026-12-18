@@ -16,6 +16,9 @@ const config: Config = {
 
   url,
   noIndex: url !== PUBLIC_URL,
+  // docs.nimbit.ai serves /page without a trailing slash (html_handling in wrangler.jsonc), so every
+  // link, canonical and sitemap entry there drops it too, section index pages included.
+  ...(url === PUBLIC_URL ? { trailingSlash: false } : {}),
   baseUrl,
 
   organizationName: "Nimbit GmbH",
