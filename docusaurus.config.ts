@@ -161,9 +161,9 @@ const config: Config = {
     ],
 
     algolia: {
-      appId: "PQ4HIT202I",
-      apiKey: "425c313b3d611544d4e416ba7bee0a7c",
-      indexName: "nimbit",
+      appId: "URX5YWLXHJ",
+      apiKey: "7f1707fe5de1983c15b9e4f2413cff3a",
+      indexName: "nimbit_docs",
       contextualSearch: true,
       searchParameters: {},
       searchPagePath: "search",
