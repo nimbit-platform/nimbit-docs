@@ -239,7 +239,13 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       const file = path.join(OUT, shot.page, `${shot.id}.${lang}.${theme}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       const clip = clips[shot.key];
-      if (clip) await page.locator(clip).first().screenshot({ path: file });
+      if (clip) {
+        // A widget renders skeletons until its data arrives: wait (up to 30 s) until none is left.
+        const el = page.locator(clip).first();
+        await el.locator('[data-slot="skeleton"]').first().waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
+        await page.waitForTimeout(800);
+        await el.screenshot({ path: file });
+      }
       else await page.screenshot({ path: file });
       const box = clip ? await page.locator(clip).first().boundingBox() : null;
       const listed = lang === "en" ? shot.key : `${lang}:${shot.key}`;
