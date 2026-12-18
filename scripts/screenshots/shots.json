@@ -244,6 +244,9 @@
     },
     "visualize/canvas/embed-a-canvas/01-canvas-widget": {
       "id": "01a289bb-906e-700a-b247-bf0fd55376d5"
+    },
+    "visualize/widgets/33-iframe": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
     }
   },
   "steps": {
@@ -315,6 +318,7 @@
     "visualize/widgets/39-setup-journey": ".react-grid-item:has-text(\"Set up the plant\")",
     "visualize/widgets/40-what-s-new": ".react-grid-item:has-text(\"What's new in IoT Breeze\")",
     "visualize/widgets/41-map": ".react-grid-item:has(.mapboxgl-map)",
-    "automate/checklists/fill-in/01-steps": "[role=\"dialog\"]"
+    "automate/checklists/fill-in/01-steps": "[role=\"dialog\"]",
+    "visualize/widgets/33-iframe": ".react-grid-item:has(iframe)"
   }
 }
