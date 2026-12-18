@@ -8,7 +8,7 @@ const auth = await new Promise((resolve) => {
     const h = r.headers().authorization;
     if (h?.startsWith("Bearer ") && r.url().includes("/ocb/")) { clearTimeout(t); resolve(h); }
   });
-  p.reload();
+  p.reload().catch(() => {});
 });
 if (auth) {
   const thingId = new URL(p.url()).pathname.split("/").pop();
