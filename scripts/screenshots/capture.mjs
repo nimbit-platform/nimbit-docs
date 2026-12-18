@@ -22,7 +22,7 @@
  *
  * Usage:
  *   IOTBREEZE_URL=https://iotbreeze.example IOTBREEZE_EMAIL=… IOTBREEZE_PASSWORD=… \
- *     node scripts/screenshots/capture.mjs [--only <prefix>[,<prefix>…]] [--lang en] [--list]
+ *     node scripts/screenshots/capture.mjs [--only <prefix>[,<prefix>…]] [--lang en] [--theme light|dark] [--list]
  *
  * SCREENSHOT_FORBIDDEN_TEXT=name,other.domain makes a shot fail when its screen contains one of the words
  * (case-insensitive): set it to the real people and companies that must not appear in a published picture.
@@ -54,6 +54,8 @@ const arg = (name) => {
 const only = arg("--only");
 const lang = arg("--lang") ?? "en";
 const listOnly = args.includes("--list");
+// --theme light|dark runs one pass only, e.g. to finish a run that stopped in the dark pass.
+const onlyTheme = arg("--theme");
 
 /** @param {string} dir @returns {string[]} */
 const walk = (dir) =>
@@ -154,7 +156,7 @@ const skipped = [];
 const failed = [];
 let signedIn; // storage state of the first sign-in, reused by the dark pass
 
-for (const theme of /** @type {const} */ (["light", "dark"])) {
+for (const theme of /** @type {const} */ (["light", "dark"]).filter((t) => !onlyTheme || t === onlyTheme)) {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 2, colorScheme: theme, locale: lang, storageState: signedIn });
   const page = await context.newPage();
   let token = "";
