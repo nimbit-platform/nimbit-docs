@@ -175,7 +175,51 @@
     1920,
     1200
   ],
+  "de:automate/checklists/fill-in/01-steps": [
+    768,
+    579
+  ],
+  "de:automate/checklists/on-submit/01-on-submit": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/planned-work/01-planned": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/review-submissions/01-record": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/service-plan/01-counter-plan": [
+    1920,
+    1200
+  ],
+  "de:automate/device-command/01-create-mqtt-action": [
+    1920,
+    1200
+  ],
+  "de:automate/rule-versions-and-testing/01-versions": [
+    1920,
+    1200
+  ],
+  "de:automate/schedules/01-jobs": [
+    1920,
+    1200
+  ],
+  "de:automate/schedules/02-run-log": [
+    1920,
+    1200
+  ],
   "de:automate/schedules/03-data-deletion": [
+    1920,
+    1200
+  ],
+  "de:automate/threshold-alert/01-rule-canvas": [
+    1920,
+    1200
+  ],
+  "de:automate/webhook-from-rule/01-webhook-request": [
     1920,
     1200
   ],
