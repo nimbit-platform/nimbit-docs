@@ -152,9 +152,10 @@ const available = new Set(JSON.parse(fs.readFileSync(AVAILABLE, "utf8")));
 const sizes = fs.existsSync(SIZES) ? JSON.parse(fs.readFileSync(SIZES, "utf8")) : {};
 const skipped = [];
 const failed = [];
+let signedIn; // storage state of the first sign-in, reused by the dark pass
 
 for (const theme of /** @type {const} */ (["light", "dark"])) {
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 2, colorScheme: theme, locale: lang });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 2, colorScheme: theme, locale: lang, storageState: signedIn });
   const page = await context.newPage();
   let token = "";
   page.on("request", (r) => {
@@ -164,21 +165,28 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
 
   // Sign in on the identity directory's two-step form (the app redirects there). The
   // directory is sometimes slow to answer, so try up to three times.
-  for (let attempt = 1; ; attempt++) {
+  for (let attempt = 1; !signedIn; attempt++) {
     try {
       await page.goto(`${base}/`);
+      // An earlier attempt may have signed in and only timed out afterwards: then the app opens.
+      const form = await page.locator("#email").waitFor({ timeout: 30_000 }).then(() => true, () => false);
+      if (!form && new URL(page.url()).hostname === new URL(base).hostname) {
+        signedIn = await context.storageState();
+        break;
+      }
       // Enter submits each step, whatever language the form shows.
       await page.locator("#email").fill(email);
       await page.locator("#email").press("Enter");
       await page.locator("#password").fill(password);
       await page.locator("#password").press("Enter");
       await page.waitForURL((url) => url.hostname === new URL(base).hostname && !url.pathname.startsWith("/api/auth"), { timeout: 60_000, waitUntil: "commit" });
-      break;
+      signedIn = await context.storageState();
     } catch (error) {
       if (attempt === 3) throw error;
-      console.log(`Sign-in attempt ${attempt} failed, trying again.`);
+      console.log(`Sign-in attempt ${attempt} failed (${String(error.message).split("\n")[0]}), trying again.`);
     }
   }
+  if (!token) await page.goto(`${base}/`, { waitUntil: "load" });
   // IoT Breeze keeps the color mode in its settings cookie (t=l|d); a tenant default would
   // otherwise win over the browser's color scheme. Set it before any page renders.
   const host = new URL(base).hostname;

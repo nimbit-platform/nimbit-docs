@@ -63,6 +63,27 @@
     },
     "get-started/quickstart/03-dashboard": {
       "id": "01a288a3-0026-7104-8389-1a789d1455bf"
+    },
+    "visualize/home/01-show-on-home": {
+      "id": "01a28821-119c-7636-b610-b4100b473c05"
+    },
+    "visualize/share/01-embeddable-url": {
+      "id": "01a28821-119c-7636-b610-b4100b473c05"
+    },
+    "visualize/dashboards/01-time-bar": {
+      "id": "01a28821-119c-7636-b610-b4100b473c05"
+    },
+    "model/register-thing/01-messages-sheet": {
+      "id": "01a2887a-c34f-7108-84ea-06134d19cdf8"
+    },
+    "connect/credentials/01-generate-token": {
+      "id": "01a2881f-1aa7-7339-bec2-b461b3139efb?tab=connections"
+    },
+    "get-started/real-hardware/01-credentials": {
+      "id": "01a2881f-1aa7-7339-bec2-b461b3139efb?tab=connections"
+    },
+    "model/reuse-interface/01-attach-interface": {
+      "id": "01a28866-1e94-74ae-8f7c-8658e90b5076?tab=schema&typeSubtab=interfaces"
     }
   },
   "steps": {},
@@ -75,6 +96,8 @@
     "connect/simulate/01-send-once": "[role=dialog]",
     "connect/simulate/02-simulate": "[role=dialog]",
     "get-started/quickstart/02-simulate": "[role=dialog]",
-    "visualize/thing-dashboard/01-new-dashboard-dialog": "[role=dialog]"
+    "visualize/thing-dashboard/01-new-dashboard-dialog": "[role=dialog]",
+    "visualize/share/01-embeddable-url": "[role=dialog]",
+    "model/reuse-interface/01-attach-interface": "[role=dialog]"
   }
 }

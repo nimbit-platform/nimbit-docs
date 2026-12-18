@@ -67,6 +67,10 @@
     1920,
     1200
   ],
+  "connect/credentials/01-generate-token": [
+    1920,
+    1200
+  ],
   "connect/simulate/01-send-once": [
     768,
     736
@@ -99,6 +103,10 @@
     1920,
     1200
   ],
+  "get-started/real-hardware/01-credentials": [
+    1920,
+    1200
+  ],
   "knowledge/connect-ai-assistants/01-connected-apps": [
     1920,
     1200
@@ -123,9 +131,17 @@
     652,
     1200
   ],
+  "model/register-thing/01-messages-sheet": [
+    1920,
+    1200
+  ],
   "model/register-thing/02-action-history": [
     1920,
     1200
+  ],
+  "model/reuse-interface/01-attach-interface": [
+    576,
+    317
   ],
   "visualize/canvas/how-canvas-works/01-viewer": [
     1920,
@@ -139,7 +155,23 @@
     1920,
     1200
   ],
+  "visualize/dashboards/01-time-bar": [
+    1920,
+    1200
+  ],
+  "visualize/home/01-show-on-home": [
+    1920,
+    1200
+  ],
   "visualize/map/01-map-explore": [
+    1920,
+    1200
+  ],
+  "visualize/share/01-embeddable-url": [
+    576,
+    290
+  ],
+  "visualize/smart-dashboard/01-dashboard-form": [
     1920,
     1200
   ],
@@ -156,6 +188,10 @@
     1200
   ],
   "watch/errors/01-errors": [
+    1920,
+    1200
+  ],
+  "watch/explore-telemetry/01-explorer-chart": [
     1920,
     1200
   ],
