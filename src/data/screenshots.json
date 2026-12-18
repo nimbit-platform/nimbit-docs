@@ -53,6 +53,7 @@
   "visualize/dashboards/01-time-bar",
   "visualize/home/01-show-on-home",
   "visualize/map/01-map-explore",
+  "visualize/map/02-map-routes",
   "visualize/share/01-embeddable-url",
   "visualize/smart-dashboard/01-dashboard-form",
   "visualize/thing-dashboard/01-new-dashboard-dialog",

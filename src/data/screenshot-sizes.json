@@ -215,6 +215,10 @@
     1920,
     1200
   ],
+  "visualize/map/02-map-routes": [
+    1920,
+    1200
+  ],
   "visualize/share/01-embeddable-url": [
     576,
     290

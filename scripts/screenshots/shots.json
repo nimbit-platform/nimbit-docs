@@ -105,9 +105,141 @@
     },
     "automate/webhook-from-rule/01-webhook-request": {
       "id": "01a28926-2d26-7586-8b57-0fe73178975e"
+    },
+    "visualize/widgets/01-snapshot": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/02-gauge": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/03-fill-level": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/04-compare": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/05-stat": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/06-boolean": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/07-property": {
+      "id": "01a28938-711b-702e-9d53-c297a1b4048a?thingId=01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "visualize/widgets/08-property-list": {
+      "id": "01a28938-711b-702e-9d53-c297a1b4048a?thingId=01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "visualize/widgets/09-aggregated-state": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/10-chart": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/11-timeline": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/12-heatmap": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/13-doughnut": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/14-pivot-table": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/15-custom": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/16-status": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/44-linked-records": {
+      "id": "01a28938-711b-702e-9d53-c297a1b4048a?thingId=01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "visualize/widgets/17-action": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/18-canvas": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/19-events": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/20-incidents": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
+    },
+    "visualize/widgets/43-checklist": {
+      "id": "01a28938-711b-702e-9d53-c297a1b4048a?thingId=01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "visualize/widgets/21-event-statistics": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/22-counter-strip": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/23-counter": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/24-health-score": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/25-messages": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/26-connectivity-statistics": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/27-thing-map": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/28-thing-list-map": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/29-data-and-access-statistics": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/30-text": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/31-image": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/32-file-list": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/34-container": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/35-section-header": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/36-quick-links": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/37-recently-viewed": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/38-journeys": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/39-setup-journey": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/40-what-s-new": {
+      "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "visualize/widgets/41-map": {
+      "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
     }
   },
-  "steps": {},
+  "steps": {
+    "visualize/widgets/39-setup-journey": [
+      {
+        "clickSelector": "[data-testid=\"setup-journey-menu\"]"
+      }
+    ]
+  },
   "clips": {
     "administer/invite/01-dialog": "[role=dialog]",
     "administer/roles/01-matrix": "[role=dialog]",
@@ -119,6 +251,48 @@
     "get-started/quickstart/02-simulate": "[role=dialog]",
     "visualize/thing-dashboard/01-new-dashboard-dialog": "[role=dialog]",
     "visualize/share/01-embeddable-url": "[role=dialog]",
-    "model/reuse-interface/01-attach-interface": "[role=dialog]"
+    "model/reuse-interface/01-attach-interface": "[role=dialog]",
+    "visualize/widgets/01-snapshot": ".react-grid-item:has-text(\"Feed hopper readings\")",
+    "visualize/widgets/02-gauge": ".react-grid-item:has-text(\"Meeting room temperature\")",
+    "visualize/widgets/03-fill-level": ".react-grid-item:has-text(\"Filter cake pile level\")",
+    "visualize/widgets/04-compare": ".react-grid-item:has-text(\"Crusher throughput vs. 1 h ago\")",
+    "visualize/widgets/05-stat": ".react-grid-item:has-text(\"Room temperature now\")",
+    "visualize/widgets/06-boolean": ".react-grid-item:has-text(\"Crusher and belt signals\")",
+    "visualize/widgets/07-property": ".react-grid-item:has-text(\"Seriennummer\"):not(:has-text(\"Property List\"))",
+    "visualize/widgets/08-property-list": ".react-grid-item:has-text(\"Property List\")",
+    "visualize/widgets/09-aggregated-state": ".react-grid-item:has-text(\"Average crusher throughput\")",
+    "visualize/widgets/10-chart": ".react-grid-item:has-text(\"Crusher bearing temperatures\")",
+    "visualize/widgets/11-timeline": ".react-grid-item:has-text(\"Crusher temperature states\")",
+    "visualize/widgets/12-heatmap": ".react-grid-item:has-text(\"Crusher throughput by hour\")",
+    "visualize/widgets/13-doughnut": ".react-grid-item:has-text(\"Gravel stock by grading\")",
+    "visualize/widgets/14-pivot-table": ".react-grid-item:has-text(\"Daily crusher figures\")",
+    "visualize/widgets/15-custom": ".react-grid-item:has-text(\"Crusher output, stacked\")",
+    "visualize/widgets/16-status": ".react-grid-item:has-text(\"Cone crusher status\")",
+    "visualize/widgets/44-linked-records": ".react-grid-item:has-text(\"Open maintenance orders\")",
+    "visualize/widgets/17-action": ".react-grid-item:has-text(\"Restart cone crusher\")",
+    "visualize/widgets/18-canvas": ".react-grid-item:has-text(\"Conveyor FB-01 drawing\")",
+    "visualize/widgets/19-events": ".react-grid-item:has-text(\"Latest plant events\")",
+    "visualize/widgets/20-incidents": ".react-grid-item:has-text(\"Open incidents\")",
+    "visualize/widgets/43-checklist": ".react-grid-item:has-text(\"Crusher inspection\")",
+    "visualize/widgets/21-event-statistics": ".react-grid-item:has-text(\"Events by severity\")",
+    "visualize/widgets/22-counter-strip": ".react-grid-item:has-text(\"Messages today\")",
+    "visualize/widgets/23-counter": ".react-grid-item:has-text(\"Things in the plant\")",
+    "visualize/widgets/24-health-score": ".react-grid-item:has-text(\"Tenant health score\")",
+    "visualize/widgets/25-messages": ".react-grid-item:has(:text-is(\"Messages per day\"))",
+    "visualize/widgets/26-connectivity-statistics": ".react-grid-item:has-text(\"Things online now\")",
+    "visualize/widgets/27-thing-map": ".react-grid-item:has-text(\"Things by group\")",
+    "visualize/widgets/28-thing-list-map": ".react-grid-item:has-text(\"Things needing attention\")",
+    "visualize/widgets/29-data-and-access-statistics": ".react-grid-item:has(:text-is(\"Data stores\"))",
+    "visualize/widgets/30-text": ".react-grid-item:has-text(\"Shift notes\")",
+    "visualize/widgets/31-image": ".react-grid-item:has(img[alt=\"Widget Image alt\"])",
+    "visualize/widgets/32-file-list": ".react-grid-item:has-text(\"Plant documents\")",
+    "visualize/widgets/34-container": ".react-grid-item:has([data-slot=\"card\"][style*=\"background-color: rgb(224, 242, 254)\"])",
+    "visualize/widgets/35-section-header": ".react-grid-item:has-text(\"Throughput, stock and open work\")",
+    "visualize/widgets/36-quick-links": ".react-grid-item:has-text(\"Shortcuts\")",
+    "visualize/widgets/37-recently-viewed": ".react-grid-item:has-text(\"Recently opened\")",
+    "visualize/widgets/38-journeys": ".react-grid-item:has-text(\"Guided journeys\")",
+    "visualize/widgets/39-setup-journey": ".react-grid-item:has-text(\"Set up the plant\")",
+    "visualize/widgets/40-what-s-new": ".react-grid-item:has-text(\"What's new in IoT Breeze\")",
+    "visualize/widgets/41-map": ".react-grid-item:has(.mapboxgl-map)"
   }
 }
