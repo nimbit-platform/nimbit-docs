@@ -4,7 +4,7 @@
  * Captures the IoT Breeze screenshots that the docs ask for.
  *
  * Every <Screenshot page id route state alt /> in docs/ is one shot. For each one this script
- * opens the route in IoT Breeze at 1440×900 (scale 2), in light and dark, and writes
+ * opens the route in IoT Breeze at 1920×1200 (scale 1), in light and dark, and writes
  * static/img/screens/<page>/<id>.<lang>.<theme>.png. Captured keys go into
  * src/data/screenshots.json, which switches the placeholder to the picture.
  *
@@ -14,6 +14,7 @@
  *   - "steps": per shot key, actions that bring the screen into the described `state`:
  *       { "click": "Button text" } | { "clickSelector": "css" } | { "fill": ["css", "text"] }
  *       | { "press": "Escape" } | { "wait": 500 } | { "waitFor": "text" } | { "hover": "css" }
+ *       | { "role": ["button", "Accessible name"] } | { "scroll": "Text to bring into view" }
  *   - "clips": per shot key, a CSS selector; only that element is captured (widgets).
  *
  * Usage:
@@ -109,11 +110,14 @@ if (!base || !email || !password) {
 /** Hides anything that only shows in development or would date the picture. */
 const HIDE_CSS = `
   nextjs-portal, [data-nextjs-toast], [data-nextjs-dev-tools-button], #__next-build-watcher { display: none !important; }
+  [data-sonner-toaster], [data-sonner-toast] { display: none !important; }
   *, *::before, *::after { caret-color: transparent !important; transition: none !important; animation-duration: 0s !important; }
 `;
 
 async function runStep(page, step) {
   if (step.click) await page.getByText(step.click, { exact: true }).first().click();
+  else if (step.role) await page.getByRole(step.role[0], { name: step.role[1], exact: true }).first().click();
+  else if (step.scroll) await page.getByText(step.scroll, { exact: true }).first().scrollIntoViewIfNeeded();
   else if (step.clickSelector) await page.locator(step.clickSelector).first().click();
   else if (step.fill) await page.locator(step.fill[0]).first().fill(step.fill[1]);
   else if (step.press) await page.keyboard.press(step.press);
@@ -122,22 +126,31 @@ async function runStep(page, step) {
   else if (step.wait) await page.waitForTimeout(step.wait);
 }
 
+/** A guided tour opens on a first visit; closing it records it as seen for this account. */
+async function closeTour(page) {
+  const close = page.locator('[data-testid="guided-tour-close"]');
+  for (let i = 0; i < 3 && (await close.isVisible().catch(() => false)); i++) {
+    await close.click();
+    await page.waitForTimeout(400);
+  }
+}
+
 const browser = await chromium.launch();
 const available = new Set(JSON.parse(fs.readFileSync(AVAILABLE, "utf8")));
 const skipped = [];
 const failed = [];
 
 for (const theme of /** @type {const} */ (["light", "dark"])) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme, locale: lang });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 1, colorScheme: theme, locale: lang });
   const page = await context.newPage();
 
-  // Sign in on the identity directory's two-step form.
-  await page.goto(`${base}/auth/login`);
+  // Sign in on the identity directory's two-step form (the app redirects there).
+  await page.goto(`${base}/`);
   await page.locator("#email").fill(email);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL((url) => !/\/auth\/(login|code|password)/.test(url.pathname), { timeout: 60_000 });
+  await page.waitForURL((url) => url.hostname === new URL(base).hostname && !url.pathname.startsWith("/api/auth"), { timeout: 60_000 });
   // IoT Breeze keeps the color mode in its settings cookie (t=l|d); a tenant default would
   // otherwise win over the browser's color scheme. Set it before any page renders.
   const host = new URL(base).hostname;
@@ -151,7 +164,7 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
     }
     // Periscope's own web UI (/ui…) runs on the box, not in IoT Breeze: capture those by hand.
     if (route.startsWith("/ui")) {
-      if (theme === "light") skipped.push(`${shot.key}: Periscope web UI, capture on a box at 1440×900 @2x`);
+      if (theme === "light") skipped.push(`${shot.key}: Periscope web UI, capture on a box at 1920×1200`);
       continue;
     }
     try {
@@ -159,8 +172,12 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       await page.addStyleTag({ content: HIDE_CSS });
       // Map tiles keep loading after network idle.
       if (await page.locator(".mapboxgl-canvas").count()) await page.waitForTimeout(2500);
+      await closeTour(page);
       for (const step of steps[shot.key] ?? []) await runStep(page, step);
       await page.waitForTimeout(600);
+      await closeTour(page);
+      // Park the pointer where it hovers nothing, unless a step hovered on purpose.
+      if (!(steps[shot.key] ?? []).some((s) => s.hover)) await page.mouse.move(1919, 1199);
       const file = path.join(OUT, shot.page, `${shot.id}.${lang}.${theme}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       const clip = clips[shot.key];

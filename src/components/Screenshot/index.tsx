@@ -7,7 +7,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import styles from "./styles.module.css";
 
 /**
- * A screenshot of IoT Breeze at 1440×900 (scale 2), light and dark.
+ * A screenshot of IoT Breeze at 1920×1200 (scale 1), light and dark.
  *
  * Until the screenshot script has captured it, this renders a placeholder that says which
  * route and state the picture needs. The script reads these props from the MDX, captures
@@ -45,11 +45,11 @@ export default function Screenshot({ page, id, route, state, alt, caption, lang:
   return (
     <figure className={styles.figure}>
       {ready ? (
-        <ThemedImage className={styles.image} alt={alt} sources={{ light, dark }} width={1440} height={900} />
+        <ThemedImage className={styles.image} alt={alt} sources={{ light, dark }} width={1920} height={1200} />
       ) : (
         <div className={styles.placeholder} role="img" aria-label={`${translate({ id: "screenshot.toCome", message: "Screenshot to come" })}: ${alt}`}>
           <span className={styles.eyebrow}>
-            <Translate id="screenshot.toCome">Screenshot to come</Translate> · 1440×900
+            <Translate id="screenshot.toCome">Screenshot to come</Translate> · 1920×1200
           </span>
           <span className={styles.alt}>{alt}</span>
           <dl className={styles.meta}>
