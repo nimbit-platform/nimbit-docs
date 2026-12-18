@@ -262,6 +262,16 @@
       {
         "wait": 25000
       }
+    ],
+    "visualize/widgets/26-connectivity-statistics": [
+      {
+        "wait": 6000
+      }
+    ],
+    "visualize/widgets/34-container": [
+      {
+        "wait": 6000
+      }
     ]
   },
   "clips": {
@@ -283,7 +293,7 @@
     "visualize/widgets/05-stat": ".react-grid-item:has-text(\"Room temperature now\")",
     "visualize/widgets/06-boolean": ".react-grid-item:has-text(\"Crusher and belt signals\")",
     "visualize/widgets/07-property": ".react-grid-item:has-text(\"Seriennummer\"):not(:has-text(\"Property List\"))",
-    "visualize/widgets/08-property-list": ".react-grid-item:has-text(\"Property List\")",
+    "visualize/widgets/08-property-list": ".react-grid-item:has-text(\"Property List\"), .react-grid-item:has-text(\"Liste der Eigenschaften\")",
     "visualize/widgets/09-aggregated-state": ".react-grid-item:has-text(\"Average crusher throughput\")",
     "visualize/widgets/10-chart": ".react-grid-item:has-text(\"Crusher bearing temperatures\")",
     "visualize/widgets/11-timeline": ".react-grid-item:has-text(\"Crusher temperature states\")",
@@ -299,7 +309,7 @@
     "visualize/widgets/20-incidents": ".react-grid-item:has-text(\"Open incidents\")",
     "visualize/widgets/43-checklist": ".react-grid-item:has-text(\"Crusher inspection\")",
     "visualize/widgets/21-event-statistics": ".react-grid-item:has-text(\"Events by severity\")",
-    "visualize/widgets/22-counter-strip": ".react-grid-item:has-text(\"Messages today\")",
+    "visualize/widgets/22-counter-strip": ".react-grid-item:has-text(\"Messages today\"), .react-grid-item:has-text(\"Nachrichten heute\")",
     "visualize/widgets/23-counter": ".react-grid-item:has-text(\"Things in the plant\")",
     "visualize/widgets/24-health-score": ".react-grid-item:has-text(\"Tenant health score\")",
     "visualize/widgets/25-messages": ".react-grid-item:has(:text-is(\"Messages per day\"))",
