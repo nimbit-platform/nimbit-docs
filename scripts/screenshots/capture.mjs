@@ -242,6 +242,9 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       if (clip) {
         // A widget renders skeletons until its data arrives: wait (up to 30 s) until none is left.
         const el = page.locator(clip).first();
+        // Widgets below the fold load only once they are in view.
+        await el.scrollIntoViewIfNeeded().catch(() => {});
+        await page.waitForTimeout(1500);
         await el.locator('[data-slot="skeleton"]').first().waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
         await page.waitForTimeout(800);
         await el.screenshot({ path: file });
