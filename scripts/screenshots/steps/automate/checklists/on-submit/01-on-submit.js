@@ -1,4 +1,4 @@
-// The template's On submit tab.
-const L = (en, de) => (lang === "de" ? de : en);
-await p.getByRole("tab", { name: L("On submit", "Beim Absenden") }).click();
-await p.waitForTimeout(1200);
+// Open the On submit tab of the template.
+await p.waitForTimeout(2500);
+await p.getByText(lang === "de" ? /^Beim Absenden$/ : /^On submit$/).first().click();
+await p.waitForTimeout(2500);

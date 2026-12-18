@@ -231,7 +231,8 @@
     },
     "visualize/widgets/41-map": {
       "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
-    }
+    },
+    "automate/checklists/planned-work/01-planned": {}
   },
   "steps": {
     "visualize/widgets/39-setup-journey": [
