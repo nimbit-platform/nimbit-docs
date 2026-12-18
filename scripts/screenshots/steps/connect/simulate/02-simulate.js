@@ -4,6 +4,7 @@ await p.getByRole("button", { name: L("More actions", "Weitere Aktionen") }).fir
 await p.getByRole("menuitem", { name: L(/Simulate device/, /simulieren/i) }).click();
 await p.waitForTimeout(1200);
 const d = p.locator("[role=dialog]");
+await d.getByRole("button", { name: "15 min", exact: true }).click();
 await d.getByRole("combobox").last().click();
 await p.getByRole("option", { name: L("Wave", "Welle") }).click();
 const nums = d.locator("input[type=number], input[inputmode=decimal], input[inputmode=numeric]");
