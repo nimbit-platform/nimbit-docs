@@ -419,6 +419,10 @@
     532,
     204
   ],
+  "de:visualize/widgets/08-property-list": [
+    532,
+    420
+  ],
   "de:visualize/widgets/09-aggregated-state": [
     396,
     204
@@ -470,6 +474,10 @@
   "de:visualize/widgets/21-event-statistics": [
     804,
     420
+  ],
+  "de:visualize/widgets/22-counter-strip": [
+    1620,
+    132
   ],
   "de:visualize/widgets/23-counter": [
     396,
