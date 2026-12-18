@@ -239,6 +239,174 @@
     1920,
     1200
   ],
+  "visualize/widgets/01-snapshot": [
+    532,
+    636
+  ],
+  "visualize/widgets/02-gauge": [
+    396,
+    348
+  ],
+  "visualize/widgets/03-fill-level": [
+    260,
+    420
+  ],
+  "visualize/widgets/04-compare": [
+    396,
+    204
+  ],
+  "visualize/widgets/05-stat": [
+    396,
+    276
+  ],
+  "visualize/widgets/06-boolean": [
+    532,
+    204
+  ],
+  "visualize/widgets/07-property": [
+    532,
+    204
+  ],
+  "visualize/widgets/08-property-list": [
+    532,
+    420
+  ],
+  "visualize/widgets/09-aggregated-state": [
+    396,
+    204
+  ],
+  "visualize/widgets/10-chart": [
+    804,
+    420
+  ],
+  "visualize/widgets/11-timeline": [
+    804,
+    348
+  ],
+  "visualize/widgets/12-heatmap": [
+    804,
+    420
+  ],
+  "visualize/widgets/13-doughnut": [
+    532,
+    420
+  ],
+  "visualize/widgets/14-pivot-table": [
+    804,
+    204
+  ],
+  "visualize/widgets/15-custom": [
+    804,
+    420
+  ],
+  "visualize/widgets/16-status": [
+    396,
+    204
+  ],
+  "visualize/widgets/17-action": [
+    396,
+    204
+  ],
+  "visualize/widgets/18-canvas": [
+    804,
+    636
+  ],
+  "visualize/widgets/19-events": [
+    804,
+    348
+  ],
+  "visualize/widgets/20-incidents": [
+    804,
+    348
+  ],
+  "visualize/widgets/21-event-statistics": [
+    804,
+    420
+  ],
+  "visualize/widgets/22-counter-strip": [
+    1620,
+    132
+  ],
+  "visualize/widgets/23-counter": [
+    396,
+    204
+  ],
+  "visualize/widgets/24-health-score": [
+    396,
+    348
+  ],
+  "visualize/widgets/25-messages": [
+    804,
+    420
+  ],
+  "visualize/widgets/26-connectivity-statistics": [
+    396,
+    348
+  ],
+  "visualize/widgets/27-thing-map": [
+    804,
+    420
+  ],
+  "visualize/widgets/28-thing-list-map": [
+    804,
+    636
+  ],
+  "visualize/widgets/29-data-and-access-statistics": [
+    804,
+    420
+  ],
+  "visualize/widgets/30-text": [
+    532,
+    420
+  ],
+  "visualize/widgets/31-image": [
+    532,
+    420
+  ],
+  "visualize/widgets/32-file-list": [
+    532,
+    348
+  ],
+  "visualize/widgets/34-container": [
+    804,
+    348
+  ],
+  "visualize/widgets/35-section-header": [
+    1620,
+    132
+  ],
+  "visualize/widgets/36-quick-links": [
+    532,
+    348
+  ],
+  "visualize/widgets/37-recently-viewed": [
+    532,
+    420
+  ],
+  "visualize/widgets/38-journeys": [
+    532,
+    420
+  ],
+  "visualize/widgets/39-setup-journey": [
+    804,
+    492
+  ],
+  "visualize/widgets/40-what-s-new": [
+    396,
+    348
+  ],
+  "visualize/widgets/41-map": [
+    804,
+    492
+  ],
+  "visualize/widgets/43-checklist": [
+    532,
+    276
+  ],
+  "visualize/widgets/44-linked-records": [
+    804,
+    276
+  ],
   "watch/alert-channels/01-create-channel": [
     1920,
     1200
