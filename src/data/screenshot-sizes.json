@@ -207,6 +207,10 @@
     1920,
     1200
   ],
+  "de:get-started/real-hardware/01-credentials": [
+    1920,
+    1200
+  ],
   "de:knowledge/ai-model/01-models": [
     1920,
     1200
@@ -227,6 +231,14 @@
     1920,
     1200
   ],
+  "de:knowledge/map-sites/01-tree": [
+    1920,
+    1200
+  ],
+  "de:knowledge/outside-source/01-connector": [
+    1920,
+    1200
+  ],
   "de:model/clean-up-data/01-editor": [
     1920,
     1200
@@ -241,6 +253,10 @@
   ],
   "de:model/register-thing/01-create-thing": [
     652,
+    1200
+  ],
+  "de:model/register-thing/01-messages-sheet": [
+    1920,
     1200
   ],
   "de:model/register-thing/02-action-history": [
