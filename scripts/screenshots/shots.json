@@ -96,6 +96,12 @@
     },
     "visualize/canvas/actions/01-action-tab": {
       "id": "01a28820-946d-7266-b8f1-2c74ce6df3a1"
+    },
+    "visualize/canvas/states-and-colors/01-states-tab": {
+      "id": "01a28820-946d-7266-b8f1-2c74ce6df3a1"
+    },
+    "visualize/canvas/bind-live-values/01-bind-value": {
+      "id": "01a28820-946d-7266-b8f1-2c74ce6df3a1"
     }
   },
   "steps": {},

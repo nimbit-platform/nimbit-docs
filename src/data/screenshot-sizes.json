@@ -179,11 +179,19 @@
     1920,
     1200
   ],
+  "visualize/canvas/bind-live-values/01-bind-value": [
+    1920,
+    1200
+  ],
   "visualize/canvas/how-canvas-works/01-viewer": [
     1920,
     1200
   ],
   "visualize/canvas/index/01-canvas-list": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/states-and-colors/01-states-tab": [
     1920,
     1200
   ],
