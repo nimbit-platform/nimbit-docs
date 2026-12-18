@@ -36,6 +36,7 @@
   "de:administer/account-security/01-user-settings",
   "de:administer/api-key/01-create",
   "de:administer/api-key/02-mcp-policy",
+  "de:administer/audit-log/01-list",
   "de:administer/files/01-browser",
   "de:administer/invite/01-dialog",
   "de:administer/roles/01-matrix",
