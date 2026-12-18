@@ -43,6 +43,10 @@
     1920,
     1200
   ],
+  "automate/actions/02-destination": [
+    1920,
+    1200
+  ],
   "automate/checklists/build-a-template/01-builder": [
     1920,
     1200
@@ -55,6 +59,10 @@
     1920,
     1200
   ],
+  "automate/device-command/01-create-mqtt-action": [
+    1920,
+    1200
+  ],
   "automate/schedules/01-jobs": [
     1920,
     1200
@@ -64,6 +72,10 @@
     1200
   ],
   "automate/threshold-alert/01-rule-canvas": [
+    1920,
+    1200
+  ],
+  "automate/weekly-report/01-create-report": [
     1920,
     1200
   ],
@@ -112,6 +124,10 @@
     1200
   ],
   "knowledge/map-sites/01-tree": [
+    1920,
+    1200
+  ],
+  "knowledge/outside-source/01-connector": [
     1920,
     1200
   ],
@@ -187,11 +203,19 @@
     1920,
     1200
   ],
+  "watch/alert-channels/01-create-channel": [
+    1920,
+    1200
+  ],
   "watch/errors/01-errors": [
     1920,
     1200
   ],
   "watch/explore-telemetry/01-explorer-chart": [
+    1920,
+    1200
+  ],
+  "watch/geofence/01-geofence-editor": [
     1920,
     1200
   ],

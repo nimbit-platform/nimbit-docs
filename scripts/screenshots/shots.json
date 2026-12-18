@@ -84,6 +84,9 @@
     },
     "model/reuse-interface/01-attach-interface": {
       "id": "01a28866-1e94-74ae-8f7c-8658e90b5076?tab=schema&typeSubtab=interfaces"
+    },
+    "automate/device-command/01-create-mqtt-action": {
+      "id": "01a2881e-e957-7053-8b84-0611f2b57a6e?tab=actions"
     }
   },
   "steps": {},

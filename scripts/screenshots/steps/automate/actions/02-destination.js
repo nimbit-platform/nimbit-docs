@@ -1,0 +1,25 @@
+// Destinations › New destination: name, base URL, one header, Login Bearer token.
+const L = (en, de) => (lang === "de" ? de : en);
+await p.getByRole("button", { name: L("New destination", "Neues Ziel") }).first().click();
+await p.waitForTimeout(1500);
+await p.mouse.click(1640, 160);
+await p.keyboard.type(L("Maintenance system", "Instandhaltungssystem"));
+await p.mouse.click(1640, 258);
+await p.keyboard.type(L("Work orders in the plant's maintenance system", "Arbeitsaufträge im Instandhaltungssystem des Werks"));
+await p.mouse.click(1710, 355);
+await p.keyboard.press("End");
+await p.keyboard.type("cmms.example.com/api");
+await p.getByRole("button", { name: L("Add header", "Header hinzufügen") }).click();
+await p.waitForTimeout(600);
+const d = p.getByRole("dialog");
+const key = d.getByPlaceholder("X-Header");
+await key.fill("X-Plant");
+await key.press("Tab");
+await p.keyboard.type("weserbogen");
+await d.getByRole("combobox").last().click();
+await p.waitForTimeout(600);
+await p.getByRole("option", { name: /Bearer/ }).click();
+await p.waitForTimeout(800);
+await d.locator("input").last().fill("example-token");
+await d.getByText(L("Headers", "Header"), { exact: true }).click();
+await p.waitForTimeout(500);
