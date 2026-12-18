@@ -99,6 +99,10 @@
     1920,
     1200
   ],
+  "automate/schedules/03-data-deletion": [
+    1920,
+    1200
+  ],
   "automate/threshold-alert/01-rule-canvas": [
     1920,
     1200
@@ -122,6 +126,10 @@
   "connect/simulate/02-simulate": [
     768,
     736
+  ],
+  "de:automate/schedules/03-data-deletion": [
+    1920,
+    1200
   ],
   "de:get-started/quickstart/01-thing-type-schema": [
     1920,
