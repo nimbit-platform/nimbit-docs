@@ -175,6 +175,18 @@
     1920,
     1200
   ],
+  "de:automate/actions/01-actions-list": [
+    1920,
+    1200
+  ],
+  "de:automate/actions/02-destination": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/build-a-template/01-builder": [
+    1920,
+    1200
+  ],
   "de:automate/checklists/fill-in/01-steps": [
     768,
     579
@@ -203,6 +215,10 @@
     1920,
     1200
   ],
+  "de:automate/rule-versions-and-testing/02-test-dock": [
+    1920,
+    1200
+  ],
   "de:automate/schedules/01-jobs": [
     1920,
     1200
@@ -220,6 +236,10 @@
     1200
   ],
   "de:automate/webhook-from-rule/01-webhook-request": [
+    1920,
+    1200
+  ],
+  "de:automate/weekly-report/01-create-report": [
     1920,
     1200
   ],
