@@ -127,11 +127,163 @@
     768,
     736
   ],
+  "de:administer/access/01-users": [
+    1920,
+    1200
+  ],
+  "de:administer/access/02-user-detail": [
+    1920,
+    1200
+  ],
+  "de:administer/account-security/01-user-settings": [
+    1920,
+    1200
+  ],
+  "de:administer/api-key/01-create": [
+    768,
+    972
+  ],
+  "de:administer/api-key/02-mcp-policy": [
+    576,
+    595
+  ],
+  "de:administer/files/01-browser": [
+    1920,
+    1200
+  ],
+  "de:administer/invite/01-dialog": [
+    680,
+    1200
+  ],
+  "de:administer/roles/01-matrix": [
+    760,
+    1200
+  ],
+  "de:administer/sign-in-security/01-tab": [
+    1920,
+    1200
+  ],
+  "de:administer/tenant-settings/01-general": [
+    1920,
+    1200
+  ],
+  "de:administer/tenant-settings/02-usage": [
+    1920,
+    1200
+  ],
   "de:automate/schedules/03-data-deletion": [
     1920,
     1200
   ],
+  "de:connect/credentials/01-generate-token": [
+    1920,
+    1200
+  ],
+  "de:connect/simulate/01-send-once": [
+    768,
+    736
+  ],
+  "de:connect/vnc-servers/01-vnc-form": [
+    1920,
+    1200
+  ],
   "de:get-started/quickstart/01-thing-type-schema": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/02-simulate": [
+    768,
+    736
+  ],
+  "de:get-started/quickstart/03-dashboard": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/04-rule": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/05-event": [
+    1920,
+    1200
+  ],
+  "de:knowledge/ai-model/01-models": [
+    1920,
+    1200
+  ],
+  "de:knowledge/ask/01-answer": [
+    1920,
+    1200
+  ],
+  "de:knowledge/confirm-ai-changes/01-proposal": [
+    1920,
+    1200
+  ],
+  "de:knowledge/connect-ai-assistants/01-connected-apps": [
+    1920,
+    1200
+  ],
+  "de:knowledge/data-health/01-link-review": [
+    1920,
+    1200
+  ],
+  "de:model/clean-up-data/01-editor": [
+    1920,
+    1200
+  ],
+  "de:model/create-thing-type/01-schema-measures": [
+    1920,
+    1200
+  ],
+  "de:model/packs/01-packs": [
+    1920,
+    1200
+  ],
+  "de:model/register-thing/01-create-thing": [
+    652,
+    1200
+  ],
+  "de:model/register-thing/02-action-history": [
+    1920,
+    1200
+  ],
+  "de:model/reuse-interface/01-attach-interface": [
+    576,
+    333
+  ],
+  "de:watch/alert-channels/01-create-channel": [
+    1920,
+    1200
+  ],
+  "de:watch/errors/01-errors": [
+    1920,
+    1200
+  ],
+  "de:watch/explore-telemetry/01-explorer-chart": [
+    1920,
+    1200
+  ],
+  "de:watch/geofence/01-geofence-editor": [
+    1920,
+    1200
+  ],
+  "de:watch/incident-policy/01-policy-editor": [
+    1920,
+    1200
+  ],
+  "de:watch/mail-templates/01-templates-list": [
+    1920,
+    1200
+  ],
+  "de:watch/opc-ua-alarms/01-alarm-sheet": [
+    1920,
+    1200
+  ],
+  "de:watch/thing-health/01-thing-overview": [
+    1920,
+    1200
+  ],
+  "de:watch/work-an-incident/01-incident-detail": [
     1920,
     1200
   ],
