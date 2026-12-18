@@ -43,6 +43,7 @@
   "model/register-thing/01-messages-sheet",
   "model/register-thing/02-action-history",
   "model/reuse-interface/01-attach-interface",
+  "visualize/canvas/actions/01-action-tab",
   "visualize/canvas/how-canvas-works/01-viewer",
   "visualize/canvas/index/01-canvas-list",
   "visualize/canvas/wall-display/01-wall-display",

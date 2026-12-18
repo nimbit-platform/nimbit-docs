@@ -93,6 +93,9 @@
     },
     "automate/rule-versions-and-testing/02-test-dock": {
       "id": "01a2888f-7440-7316-846c-4b3da3938341"
+    },
+    "visualize/canvas/actions/01-action-tab": {
+      "id": "01a28820-946d-7266-b8f1-2c74ce6df3a1"
     }
   },
   "steps": {},
