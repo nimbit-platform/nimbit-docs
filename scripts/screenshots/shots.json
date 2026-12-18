@@ -238,6 +238,9 @@
     },
     "automate/checklists/service-plan/01-counter-plan": {
       "id": "01a2881f-0506-7150-b97d-30b4b85d0b0c?tab=service"
+    },
+    "visualize/canvas/draw-a-floor-plan/01-editor-overview": {
+      "id": "01a289af-70ed-7690-a976-55bb4a96a1b9"
     }
   },
   "steps": {
