@@ -1,0 +1,46 @@
+{
+  "administer/access/01-users": [
+    1920,
+    1200
+  ],
+  "administer/access/02-user-detail": [
+    1920,
+    1200
+  ],
+  "administer/account-security/01-user-settings": [
+    1920,
+    1200
+  ],
+  "administer/api-key/01-create": [
+    768,
+    972
+  ],
+  "administer/api-key/02-mcp-policy": [
+    576,
+    596
+  ],
+  "administer/invite/01-dialog": [
+    680,
+    1200
+  ],
+  "administer/roles/01-matrix": [
+    760,
+    1200
+  ],
+  "administer/sign-in-security/01-tab": [
+    1920,
+    1200
+  ],
+  "administer/tenant-settings/01-general": [
+    1920,
+    1200
+  ],
+  "administer/tenant-settings/02-usage": [
+    1920,
+    1200
+  ],
+  "knowledge/connect-ai-assistants/01-connected-apps": [
+    1920,
+    1200
+  ]
+}

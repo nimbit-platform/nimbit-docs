@@ -152,7 +152,7 @@ All full-size screenshots use one size so the site looks consistent:
 | Setting | Value |
 |---|---|
 | Viewport (CSS px) | **1920 × 1200** (a 15.4" Full HD laptop at 16:10) |
-| Device scale factor | **1** → PNG files are **1920 × 1200**; shown about 850 px wide in the docs, so still sharp on high-density screens |
+| Device scale factor | **2** → PNG files are **3840 × 2400**, so text stays sharp on high-density screens and when a reader clicks the picture to enlarge it |
 | Themes | light **and** dark (site switches with its theme) |
 | Languages | `en` first, then `de` (`--lang de`); German page falls back to English until captured |
 | Capture area | the viewport only (no full-page scroll); sidebar expanded; no browser chrome |

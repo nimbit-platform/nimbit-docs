@@ -5,6 +5,7 @@
 .image {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 10px;

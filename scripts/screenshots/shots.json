@@ -1,1 +1,12 @@
-{ "params": {}, "steps": {} }
+{
+  "params": {
+    "administer/access/02-user-detail": { "id": "01a2881c-f523-71b6-8463-4143575d9b00" }
+  },
+  "steps": {},
+  "clips": {
+    "administer/invite/01-dialog": "[role=dialog]",
+    "administer/roles/01-matrix": "[role=dialog]",
+    "administer/api-key/01-create": "[role=dialog]",
+    "administer/api-key/02-mcp-policy": "[role=dialog]"
+  }
+}

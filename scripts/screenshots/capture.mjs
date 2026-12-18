@@ -4,7 +4,7 @@
  * Captures the IoT Breeze screenshots that the docs ask for.
  *
  * Every <Screenshot page id route state alt /> in docs/ is one shot. For each one this script
- * opens the route in IoT Breeze at 1920×1200 (scale 1), in light and dark, and writes
+ * opens the route in IoT Breeze at 1920×1200 (scale 2), in light and dark, and writes
  * static/img/screens/<page>/<id>.<lang>.<theme>.png. Captured keys go into
  * src/data/screenshots.json, which switches the placeholder to the picture.
  *
@@ -15,11 +15,17 @@
  *       { "click": "Button text" } | { "clickSelector": "css" } | { "fill": ["css", "text"] }
  *       | { "press": "Escape" } | { "wait": 500 } | { "waitFor": "text" } | { "hover": "css" }
  *       | { "role": ["button", "Accessible name"] } | { "scroll": "Text to bring into view" }
- *   - "clips": per shot key, a CSS selector; only that element is captured (widgets).
+ *   - "clips": per shot key, a CSS selector; only that element is captured (a dialog, panel or widget).
+ * A shot that needs more than these steps has a script at scripts/screenshots/steps/<page>/<id>.js: the body of
+ * an async function that gets the Playwright page `p` and `lang`, and brings the screen into its state.
+ * It runs after the steps. Write locators by role or CSS, not by English text, where the German page differs.
  *
  * Usage:
  *   IOTBREEZE_URL=https://iotbreeze.example IOTBREEZE_EMAIL=… IOTBREEZE_PASSWORD=… \
  *     node scripts/screenshots/capture.mjs [--only <prefix>] [--lang en] [--list]
+ *
+ * SCREENSHOT_FORBIDDEN_TEXT=name,other.domain makes a shot fail when its screen contains one of the words
+ * (case-insensitive): set it to the real people and companies that must not appear in a published picture.
  *
  * --list prints every shot with what is missing (params or steps) and captures nothing.
  * Use a demo tenant with realistic, non-customer data: the pictures are published.
@@ -35,7 +41,10 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const DOCS = path.join(ROOT, "docs");
 const OUT = path.join(ROOT, "static/img/screens");
 const AVAILABLE = path.join(ROOT, "src/data/screenshots.json");
+/** CSS size (file size / 2) of every captured picture, by the same keys: the page shows a crop at its real size. */
+const SIZES = path.join(ROOT, "src/data/screenshot-sizes.json");
 const CONFIG = path.join(ROOT, "scripts/screenshots/shots.json");
+const STEPS = path.join(ROOT, "scripts/screenshots/steps");
 
 const args = process.argv.slice(2);
 const arg = (name) => {
@@ -90,7 +99,8 @@ const shots = findShots().filter((s) => !only || s.key.startsWith(only));
 if (listOnly) {
   for (const s of shots) {
     const { route, missing } = resolveRoute(s);
-    const notes = [missing.length ? `needs params ${missing.join(", ")}` : "", s.state && !steps[s.key] ? "state without steps" : ""]
+    const scripted = fs.existsSync(path.join(STEPS, `${s.key}.js`));
+    const notes = [missing.length ? `needs params ${missing.join(", ")}` : "", s.state && !steps[s.key] && !scripted ? "state without steps" : ""]
       .filter(Boolean)
       .join("; ");
     console.log(`${s.key}\t${route}${notes ? `\t(${notes})` : ""}`);
@@ -100,6 +110,8 @@ if (listOnly) {
 }
 
 const base = process.env.IOTBREEZE_URL?.replace(/\/$/, "");
+/** Comma-separated words (real names, company domains) that must never appear in a picture. */
+const forbidden = (process.env.SCREENSHOT_FORBIDDEN_TEXT ?? "").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
 const email = process.env.IOTBREEZE_EMAIL;
 const password = process.env.IOTBREEZE_PASSWORD;
 if (!base || !email || !password) {
@@ -137,12 +149,18 @@ async function closeTour(page) {
 
 const browser = await chromium.launch();
 const available = new Set(JSON.parse(fs.readFileSync(AVAILABLE, "utf8")));
+const sizes = fs.existsSync(SIZES) ? JSON.parse(fs.readFileSync(SIZES, "utf8")) : {};
 const skipped = [];
 const failed = [];
 
 for (const theme of /** @type {const} */ (["light", "dark"])) {
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 1, colorScheme: theme, locale: lang });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 2, colorScheme: theme, locale: lang });
   const page = await context.newPage();
+  let token = "";
+  page.on("request", (r) => {
+    const auth = r.headers().authorization;
+    if (auth?.startsWith("Bearer ") && r.url().includes("/ocb/")) token = auth;
+  });
 
   // Sign in on the identity directory's two-step form (the app redirects there).
   await page.goto(`${base}/`);
@@ -155,6 +173,13 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
   // otherwise win over the browser's color scheme. Set it before any page renders.
   const host = new URL(base).hostname;
   await context.addCookies([{ name: "userSettings", value: `v=1&t=${theme[0]}`, domain: host, path: "/" }]);
+  // The account's saved theme (user setting ui.theme) wins over the cookie: save this pass's theme.
+  await page.waitForLoadState("networkidle");
+  const saved = await page.evaluate(
+    async ([url, auth, value]) => (await fetch(url, { method: "PUT", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify({ value: { value } }) })).status,
+    [`${base}/ocb/rest/v2/users/me/settings/ui.theme`, token, theme],
+  );
+  if (saved >= 300) throw new Error(`Could not save the ${theme} theme (HTTP ${saved}).`);
 
   for (const shot of shots) {
     const { route, missing } = resolveRoute(shot);
@@ -174,16 +199,28 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       if (await page.locator(".mapboxgl-canvas").count()) await page.waitForTimeout(2500);
       await closeTour(page);
       for (const step of steps[shot.key] ?? []) await runStep(page, step);
+      const script = path.join(STEPS, `${shot.key}.js`);
+      if (fs.existsSync(script)) {
+        const body = fs.readFileSync(script, "utf8");
+        await new Function("p", "lang", `return (async () => {\n${body}\n})()`)(page, lang);
+      }
       await page.waitForTimeout(600);
       await closeTour(page);
       // Park the pointer where it hovers nothing, unless a step hovered on purpose.
       if (!(steps[shot.key] ?? []).some((s) => s.hover)) await page.mouse.move(1919, 1199);
+      // A published picture must not show a real person: refuse a shot whose screen names one.
+      const text = await page.evaluate(() => document.body.innerText + " " + [...document.querySelectorAll("input,textarea")].map((e) => e.value).join(" "));
+      const named = forbidden.find((word) => text.toLowerCase().includes(word));
+      if (named) throw new Error(`screen shows forbidden text "${named}" (SCREENSHOT_FORBIDDEN_TEXT)`);
       const file = path.join(OUT, shot.page, `${shot.id}.${lang}.${theme}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       const clip = clips[shot.key];
       if (clip) await page.locator(clip).first().screenshot({ path: file });
       else await page.screenshot({ path: file });
-      if (theme === "dark") available.add(lang === "en" ? shot.key : `${lang}:${shot.key}`);
+      const box = clip ? await page.locator(clip).first().boundingBox() : null;
+      const listed = lang === "en" ? shot.key : `${lang}:${shot.key}`;
+      sizes[listed] = box ? [Math.round(box.width), Math.round(box.height)] : [1920, 1200];
+      if (theme === "dark") available.add(listed);
       console.log(`✓ ${shot.key} (${theme})`);
     } catch (error) {
       failed.push(`${shot.key} (${theme}): ${error instanceof Error ? error.message.split("\n")[0] : error}`);
@@ -194,6 +231,7 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
 await browser.close();
 
 fs.writeFileSync(AVAILABLE, `${JSON.stringify([...available].sort(), null, 2)}\n`);
+fs.writeFileSync(SIZES, `${JSON.stringify(Object.fromEntries(Object.entries(sizes).sort()), null, 2)}\n`);
 if (skipped.length) console.log(`\nSkipped (add params to shots.json):\n  ${skipped.join("\n  ")}`);
 if (failed.length) console.log(`\nFailed:\n  ${failed.join("\n  ")}`);
 console.log(`\n${available.size} screenshots available.`);

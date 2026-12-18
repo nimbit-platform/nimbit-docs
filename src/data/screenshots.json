@@ -1,1 +1,13 @@
-[]
+[
+  "administer/access/01-users",
+  "administer/access/02-user-detail",
+  "administer/account-security/01-user-settings",
+  "administer/api-key/01-create",
+  "administer/api-key/02-mcp-policy",
+  "administer/invite/01-dialog",
+  "administer/roles/01-matrix",
+  "administer/sign-in-security/01-tab",
+  "administer/tenant-settings/01-general",
+  "administer/tenant-settings/02-usage",
+  "knowledge/connect-ai-assistants/01-connected-apps"
+]
