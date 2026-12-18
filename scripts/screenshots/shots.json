@@ -102,6 +102,9 @@
     },
     "visualize/canvas/bind-live-values/01-bind-value": {
       "id": "01a28820-946d-7266-b8f1-2c74ce6df3a1"
+    },
+    "automate/webhook-from-rule/01-webhook-request": {
+      "id": "01a28926-2d26-7586-8b57-0fe73178975e"
     }
   },
   "steps": {},

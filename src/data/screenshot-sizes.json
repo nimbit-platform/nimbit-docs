@@ -91,6 +91,10 @@
     1920,
     1200
   ],
+  "automate/webhook-from-rule/01-webhook-request": [
+    1920,
+    1200
+  ],
   "automate/weekly-report/01-create-report": [
     1920,
     1200

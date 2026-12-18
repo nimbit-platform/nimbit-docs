@@ -22,6 +22,7 @@
   "automate/schedules/01-jobs",
   "automate/schedules/02-run-log",
   "automate/threshold-alert/01-rule-canvas",
+  "automate/webhook-from-rule/01-webhook-request",
   "automate/weekly-report/01-create-report",
   "connect/credentials/01-generate-token",
   "connect/simulate/01-send-once",
