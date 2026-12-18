@@ -5,7 +5,7 @@ await p.getByRole("button", { name: L("Create report", "Bericht erstellen") }).f
 await p.waitForTimeout(1500);
 const d = p.getByRole("dialog");
 await d.getByPlaceholder(L("Name", "Name")).first().fill(L("Weekly crusher report", "Wochenbericht Brecher"));
-await d.getByPlaceholder(L("Describe your report", "Beschreibe deinen Bericht")).fill(L("Throughput and motor power of KB-1, last 7 days", "Durchsatz und Motorleistung von KB-1, letzte 7 Tage"));
+await d.getByPlaceholder(L("Describe your report", "Beschreiben Sie Ihren Bericht")).fill(L("Throughput and motor power of KB-1, last 7 days", "Durchsatz und Motorleistung von KB-1, letzte 7 Tage"));
 await p.keyboard.press("Tab");
 await p.mouse.click(1593, 506);
 await p.keyboard.type("@", { delay: 120 });
@@ -19,7 +19,7 @@ await p.waitForTimeout(1500);
 const picker = p.getByRole("dialog").last();
 await picker.getByText("Reports", { exact: true }).last().click();
 await p.waitForTimeout(500);
-await picker.getByRole("button", { name: L("Select this folder", "Diesen Ordner auswählen") }).click();
+await picker.getByRole("button", { name: L("Select this folder", "Ordner auswählen") }).click();
 await p.waitForTimeout(1000);
 await p.mouse.click(1593, 662);
 await p.waitForTimeout(800);

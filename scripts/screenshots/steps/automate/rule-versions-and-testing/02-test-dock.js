@@ -9,7 +9,7 @@ if (await p.getByText(L("Try a reading", "Messwert ausprobieren")).isVisible().c
   await p.mouse.click(1858, 170);
   await p.waitForTimeout(1000);
 }
-await p.getByText(L("Test", "Testen"), { exact: true }).last().click();
+await p.getByText(L("Test", "Test"), { exact: true }).last().click();
 await p.waitForTimeout(2000);
 await p.getByRole("button", { name: L("Check against the published rule", "Mit der veröffentlichten Regel prüfen") }).click();
 await p.waitForTimeout(5000);

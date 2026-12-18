@@ -1,6 +1,6 @@
 // Destinations › New destination: name, base URL, one header, Login Bearer token.
 const L = (en, de) => (lang === "de" ? de : en);
-await p.getByRole("button", { name: L("New destination", "Neues Ziel") }).first().click();
+await p.getByRole("button", { name: L("New destination", "Neue Destination") }).first().click();
 await p.waitForTimeout(1500);
 await p.mouse.click(1640, 160);
 await p.keyboard.type(L("Maintenance system", "Instandhaltungssystem"));
