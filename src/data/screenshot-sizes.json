@@ -75,6 +75,10 @@
     1920,
     1200
   ],
+  "automate/checklists/service-plan/01-counter-plan": [
+    1920,
+    1200
+  ],
   "automate/device-command/01-create-mqtt-action": [
     1920,
     1200

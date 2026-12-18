@@ -18,6 +18,7 @@
   "automate/checklists/on-submit/01-on-submit",
   "automate/checklists/planned-work/01-planned",
   "automate/checklists/review-submissions/01-record",
+  "automate/checklists/service-plan/01-counter-plan",
   "automate/device-command/01-create-mqtt-action",
   "automate/rule-versions-and-testing/01-versions",
   "automate/rule-versions-and-testing/02-test-dock",

@@ -235,6 +235,9 @@
     "automate/checklists/planned-work/01-planned": {},
     "automate/checklists/fill-in/01-steps": {
       "id": "01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "automate/checklists/service-plan/01-counter-plan": {
+      "id": "01a2881f-0506-7150-b97d-30b4b85d0b0c?tab=service"
     }
   },
   "steps": {
