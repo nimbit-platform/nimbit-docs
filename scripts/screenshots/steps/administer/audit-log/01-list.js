@@ -12,5 +12,5 @@ await p.keyboard.press("Escape");
 await p.waitForTimeout(800);
 await p.getByText(L("Last 30 Days", "Letzte 30 Tage")).click();
 await p.waitForTimeout(800);
-await p.getByRole("option", { name: L(/^Last 7 days$/i, /^Letzten 7 Tage$/i) }).click();
+await p.getByRole("option", { name: L(/^Last 7 days$/i, /^Letzte 7 Tage$/i) }).click();
 await p.waitForTimeout(3000);

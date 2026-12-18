@@ -1,3 +1,4 @@
+const L = (en, de) => (lang === "de" ? de : en);
 // Open the site in the hierarchy tree: click the chevron left of its row (the leftmost match).
 const expand = async (name) => {
   const rows = p.getByText(name);
@@ -12,5 +13,5 @@ const expand = async (name) => {
 await expand("Weserbogen gravel works");
 await expand("Weserbogen plant");
 // The site's ⋯ menu, which offers Add level below.
-await p.getByRole("button", { name: "More actions" }).first().click();
+await p.getByRole("button", { name: L("More actions", "Weitere Aktionen") }).first().click();
 await p.waitForTimeout(800);
