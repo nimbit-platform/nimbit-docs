@@ -391,9 +391,21 @@
     576,
     310
   ],
+  "de:visualize/smart-dashboard/01-dashboard-form": [
+    1920,
+    1200
+  ],
   "de:visualize/thing-dashboard/01-new-dashboard-dialog": [
     640,
     370
+  ],
+  "de:visualize/thing-dashboard/02-widget-setup": [
+    1920,
+    1200
+  ],
+  "de:visualize/thing-dashboard/03-edit-mode": [
+    1920,
+    1200
   ],
   "de:visualize/widgets/01-snapshot": [
     532,
