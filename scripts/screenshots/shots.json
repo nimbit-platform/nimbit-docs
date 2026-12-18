@@ -241,6 +241,9 @@
     },
     "visualize/canvas/draw-a-floor-plan/01-editor-overview": {
       "id": "01a289af-70ed-7690-a976-55bb4a96a1b9"
+    },
+    "visualize/canvas/embed-a-canvas/01-canvas-widget": {
+      "id": "01a289bb-906e-700a-b247-bf0fd55376d5"
     }
   },
   "steps": {

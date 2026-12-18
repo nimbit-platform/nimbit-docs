@@ -50,6 +50,7 @@
   "visualize/canvas/actions/01-action-tab",
   "visualize/canvas/bind-live-values/01-bind-value",
   "visualize/canvas/draw-a-floor-plan/01-editor-overview",
+  "visualize/canvas/embed-a-canvas/01-canvas-widget",
   "visualize/canvas/how-canvas-works/01-viewer",
   "visualize/canvas/index/01-canvas-list",
   "visualize/canvas/states-and-colors/01-states-tab",
