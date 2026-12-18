@@ -1,12 +1,80 @@
 {
   "params": {
-    "administer/access/02-user-detail": { "id": "01a2881c-f523-71b6-8463-4143575d9b00" }
+    "administer/access/02-user-detail": {
+      "id": "01a2881c-f523-71b6-8463-4143575d9b00"
+    },
+    "automate/checklists/review-submissions/01-record": {
+      "id": "01a28820-cd15-7535-812d-da17549011af"
+    },
+    "automate/checklists/build-a-template/01-builder": {
+      "id": "01a28820-6edf-709a-80c9-8cb54bbecafd"
+    },
+    "automate/checklists/on-submit/01-on-submit": {
+      "id": "01a28820-6edf-709a-80c9-8cb54bbecafd"
+    },
+    "visualize/canvas/how-canvas-works/01-viewer": {
+      "id": "01a28820-983d-7246-9518-3789ec43db2d"
+    },
+    "visualize/canvas/wall-display/01-wall-display": {
+      "id": "01a28820-983d-7246-9518-3789ec43db2d"
+    },
+    "watch/thing-health/01-thing-overview": {
+      "id": "01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "watch/work-an-incident/01-incident-detail": {
+      "id": "01a28820-a823-76e3-bb84-f904924cf153"
+    },
+    "watch/incident-policy/01-policy-editor": {
+      "id": "01a28820-4244-733e-a21e-fc326955401f"
+    },
+    "model/create-thing-type/01-schema-measures": {
+      "id": "01a2881e-e957-7053-8b84-0611f2b57a6e"
+    },
+    "model/clean-up-data/01-editor": {
+      "id": "01a2881f-0304-752e-a36b-1c98172c432f",
+      "ruleId": "01a28820-686c-7448-880e-03245d59b37e"
+    },
+    "model/register-thing/02-action-history": {
+      "id": "01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "get-started/quickstart/01-thing-type-schema": {
+      "id": "01a28866-1e94-74ae-8f7c-8658e90b5076?tab=schema"
+    },
+    "connect/simulate/01-send-once": {
+      "id": "01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    },
+    "connect/simulate/02-simulate": {
+      "id": "01a2887a-c34f-7108-84ea-06134d19cdf8"
+    },
+    "get-started/quickstart/02-simulate": {
+      "id": "01a2887a-c34f-7108-84ea-06134d19cdf8"
+    },
+    "get-started/quickstart/04-rule": {
+      "id": "01a2888f-7440-7316-846c-4b3da3938341"
+    },
+    "automate/threshold-alert/01-rule-canvas": {
+      "id": "01a2888f-7440-7316-846c-4b3da3938341"
+    },
+    "visualize/thing-dashboard/02-widget-setup": {
+      "id": "01a288a3-0026-7104-8389-1a789d1455bf"
+    },
+    "visualize/thing-dashboard/03-edit-mode": {
+      "id": "01a288a3-0026-7104-8389-1a789d1455bf"
+    },
+    "get-started/quickstart/03-dashboard": {
+      "id": "01a288a3-0026-7104-8389-1a789d1455bf"
+    }
   },
   "steps": {},
   "clips": {
     "administer/invite/01-dialog": "[role=dialog]",
     "administer/roles/01-matrix": "[role=dialog]",
     "administer/api-key/01-create": "[role=dialog]",
-    "administer/api-key/02-mcp-policy": "[role=dialog]"
+    "administer/api-key/02-mcp-policy": "[role=dialog]",
+    "model/register-thing/01-create-thing": "[role=dialog]",
+    "connect/simulate/01-send-once": "[role=dialog]",
+    "connect/simulate/02-simulate": "[role=dialog]",
+    "get-started/quickstart/02-simulate": "[role=dialog]",
+    "visualize/thing-dashboard/01-new-dashboard-dialog": "[role=dialog]"
   }
 }

@@ -22,7 +22,7 @@
  *
  * Usage:
  *   IOTBREEZE_URL=https://iotbreeze.example IOTBREEZE_EMAIL=… IOTBREEZE_PASSWORD=… \
- *     node scripts/screenshots/capture.mjs [--only <prefix>] [--lang en] [--list]
+ *     node scripts/screenshots/capture.mjs [--only <prefix>[,<prefix>…]] [--lang en] [--list]
  *
  * SCREENSHOT_FORBIDDEN_TEXT=name,other.domain makes a shot fail when its screen contains one of the words
  * (case-insensitive): set it to the real people and companies that must not appear in a published picture.
@@ -94,7 +94,7 @@ function resolveRoute(shot) {
   return { route, missing: [...route.matchAll(/:(\w+)/g)].map((m) => m[1]) };
 }
 
-const shots = findShots().filter((s) => !only || s.key.startsWith(only));
+const shots = findShots().filter((s) => !only || only.split(",").some((o) => s.key.startsWith(o)));
 
 if (listOnly) {
   for (const s of shots) {
@@ -162,19 +162,30 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
     if (auth?.startsWith("Bearer ") && r.url().includes("/ocb/")) token = auth;
   });
 
-  // Sign in on the identity directory's two-step form (the app redirects there).
-  await page.goto(`${base}/`);
-  await page.locator("#email").fill(email);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.locator("#password").fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL((url) => url.hostname === new URL(base).hostname && !url.pathname.startsWith("/api/auth"), { timeout: 60_000 });
+  // Sign in on the identity directory's two-step form (the app redirects there). The
+  // directory is sometimes slow to answer, so try up to three times.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.goto(`${base}/`);
+      // Enter submits each step, whatever language the form shows.
+      await page.locator("#email").fill(email);
+      await page.locator("#email").press("Enter");
+      await page.locator("#password").fill(password);
+      await page.locator("#password").press("Enter");
+      await page.waitForURL((url) => url.hostname === new URL(base).hostname && !url.pathname.startsWith("/api/auth"), { timeout: 60_000, waitUntil: "commit" });
+      break;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.log(`Sign-in attempt ${attempt} failed, trying again.`);
+    }
+  }
   // IoT Breeze keeps the color mode in its settings cookie (t=l|d); a tenant default would
   // otherwise win over the browser's color scheme. Set it before any page renders.
   const host = new URL(base).hostname;
   await context.addCookies([{ name: "userSettings", value: `v=1&t=${theme[0]}`, domain: host, path: "/" }]);
   // The account's saved theme (user setting ui.theme) wins over the cookie: save this pass's theme.
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
+  if (!token) await page.waitForTimeout(5000);
   const saved = await page.evaluate(
     async ([url, auth, value]) => (await fetch(url, { method: "PUT", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify({ value: { value } }) })).status,
     [`${base}/ocb/rest/v2/users/me/settings/ui.theme`, token, theme],
@@ -193,7 +204,9 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       continue;
     }
     try {
-      await page.goto(`${base}/${lang}${route}`, { waitUntil: "networkidle", timeout: 60_000 });
+      // Pages with live values or streams never go fully idle: wait for load, then idle or 15 s.
+      await page.goto(`${base}/${lang}${route}`, { waitUntil: "load", timeout: 60_000 });
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
       await page.addStyleTag({ content: HIDE_CSS });
       // Map tiles keep loading after network idle.
       if (await page.locator(".mapboxgl-canvas").count()) await page.waitForTimeout(2500);
@@ -210,7 +223,8 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
       if (!(steps[shot.key] ?? []).some((s) => s.hover)) await page.mouse.move(1919, 1199);
       // A published picture must not show a real person: refuse a shot whose screen names one.
       const text = await page.evaluate(() => document.body.innerText + " " + [...document.querySelectorAll("input,textarea")].map((e) => e.value).join(" "));
-      const named = forbidden.find((word) => text.toLowerCase().includes(word));
+      // Whole words only: "Hinz" must not match the German "hinzufügen".
+      const named = forbidden.find((word) => new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(text));
       if (named) throw new Error(`screen shows forbidden text "${named}" (SCREENSHOT_FORBIDDEN_TEXT)`);
       const file = path.join(OUT, shot.page, `${shot.id}.${lang}.${theme}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });

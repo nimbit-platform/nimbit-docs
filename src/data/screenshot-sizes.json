@@ -39,7 +39,139 @@
     1920,
     1200
   ],
+  "automate/actions/01-actions-list": [
+    1920,
+    1200
+  ],
+  "automate/checklists/build-a-template/01-builder": [
+    1920,
+    1200
+  ],
+  "automate/checklists/on-submit/01-on-submit": [
+    1920,
+    1200
+  ],
+  "automate/checklists/review-submissions/01-record": [
+    1920,
+    1200
+  ],
+  "automate/schedules/01-jobs": [
+    1920,
+    1200
+  ],
+  "automate/schedules/02-run-log": [
+    1920,
+    1200
+  ],
+  "automate/threshold-alert/01-rule-canvas": [
+    1920,
+    1200
+  ],
+  "connect/simulate/01-send-once": [
+    768,
+    736
+  ],
+  "connect/simulate/02-simulate": [
+    768,
+    736
+  ],
+  "de:get-started/quickstart/01-thing-type-schema": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/01-thing-type-schema": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/02-simulate": [
+    768,
+    736
+  ],
+  "get-started/quickstart/03-dashboard": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/04-rule": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/05-event": [
+    1920,
+    1200
+  ],
   "knowledge/connect-ai-assistants/01-connected-apps": [
+    1920,
+    1200
+  ],
+  "knowledge/map-sites/01-tree": [
+    1920,
+    1200
+  ],
+  "model/clean-up-data/01-editor": [
+    1920,
+    1200
+  ],
+  "model/create-thing-type/01-schema-measures": [
+    1920,
+    1200
+  ],
+  "model/packs/01-packs": [
+    1920,
+    1200
+  ],
+  "model/register-thing/01-create-thing": [
+    652,
+    1200
+  ],
+  "model/register-thing/02-action-history": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/how-canvas-works/01-viewer": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/index/01-canvas-list": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/wall-display/01-wall-display": [
+    1920,
+    1200
+  ],
+  "visualize/map/01-map-explore": [
+    1920,
+    1200
+  ],
+  "visualize/thing-dashboard/01-new-dashboard-dialog": [
+    640,
+    370
+  ],
+  "visualize/thing-dashboard/02-widget-setup": [
+    1920,
+    1200
+  ],
+  "visualize/thing-dashboard/03-edit-mode": [
+    1920,
+    1200
+  ],
+  "watch/errors/01-errors": [
+    1920,
+    1200
+  ],
+  "watch/incident-policy/01-policy-editor": [
+    1920,
+    1200
+  ],
+  "watch/mail-templates/01-templates-list": [
+    1920,
+    1200
+  ],
+  "watch/thing-health/01-thing-overview": [
+    1920,
+    1200
+  ],
+  "watch/work-an-incident/01-incident-detail": [
     1920,
     1200
   ]
