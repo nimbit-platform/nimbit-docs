@@ -232,7 +232,10 @@
     "visualize/widgets/41-map": {
       "id": "01a28938-6ecf-71cd-87f2-61308e16fa7d"
     },
-    "automate/checklists/planned-work/01-planned": {}
+    "automate/checklists/planned-work/01-planned": {},
+    "automate/checklists/fill-in/01-steps": {
+      "id": "01a2881f-21a2-702e-83a7-9ea0bd13a55f"
+    }
   },
   "steps": {
     "visualize/widgets/39-setup-journey": [
@@ -302,6 +305,7 @@
     "visualize/widgets/38-journeys": ".react-grid-item:has-text(\"Guided journeys\")",
     "visualize/widgets/39-setup-journey": ".react-grid-item:has-text(\"Set up the plant\")",
     "visualize/widgets/40-what-s-new": ".react-grid-item:has-text(\"What's new in IoT Breeze\")",
-    "visualize/widgets/41-map": ".react-grid-item:has(.mapboxgl-map)"
+    "visualize/widgets/41-map": ".react-grid-item:has(.mapboxgl-map)",
+    "automate/checklists/fill-in/01-steps": "[role=\"dialog\"]"
   }
 }
