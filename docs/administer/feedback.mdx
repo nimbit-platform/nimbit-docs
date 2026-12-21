@@ -1,0 +1,37 @@
+---
+title: Send and read product feedback
+sidebar_label: Product feedback
+description: Tell NimBit what works and what is missing with Send feedback, and read your tenant's feedback on the Feedback page.
+type: how-to
+sidebar_position: 10.5
+app:
+  routes: ["/workspace/feedback"]
+---
+
+Send NimBit a note about IoT Breeze from any page, and read what the people in your tenant sent.
+
+## Send feedback
+
+1. On any page, select **Send feedback** at the bottom of the menu.
+2. Write what works, what doesn't, or what you are missing. Up to 5,000 characters.
+3. Select **Send**.
+
+"Thanks, your feedback was sent." confirms it. The page you were on and the app version are sent along, so you don't need to describe where you were. Everyone in the tenant can send feedback, up to 3 messages per hour.
+
+## Read your tenant's feedback
+
+You need the platform role tenant creator (`tenant-creator`). Everyone else doesn't see **Workspace › Feedback** in the menu.
+
+1. Open **Workspace › Feedback**. The list shows **Sent**, **From**, **Message**, **Page** and **Version**, newest first.
+2. Select a row to read the whole message.
+
+The page is read-only. Feedback is kept for 30 days and then deleted. Each day with new feedback, NimBit support gets a count per tenant, not the messages; they stay in IoT Breeze.
+
+## If it doesn't work
+
+- **"You have sent a lot of feedback in the last hour. Please try again later."**: you sent 3 messages in the last hour. Wait, or add to one message next time.
+- **Workspace › Feedback is missing**: your account doesn't have the tenant creator role. Ask a colleague who has it, or NimBit support.
+
+## Related
+
+- [Workspace settings](./tenant-settings.mdx) · [Audit log](./audit-log.mdx)

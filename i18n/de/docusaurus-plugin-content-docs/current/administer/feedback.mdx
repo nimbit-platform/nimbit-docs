@@ -1,0 +1,37 @@
+---
+title: Produkt-Feedback senden und lesen
+sidebar_label: Produkt-Feedback
+description: Sagen Sie NimBit mit Feedback senden, was funktioniert und was fehlt, und lesen Sie das Feedback Ihres Tenants auf der Seite Feedback.
+type: how-to
+sidebar_position: 10.5
+app:
+  routes: ["/workspace/feedback"]
+---
+
+Schicken Sie NimBit von jeder Seite aus eine Nachricht zu IoT Breeze, und lesen Sie, was die Personen in Ihrem Tenant geschickt haben.
+
+## Feedback senden {#send-feedback}
+
+1. Wählen Sie auf einer beliebigen Seite unten im Menü **Feedback senden**.
+2. Schreiben Sie, was funktioniert, was nicht oder was Ihnen fehlt. Bis zu 5.000 Zeichen.
+3. Wählen Sie **Senden**.
+
+„Danke, Ihr Feedback wurde gesendet.“ bestätigt es. Die Seite, auf der Sie waren, und die App-Version werden mitgeschickt; Sie müssen nicht beschreiben, wo Sie waren. Alle im Tenant können Feedback senden, bis zu 3 Nachrichten pro Stunde.
+
+## Das Feedback Ihres Tenants lesen {#read-your-tenants-feedback}
+
+Sie brauchen die Plattformrolle Tenant-Ersteller (`tenant-creator`). Alle anderen sehen **Arbeitsbereich › Feedback** nicht im Menü.
+
+1. Öffnen Sie **Arbeitsbereich › Feedback**. Die Liste zeigt **Gesendet**, **Von**, **Nachricht**, **Seite** und **Version**, die neueste Nachricht zuerst.
+2. Wählen Sie eine Zeile, um die ganze Nachricht zu lesen.
+
+Die Seite ist schreibgeschützt. Feedback wird 30 Tage aufbewahrt und dann gelöscht. An jedem Tag mit neuem Feedback bekommt der NimBit-Support die Anzahl je Tenant, nicht die Nachrichten; die bleiben in IoT Breeze.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **„Sie haben in der letzten Stunde viel Feedback gesendet. Bitte versuchen Sie es später erneut.“**: Sie haben in der letzten Stunde 3 Nachrichten gesendet. Warten Sie, oder fassen Sie beim nächsten Mal mehr in einer Nachricht zusammen.
+- **Arbeitsbereich › Feedback fehlt**: Ihrem Konto fehlt die Rolle Tenant-Ersteller. Fragen Sie eine Kollegin oder einen Kollegen mit dieser Rolle, oder den NimBit-Support.
+
+## Verwandte Seiten {#related}
+
+- [Arbeitsbereich-Einstellungen](./tenant-settings.mdx) · [Prüfprotokoll](./audit-log.mdx)

@@ -1,0 +1,68 @@
+---
+title: Gateway-Befehle freigeben und verfolgen
+sidebar_label: Anfragen für Gateway-Befehle
+description: Verfolgen Sie Befehle an Things hinter einem Periscope-Gateway, geben Sie wartende Befehle frei oder lehnen Sie sie ab, und lesen Sie, was das Gateway zurückmeldet.
+type: how-to
+sidebar_position: 5.6
+app:
+  routes: ["/automation/actions/requests"]
+---
+
+Ein Befehl an ein Thing hinter einem [Periscope-Gateway](../gateways/index.mdx), etwa ein neuer Sollwert für eine Maschine, wird zu einer Aktionsanfrage. Der Tab **Anfragen** listet jede mit ihrem Status und dem, was das Gateway zurückgelesen hat. Befehle, die eine Freigabe brauchen, warten dort, bis eine zweite Person sie freigibt oder ablehnt.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Um den Tab zu sehen, brauchen Sie Leserecht auf Aktionsanfragen. **Admin**, **Manager** und **Viewer** haben es, **Modeler** nicht. Zum Freigeben oder Ablehnen brauchen Sie das Änderungsrecht, das standardmäßig nur **Admin** hat. Siehe [Rollen und Berechtigungen](../administer/roles.mdx).
+- Befehle stammen aus dem Befehlskatalog des Gateways. Anfragen stellen Personen über die API (`POST /ocb/rest/v2/action-requests`, siehe [API-Referenz](../api/reference.mdx)) sowie Regeln, Zeitpläne und Events. In IoT Breeze gibt es keine Schaltfläche, die eine Anfrage anlegt.
+- Nur Periscope-Gateways nehmen Befehle an. Eine Anfrage an ein Thing hinter einem anderen Gateway-Typ wird verweigert.
+
+## Freigabe für einen Befehl verlangen {#require-approval-for-a-command}
+
+1. Öffnen Sie **Automatisierung › Aktionen**. Gateway-Befehle tragen das Abzeichen **Gateway**.
+2. Öffnen Sie den Befehl. Schalten Sie unter **Einstellungen in Nimbit** **Freigabe erforderlich** ein.
+3. Damit Regeln, Zeitpläne und Events den Befehl senden dürfen, schalten Sie auch **Automatisierung erlauben** ein. Ohne diesen Schalter werden Anfragen der Automatisierung verweigert.
+
+Diese Schalter brauchen das Änderungsrecht auf Aktionsanfragen. Ein neuer Befehl eines Gateways ist zunächst inaktiv, **Automatisierung erlauben** ist aus.
+
+## Eine Anfrage freigeben oder ablehnen {#approve-or-reject-a-request}
+
+1. Öffnen Sie **Automatisierung › Aktionen** und wählen Sie den Tab **Anfragen**. Sein Zähler zeigt, wie viele Anfragen auf Freigabe warten.
+2. Wählen Sie **Wartet auf Freigabe**. Die Liste aktualisiert sich alle 15 Sekunden.
+3. Wählen Sie eine Anfrage. Das Seitenfenster zeigt das Thing, **Gesendete Werte**, **Angefordert von** und **Auszuführen bis**, den Zeitpunkt, an dem sie abläuft.
+4. Wählen Sie **Freigeben**, um den Befehl jetzt zu senden, oder **Ablehnen**, geben Sie optional einen **Grund (optional)** ein und wählen Sie erneut **Ablehnen**.
+
+Ihre eigene Anfrage können Sie weder freigeben noch ablehnen; das Seitenfenster sagt dann „Sie haben diese Anfrage gestellt, daher muss eine andere Person sie freigeben oder ablehnen.“ Eine Anfrage, über die niemand entscheidet, läuft nach einer Stunde ab, sofern die anfragende Person kein anderes **Auszuführen bis** gesetzt hat. Verlangt der Befehl einen zweiten Faktor, fragt das Freigeben danach.
+
+## Den Status lesen {#read-the-status}
+
+Wählen Sie **Alle**, um jede Anfrage zu sehen, die neueste zuerst. Wählen Sie eine Zeile für ihren **Verlauf**: jeden Status mit Zeit und wer ihn gesetzt hat, IoT Breeze (**System**) oder das **Gateway**.
+
+| Status | Bedeutung |
+| --- | --- |
+| **Wartet auf Freigabe** | Wartet auf eine zweite Person. |
+| **Angefordert** | Freigegeben oder ohne Freigabe; wird gleich gesendet. |
+| **Gesendet** | An das Gateway gesendet; wartet auf seine Antwort. |
+| **Gateway offline** | Das Gateway hat beim Senden nicht zugehört. |
+| **Angenommen** | Das Gateway hat den Befehl übernommen. |
+| **Ausgeführt** | Das Gateway hat ihn an die Maschine geschrieben. |
+| **Bestätigt** / **Nicht bestätigt** | Der zurückgelesene Wert stimmte überein oder nicht. Nur bei Befehlen, die ein Zurücklesen verlangen. |
+| **Fehlgeschlagen** | Das Gateway hat es versucht, ohne Erfolg. |
+| **Vom Gateway abgelehnt** | Das Gateway hat den Befehl abgelehnt; **Hinweis des Gateways** nennt den Grund. |
+| **Verweigert** | IoT Breeze hat ihn nicht gesendet: Jemand hat ihn abgelehnt, oder eine Prüfung schlug fehl, etwa weil Automatisierung nicht erlaubt ist. |
+| **Abgelaufen** | Die Zeit **Auszuführen bis** verstrich, bevor er gesendet wurde. |
+| **Ergebnis unbekannt** | Das Gateway hat nicht rechtzeitig geantwortet; niemand kann sagen, ob die Maschine reagiert hat. Eine späte Antwort aktualisiert den Status noch. |
+
+## Prüfen, ob es geklappt hat {#check-that-it-worked}
+
+Eine freigegebene Anfrage geht innerhalb von Sekunden auf **Gesendet**, dann **Angenommen** und **Ausgeführt**. **Zurückgelesen** zeigt den Wert, den das Gateway danach von der Maschine gelesen hat. Der Tab **Aktionsverlauf** des Things listet dieselben Anfragen unter **Gateway-Befehle**.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **Vom Gateway abgelehnt** mit dem Hinweis `commands_disabled`: Befehle sind auf der Box ausgeschaltet. Öffnen Sie das Gateway unter **Geräte › Gateways** und schalten Sie im Tab **Zustand** **Befehle** ein.
+- **Gateway offline**: Das Gateway war nicht verbunden. Prüfen Sie es unter **Geräte › Gateways** und stellen Sie die Anfrage erneut, sobald es online ist.
+- **Verweigert** bei einer Regel: Schalten Sie **Automatisierung erlauben** für den Befehl ein.
+- **Freigeben** und **Ablehnen** fehlen: Entweder haben Sie die Anfrage gestellt, oder Ihre Rolle darf nicht freigeben („Ihre Rolle kann Aktionsanfragen nicht freigeben oder ablehnen.“).
+
+## Verwandte Seiten {#related}
+
+- [Aktionen und Destinationen](./actions.mdx) · [Rollen und Berechtigungen](../administer/roles.mdx) · [Wie Gateways funktionieren](../gateways/how-gateways-work.mdx)

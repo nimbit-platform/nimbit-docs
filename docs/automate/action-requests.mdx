@@ -1,0 +1,68 @@
+---
+title: Approve and track gateway commands
+sidebar_label: Gateway command requests
+description: Follow commands sent to things behind a Periscope gateway, approve or reject the ones that wait for a second person, and read what the gateway reported back.
+type: how-to
+sidebar_position: 5.6
+app:
+  routes: ["/automation/actions/requests"]
+---
+
+A command to a thing behind a [Periscope gateway](../gateways/index.mdx), such as a new setpoint for a machine, becomes an action request. The **Requests** tab lists each one with its status and what the gateway read back. Commands that need approval wait there until a second person approves or rejects them.
+
+## Before you start
+
+- To see the tab you need read permission on action requests. **Admin**, **Manager** and **Viewer** have it, **Modeler** doesn't. To approve or reject you need update permission, which only **Admin** has by default. See [Roles and permissions](../administer/roles.mdx).
+- Commands come from the gateway's command catalog. Requests are made by people through the API (`POST /ocb/rest/v2/action-requests`, see [API reference](../api/reference.mdx)) and by rules, schedules and events. There is no button in IoT Breeze that creates one.
+- Only Periscope gateways take commands. A request for a thing behind another gateway type is refused.
+
+## Require approval for a command
+
+1. Open **Automation › Actions**. Gateway commands carry the badge **Gateway**.
+2. Open the command. Under **Settings in Nimbit**, turn on **Require approval**.
+3. To let rules, schedules and events send the command, also turn on **Allow automation**. Without it, automation's requests are refused.
+
+These switches need update permission on action requests. A new command from a gateway starts inactive, with **Allow automation** off.
+
+## Approve or reject a request
+
+1. Open **Automation › Actions** and select the **Requests** tab. Its badge counts the requests waiting for approval.
+2. Select **Awaiting approval**. The list refreshes every 15 seconds.
+3. Select a request. The sheet shows the thing, **Values sent**, **Requested by** and **Run by**, the time it expires.
+4. Select **Approve** to send the command now, or **Reject**, optionally enter a **Reason (optional)**, and select **Reject** again.
+
+You can't approve or reject your own request; the sheet says "You requested this, so someone else has to approve or reject it." A request nobody decides on expires after one hour, unless the requester set another **Run by**. If the command asks for a second factor, approving asks you for it.
+
+## Read the status
+
+Select **All** to see every request, newest first. Select a row for its **Timeline**: each status with its time and who set it, IoT Breeze (**System**) or the **Gateway**.
+
+| Status | Meaning |
+| --- | --- |
+| **Awaiting approval** | Waits for a second person. |
+| **Requested** | Approved or not gated; about to be sent. |
+| **Sent** | Sent to the gateway; waiting for its answer. |
+| **Gateway offline** | The gateway wasn't listening when the command was sent. |
+| **Accepted** | The gateway took the command. |
+| **Executed** | The gateway wrote it to the machine. |
+| **Confirmed** / **Not confirmed** | The value the gateway read back matched, or didn't. Only for commands that ask for a readback. |
+| **Failed** | The gateway tried and failed. |
+| **Rejected by gateway** | The gateway refused the command; **Gateway note** says why. |
+| **Refused** | IoT Breeze didn't send it: someone rejected it, or a check failed, such as automation not being allowed. |
+| **Expired** | Its **Run by** time passed before it was sent. |
+| **Outcome unknown** | The gateway didn't answer in time, so nobody can say whether the machine acted. A late answer still updates it. |
+
+## Check that it worked
+
+An approved request moves on to **Sent** and then **Accepted** and **Executed** within seconds. **Read back** shows the value the gateway read from the machine afterwards. The thing's **Action history** tab lists the same requests under **Gateway commands**.
+
+## If it doesn't work
+
+- **Rejected by gateway** with the note `commands_disabled`: commands are off on the box. Open the gateway under **Devices › Gateways**, and on the **Health** tab turn on **Commands**.
+- **Gateway offline**: the gateway wasn't connected. Check it under **Devices › Gateways** and send the request again once it is online.
+- **Refused** for a rule: turn on **Allow automation** for the command.
+- **Approve** and **Reject** are missing: either you made the request, or your role can't approve ("Your role cannot approve or reject action requests.").
+
+## Related
+
+- [Actions and destinations](./actions.mdx) · [Roles and permissions](../administer/roles.mdx) · [How gateways work](../gateways/how-gateways-work.mdx)
