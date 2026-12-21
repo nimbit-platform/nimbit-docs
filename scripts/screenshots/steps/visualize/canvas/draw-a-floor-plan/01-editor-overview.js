@@ -1,0 +1,20 @@
+// Open the floor plan in edit mode, select the conveyor's value so the inspector shows it, and fit the plan in view.
+const L = (en, de) => (lang === "de" ? de : en);
+await p.waitForTimeout(4000);
+await p.getByRole("button", { name: L(/Edit canvas/, /Canvas bearbeiten/) }).click();
+await p.waitForTimeout(4000);
+await p.getByText(/^belt_speed$/).first().click();
+await p.waitForTimeout(1500);
+await p.getByRole("tab", { name: L(/^Data$/, /^Daten$/) }).click().catch(() => {});
+await p.waitForTimeout(800);
+const zoom = p.locator("button").filter({ hasText: /^\s*\d+\s*%\s*$/ }).last();
+await zoom.click();
+await p.waitForTimeout(800);
+await p.getByRole("menuitem", { name: L(/Zoom out/, /Verkleinern/) }).click();
+await p.waitForTimeout(1200);
+await zoom.click();
+await p.waitForTimeout(800);
+await p.getByRole("menuitem", { name: L(/Center on content/, /Auf Inhalt zentrieren/) }).click();
+await p.waitForTimeout(1500);
+await p.mouse.move(1500, 1100);
+await p.waitForTimeout(500);
