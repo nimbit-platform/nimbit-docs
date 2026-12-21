@@ -1,0 +1,66 @@
+---
+title: API-Scopes verwalten
+description: Legen Sie als Plattformadministrator fest, welche Scopes API-Schlüssel bekommen können, schränken Sie einen Scope ein und legen Sie einen Scope still.
+type: how-to
+sidebar_position: 5.2
+app:
+  routes: ["/access/api-scopes"]
+translated_from: a30e713
+---
+
+Legen Sie die Scopes fest, die man beim [Erstellen eines API-Schlüssels](./api-key.mdx) ankreuzen kann. Der Katalog gilt für alle Tenants der Installation, deshalb verwalten ihn nur Plattformadministratoren. Ein Scope bekommt nie mehr Rechte und wird nie gelöscht: Sie schränken ihn ein oder legen ihn still.
+
+## Bevor Sie beginnen {#before-you-start}
+
+- Sie müssen Plattformadministrator sein (die Plattformrolle `nimbit_admin`). Alle anderen sehen **Personen & Zugriff › API-Scopes** nicht im Menü.
+- Kennen Sie die Berechtigungen, die ein Scope gewährt. Sie nutzen dieselben Ressourcen und Buchstaben wie Rollen: siehe [Rollen und Berechtigungen](./roles.mdx).
+
+## Den Katalog lesen {#read-the-catalogue}
+
+Öffnen Sie **Personen & Zugriff › API-Scopes**. Jede Zeile zeigt:
+
+| Spalte | Zeigt |
+| --- | --- |
+| **Scope** | Den Namen des Scopes, etwa `ocb:read`, und darunter seine Bezeichnung, etwa **Plattform lesen**. |
+| **App** | Die App, die die Schlüssel des Scopes erreichen, etwa `nimbit:ocb`. |
+| **Gewährt** | Die Berechtigungen, als `Ressource:Buchstaben`. |
+| **Gültige Schlüssel** | Wie viele gültige Schlüssel den Scope haben. |
+| **Status** | **Aktiv**, **Sensibel** (nur Dienstkonten dürfen ihn haben, wenn der Tenant es erlaubt) oder **Stillgelegt**. |
+
+## Einen Scope erstellen {#create-a-scope}
+
+1. Wählen Sie **Neuer Scope**.
+2. Geben Sie einen **Name** ein. Er beginnt mit einem Kleinbuchstaben und besteht aus Kleinbuchstaben, Ziffern, `-` und `_`; bis zu drei Teile, getrennt durch `:`, mit je höchstens 32 Zeichen, und optional eine Version wie `.v2`. Beispiel: `things:write.v2`.
+3. Wählen Sie die **App**, für die der Scope gilt.
+4. Geben Sie eine **Bezeichnung** ein. Diesen Text sieht man beim Erstellen eines Schlüssels.
+5. Kreuzen Sie unter **Gewährt** die Berechtigungen an.
+6. Schalten Sie **Sensibel: nur Dienstkonten dürfen ihn haben, wenn der Mandant es erlaubt** ein, wenn persönliche Schlüssel den Scope nie bekommen dürfen.
+7. Wählen Sie **Erstellen**.
+
+Name und App ändern sich nie. Ein Name, den es gibt oder gab, wird abgelehnt, auch wenn der Scope stillgelegt ist.
+
+## Einen Scope einschränken {#narrow-a-scope}
+
+1. Wählen Sie die Zeile des Scopes.
+2. Ändern Sie bei Bedarf **Bezeichnung** oder **Beschreibung**. Die **Beschreibung** gibt es nur hier, nicht beim Erstellen.
+3. Entfernen Sie unter **Gewährt** die Häkchen der Berechtigungen, die wegfallen sollen. Hinzufügen können Sie hier nichts: Erstellen Sie für mehr Rechte einen neuen Scope.
+4. Wählen Sie **Speichern**.
+
+Jeder Schlüssel mit diesem Scope verliert die entfernten Berechtigungen beim nächsten Token-Tausch, innerhalb von fünf Minuten. Der Dialog zeigt vor dem Speichern, wie viele gültige Schlüssel das betrifft.
+
+## Einen Scope stilllegen {#retire-a-scope}
+
+1. Wählen Sie die Zeile des Scopes.
+2. Wählen Sie **Scope stilllegen**.
+
+Neue Schlüssel können einen stillgelegten Scope nicht bekommen. Schlüssel, die ihn schon haben, funktionieren weiter, bis sie ablaufen oder widerrufen werden. Wird ein solcher Schlüssel ersetzt, lässt der neue Schlüssel den stillgelegten Scope weg; einen Schlüssel, dessen Scopes alle stillgelegt sind, kann man nicht ersetzen, sein Besitzer erstellt einen neuen. Eine stillgelegte Zeile ist ausgegraut und lässt sich hier nicht öffnen.
+
+## Wenn es nicht funktioniert {#if-it-doesnt-work}
+
+- **„Ein Scope kann nur eingeschränkt werden. Erstellen Sie für mehr Rechte einen neuen Scope.“**: Beim Speichern kam eine Berechtigung hinzu. Erstellen Sie stattdessen einen neuen Scope.
+- **„Einen Scope mit diesem Namen gibt oder gab es bereits.“**: Wählen Sie einen anderen Namen, etwa mit einer neuen Versionsendung.
+- **„Nur Plattformadministratoren verwalten die Scopes.“**: Ihrem Konto fehlt die Plattformrolle. Fragen Sie den Betreiber Ihrer Installation.
+
+## Verwandte Seiten {#related}
+
+- [Einen API-Schlüssel erstellen](./api-key.mdx) · [Rollen und Berechtigungen](./roles.mdx) · [Authentifizierung](../api/authentication.mdx)

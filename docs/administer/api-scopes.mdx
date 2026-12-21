@@ -1,0 +1,65 @@
+---
+title: Manage API scopes
+description: As a platform admin, define the scopes API keys can be given, narrow what a scope grants, and retire a scope no key should get anymore.
+type: how-to
+sidebar_position: 5.2
+app:
+  routes: ["/access/api-scopes"]
+---
+
+Define the scopes that people can tick when they [create an API key](./api-key.mdx). The catalogue is shared by every tenant of the installation, so only platform admins manage it. A scope never gains rights and is never deleted: you narrow it or retire it.
+
+## Before you start
+
+- You need to be a platform admin (the platform role `nimbit_admin`). Everyone else doesn't see **People & access › API scopes** in the menu.
+- Know the permissions a scope grants. They use the same resources and letters as roles: see [Roles and permissions](./roles.mdx).
+
+## Read the catalogue
+
+Open **People & access › API scopes**. Each row shows:
+
+| Column | Shows |
+| --- | --- |
+| **Scope** | The scope's name, such as `ocb:read`, and below it its label, such as **Read the platform**. |
+| **App** | The app the scope's keys reach, such as `nimbit:ocb`. |
+| **Grants** | The permissions, as `Resource:letters`. |
+| **Live keys** | How many valid keys hold the scope. |
+| **Status** | **Active**, **Sensitive** (only service accounts may hold it, where the tenant allows it) or **Retired**. |
+
+## Create a scope
+
+1. Select **New scope**.
+2. Enter a **Name**. It starts with a lowercase letter and uses lowercase letters, digits, `-` and `_`; up to three parts separated by `:` with at most 32 characters each, and optionally a version such as `.v2`. Example: `things:write.v2`.
+3. Choose the **App** the scope is for.
+4. Enter a **Label**, the text people see when they create a key.
+5. Under **Grants**, tick the permissions.
+6. Turn on **Sensitive: only service accounts may hold it, where the tenant allows it** for a scope that personal keys must never get.
+7. Select **Create**.
+
+The name and the app never change. A name that exists or existed before is refused, even if that scope is retired.
+
+## Narrow a scope
+
+1. Select the scope's row.
+2. Change the **Label** or **Description** if needed. **Description** is only here, not when you create a scope.
+3. Under **Grants**, untick the permissions to take away. You can't add one here: for more rights, create a new scope.
+4. Select **Save**.
+
+Every key that holds the scope loses the removed permissions at its next token exchange, within five minutes. The dialog shows how many live keys that affects before you save.
+
+## Retire a scope
+
+1. Select the scope's row.
+2. Select **Retire scope**.
+
+New keys can't get a retired scope. Keys that already hold it keep working until they expire or are revoked. When such a key is rolled, the new key leaves the retired scope out; a key whose scopes are all retired can't be rolled, so its owner creates a new key. A retired row is greyed out and can't be opened here.
+
+## If it doesn't work
+
+- **"A scope only narrows. Create a new scope for more rights."**: the save added a permission. Create a new scope instead.
+- **"A scope with this name exists, or existed."**: choose another name, for example with a new version suffix.
+- **"Only platform admins manage the scopes."**: your account lacks the platform role. Ask the operator of your installation.
+
+## Related
+
+- [Create an API key](./api-key.mdx) · [Roles and permissions](./roles.mdx) · [Authentication](../api/authentication.mdx)

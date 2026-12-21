@@ -1,0 +1,6 @@
+# Cloudflare Workers static assets: response headers (GitHub Pages ignores this file).
+# IoT Breeze's help drawer fetches the route index from the app's own origin, so it needs CORS.
+/app-routes.json
+  Access-Control-Allow-Origin: *
+/de/app-routes.json
+  Access-Control-Allow-Origin: *
