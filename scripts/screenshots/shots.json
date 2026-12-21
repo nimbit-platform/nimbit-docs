@@ -247,6 +247,18 @@
     },
     "visualize/widgets/33-iframe": {
       "id": "01a2893a-e0e9-7391-aaa1-dfdc920162f2"
+    },
+    "gateways/fleet-health/01-traffic": {
+      "id": "01a29816-c9e6-73a4-958b-4ccede168f43"
+    },
+    "gateways/fleet-health/02-buffer": {
+      "id": "01a29816-c9e6-73a4-958b-4ccede168f43"
+    },
+    "gateways/fleet-health/03-alarms": {
+      "id": "01a29816-c9e6-73a4-958b-4ccede168f43?tab=alarms&alarmState=all"
+    },
+    "gateways/remote-configuration/01-configuration": {
+      "id": "01a29816-c9e6-73a4-958b-4ccede168f43?tab=configuration"
     }
   },
   "steps": {
@@ -271,6 +283,11 @@
     "visualize/widgets/34-container": [
       {
         "wait": 6000
+      }
+    ],
+    "gateways/fleet-health/01-traffic": [
+      {
+        "wait": 3000
       }
     ]
   },

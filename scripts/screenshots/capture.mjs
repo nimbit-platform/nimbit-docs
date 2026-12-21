@@ -27,6 +27,10 @@
  * SCREENSHOT_FORBIDDEN_TEXT=name,other.domain makes a shot fail when its screen contains one of the words
  * (case-insensitive): set it to the real people and companies that must not appear in a published picture.
  *
+ * Periscope's own web UI (routes /ui…) runs on the box, not in IoT Breeze. Set PERISCOPE_UI_URL (e.g.
+ * http://127.0.0.1:8400) to a running agent whose [server.auth] signs in the same account, and those shots are
+ * captured from it, in English only (the UI has no German), light and dark by the browser's color scheme.
+ *
  * --list prints every shot with what is missing (params or steps) and captures nothing.
  * Use a demo tenant with realistic, non-customer data: the pictures are published.
  */
@@ -121,6 +125,23 @@ if (!base || !email || !password) {
   process.exit(1);
 }
 
+/** A running Periscope agent's web UI, for the /ui… shots; unset, they are skipped. */
+const boxUrl = process.env.PERISCOPE_UI_URL?.replace(/\/$/, "");
+
+/** Signs in to the Periscope web UI (its own form; [server.auth] checks the account at the identity directory). */
+async function openBox(theme) {
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 2, colorScheme: theme, locale: "en", bypassCSP: true });
+  const page = await context.newPage();
+  await page.goto(`${boxUrl}/ui`, { waitUntil: "load" });
+  if (await page.locator("#email").isVisible().catch(() => false)) {
+    await page.locator("#email").fill(email);
+    await page.locator("#password").fill(password);
+    await page.locator("#password").press("Enter");
+    await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
+  }
+  return page;
+}
+
 /** Hides anything that only shows in development or would date the picture. */
 const HIDE_CSS = `
   nextjs-portal, [data-nextjs-toast], [data-nextjs-dev-tools-button], #__next-build-watcher { display: none !important; }
@@ -202,20 +223,26 @@ for (const theme of /** @type {const} */ (["light", "dark"]).filter((t) => !only
   );
   if (saved >= 300) throw new Error(`Could not save the ${theme} theme (HTTP ${saved}).`);
 
+  const mainPage = page;
+  /** @type {import("playwright").Page | undefined} */
+  let boxPage;
   for (const shot of shots) {
     const { route, missing } = resolveRoute(shot);
     if (missing.length) {
       if (theme === "light") skipped.push(`${shot.key}: needs ${missing.join(", ")}`);
       continue;
     }
-    // Periscope's own web UI (/ui…) runs on the box, not in IoT Breeze: capture those by hand.
-    if (route.startsWith("/ui")) {
-      if (theme === "light") skipped.push(`${shot.key}: Periscope web UI, capture on a box at 1920×1200`);
+    // Periscope's own web UI (/ui…) runs on the box, not in IoT Breeze (PERISCOPE_UI_URL).
+    const onBox = route.startsWith("/ui");
+    if (onBox && (!boxUrl || lang !== "en")) {
+      if (theme === "light") skipped.push(`${shot.key}: Periscope web UI, ${boxUrl ? "English only" : "set PERISCOPE_UI_URL to a running agent"}`);
       continue;
     }
     try {
+      boxPage ??= onBox ? await openBox(theme) : undefined;
+      const page = onBox ? /** @type {import("playwright").Page} */ (boxPage) : mainPage;
       // Pages with live values or streams never go fully idle: wait for load, then idle or 15 s.
-      await page.goto(`${base}/${lang}${route}`, { waitUntil: "load", timeout: 60_000 });
+      await page.goto(onBox ? `${boxUrl}${route}` : `${base}/${lang}${route}`, { waitUntil: "load", timeout: 60_000 });
       await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
       await page.addStyleTag({ content: HIDE_CSS });
       // Map tiles keep loading after network idle.
@@ -261,6 +288,7 @@ for (const theme of /** @type {const} */ (["light", "dark"]).filter((t) => !only
       failed.push(`${shot.key} (${theme}): ${error instanceof Error ? error.message.split("\n")[0] : error}`);
     }
   }
+  await boxPage?.context().close();
   await context.close();
 }
 await browser.close();
