@@ -1,0 +1,1026 @@
+{
+  "administer/access/01-users": [
+    1920,
+    1200
+  ],
+  "administer/access/02-user-detail": [
+    1920,
+    1200
+  ],
+  "administer/account-security/01-user-settings": [
+    1920,
+    1200
+  ],
+  "administer/api-key/01-create": [
+    768,
+    972
+  ],
+  "administer/api-key/02-mcp-policy": [
+    576,
+    596
+  ],
+  "administer/audit-log/01-list": [
+    1920,
+    1200
+  ],
+  "administer/files/01-browser": [
+    1920,
+    1200
+  ],
+  "administer/invite/01-dialog": [
+    680,
+    1200
+  ],
+  "administer/roles/01-matrix": [
+    760,
+    1200
+  ],
+  "administer/sign-in-security/01-tab": [
+    1920,
+    1200
+  ],
+  "administer/tenant-settings/01-general": [
+    1920,
+    1200
+  ],
+  "administer/tenant-settings/02-usage": [
+    1920,
+    1200
+  ],
+  "automate/actions/01-actions-list": [
+    1920,
+    1200
+  ],
+  "automate/actions/02-destination": [
+    1920,
+    1200
+  ],
+  "automate/checklists/build-a-template/01-builder": [
+    1920,
+    1200
+  ],
+  "automate/checklists/fill-in/01-steps": [
+    768,
+    579
+  ],
+  "automate/checklists/on-submit/01-on-submit": [
+    1920,
+    1200
+  ],
+  "automate/checklists/planned-work/01-planned": [
+    1920,
+    1200
+  ],
+  "automate/checklists/review-submissions/01-record": [
+    1920,
+    1200
+  ],
+  "automate/checklists/service-plan/01-counter-plan": [
+    1920,
+    1200
+  ],
+  "automate/device-command/01-create-mqtt-action": [
+    1920,
+    1200
+  ],
+  "automate/rule-versions-and-testing/01-versions": [
+    1920,
+    1200
+  ],
+  "automate/rule-versions-and-testing/02-test-dock": [
+    1920,
+    1200
+  ],
+  "automate/schedules/01-jobs": [
+    1920,
+    1200
+  ],
+  "automate/schedules/02-run-log": [
+    1920,
+    1200
+  ],
+  "automate/schedules/03-data-deletion": [
+    1920,
+    1200
+  ],
+  "automate/threshold-alert/01-rule-canvas": [
+    1920,
+    1200
+  ],
+  "automate/webhook-from-rule/01-webhook-request": [
+    1920,
+    1200
+  ],
+  "automate/weekly-report/01-create-report": [
+    1920,
+    1200
+  ],
+  "connect/credentials/01-generate-token": [
+    1920,
+    1200
+  ],
+  "connect/simulate/01-send-once": [
+    768,
+    736
+  ],
+  "connect/simulate/02-simulate": [
+    768,
+    736
+  ],
+  "de:administer/access/01-users": [
+    1920,
+    1200
+  ],
+  "de:administer/access/02-user-detail": [
+    1920,
+    1200
+  ],
+  "de:administer/account-security/01-user-settings": [
+    1920,
+    1200
+  ],
+  "de:administer/api-key/01-create": [
+    768,
+    972
+  ],
+  "de:administer/api-key/02-mcp-policy": [
+    576,
+    595
+  ],
+  "de:administer/audit-log/01-list": [
+    1920,
+    1200
+  ],
+  "de:administer/files/01-browser": [
+    1920,
+    1200
+  ],
+  "de:administer/invite/01-dialog": [
+    680,
+    1200
+  ],
+  "de:administer/roles/01-matrix": [
+    760,
+    1200
+  ],
+  "de:administer/sign-in-security/01-tab": [
+    1920,
+    1200
+  ],
+  "de:administer/tenant-settings/01-general": [
+    1920,
+    1200
+  ],
+  "de:administer/tenant-settings/02-usage": [
+    1920,
+    1200
+  ],
+  "de:automate/actions/01-actions-list": [
+    1920,
+    1200
+  ],
+  "de:automate/actions/02-destination": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/build-a-template/01-builder": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/fill-in/01-steps": [
+    768,
+    579
+  ],
+  "de:automate/checklists/on-submit/01-on-submit": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/planned-work/01-planned": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/review-submissions/01-record": [
+    1920,
+    1200
+  ],
+  "de:automate/checklists/service-plan/01-counter-plan": [
+    1920,
+    1200
+  ],
+  "de:automate/device-command/01-create-mqtt-action": [
+    1920,
+    1200
+  ],
+  "de:automate/rule-versions-and-testing/01-versions": [
+    1920,
+    1200
+  ],
+  "de:automate/rule-versions-and-testing/02-test-dock": [
+    1920,
+    1200
+  ],
+  "de:automate/schedules/01-jobs": [
+    1920,
+    1200
+  ],
+  "de:automate/schedules/02-run-log": [
+    1920,
+    1200
+  ],
+  "de:automate/schedules/03-data-deletion": [
+    1920,
+    1200
+  ],
+  "de:automate/threshold-alert/01-rule-canvas": [
+    1920,
+    1200
+  ],
+  "de:automate/webhook-from-rule/01-webhook-request": [
+    1920,
+    1200
+  ],
+  "de:automate/weekly-report/01-create-report": [
+    1920,
+    1200
+  ],
+  "de:connect/credentials/01-generate-token": [
+    1920,
+    1200
+  ],
+  "de:connect/simulate/01-send-once": [
+    768,
+    736
+  ],
+  "de:connect/simulate/02-simulate": [
+    768,
+    736
+  ],
+  "de:connect/vnc-servers/01-vnc-form": [
+    1920,
+    1200
+  ],
+  "de:gateways/add-a-gateway/01-onboarding-code": [
+    1920,
+    1200
+  ],
+  "de:gateways/fleet-health/01-traffic": [
+    1920,
+    1200
+  ],
+  "de:gateways/fleet-health/02-buffer": [
+    1920,
+    1200
+  ],
+  "de:gateways/fleet-health/03-alarms": [
+    1920,
+    1200
+  ],
+  "de:gateways/install/01-gateway-online": [
+    1920,
+    1200
+  ],
+  "de:gateways/remote-configuration/01-configuration": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/01-thing-type-schema": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/02-simulate": [
+    768,
+    736
+  ],
+  "de:get-started/quickstart/03-dashboard": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/04-rule": [
+    1920,
+    1200
+  ],
+  "de:get-started/quickstart/05-event": [
+    1920,
+    1200
+  ],
+  "de:get-started/real-hardware/01-credentials": [
+    1920,
+    1200
+  ],
+  "de:knowledge/ai-model/01-models": [
+    1920,
+    1200
+  ],
+  "de:knowledge/ask/01-answer": [
+    1920,
+    1200
+  ],
+  "de:knowledge/confirm-ai-changes/01-proposal": [
+    1920,
+    1200
+  ],
+  "de:knowledge/connect-ai-assistants/01-connected-apps": [
+    1920,
+    1200
+  ],
+  "de:knowledge/data-health/01-link-review": [
+    1920,
+    1200
+  ],
+  "de:knowledge/map-sites/01-tree": [
+    1920,
+    1200
+  ],
+  "de:knowledge/outside-source/01-connector": [
+    1920,
+    1200
+  ],
+  "de:model/clean-up-data/01-editor": [
+    1920,
+    1200
+  ],
+  "de:model/create-thing-type/01-schema-measures": [
+    1920,
+    1200
+  ],
+  "de:model/packs/01-packs": [
+    1920,
+    1200
+  ],
+  "de:model/register-thing/01-create-thing": [
+    652,
+    1200
+  ],
+  "de:model/register-thing/01-messages-sheet": [
+    1920,
+    1200
+  ],
+  "de:model/register-thing/02-action-history": [
+    1920,
+    1200
+  ],
+  "de:model/reuse-interface/01-attach-interface": [
+    576,
+    333
+  ],
+  "de:visualize/canvas/actions/01-action-tab": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/bind-live-values/01-bind-value": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/draw-a-floor-plan/01-editor-overview": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/embed-a-canvas/01-canvas-widget": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/how-canvas-works/01-viewer": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/index/01-canvas-list": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/states-and-colors/01-states-tab": [
+    1920,
+    1200
+  ],
+  "de:visualize/canvas/wall-display/01-wall-display": [
+    1920,
+    1200
+  ],
+  "de:visualize/dashboards/01-time-bar": [
+    1920,
+    1200
+  ],
+  "de:visualize/home/01-show-on-home": [
+    1920,
+    1200
+  ],
+  "de:visualize/map/01-map-explore": [
+    1920,
+    1200
+  ],
+  "de:visualize/map/02-map-routes": [
+    1920,
+    1200
+  ],
+  "de:visualize/share/01-embeddable-url": [
+    576,
+    310
+  ],
+  "de:visualize/smart-dashboard/01-dashboard-form": [
+    1920,
+    1200
+  ],
+  "de:visualize/thing-dashboard/01-new-dashboard-dialog": [
+    640,
+    370
+  ],
+  "de:visualize/thing-dashboard/02-widget-setup": [
+    1920,
+    1200
+  ],
+  "de:visualize/thing-dashboard/03-edit-mode": [
+    1920,
+    1200
+  ],
+  "de:visualize/widgets/01-snapshot": [
+    532,
+    636
+  ],
+  "de:visualize/widgets/02-gauge": [
+    396,
+    348
+  ],
+  "de:visualize/widgets/03-fill-level": [
+    260,
+    420
+  ],
+  "de:visualize/widgets/04-compare": [
+    396,
+    204
+  ],
+  "de:visualize/widgets/05-stat": [
+    396,
+    276
+  ],
+  "de:visualize/widgets/06-boolean": [
+    532,
+    204
+  ],
+  "de:visualize/widgets/07-property": [
+    532,
+    204
+  ],
+  "de:visualize/widgets/08-property-list": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/09-aggregated-state": [
+    396,
+    204
+  ],
+  "de:visualize/widgets/10-chart": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/11-timeline": [
+    804,
+    348
+  ],
+  "de:visualize/widgets/12-heatmap": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/13-doughnut": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/14-pivot-table": [
+    804,
+    204
+  ],
+  "de:visualize/widgets/15-custom": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/16-status": [
+    396,
+    204
+  ],
+  "de:visualize/widgets/17-action": [
+    396,
+    204
+  ],
+  "de:visualize/widgets/18-canvas": [
+    804,
+    636
+  ],
+  "de:visualize/widgets/19-events": [
+    804,
+    348
+  ],
+  "de:visualize/widgets/20-incidents": [
+    804,
+    348
+  ],
+  "de:visualize/widgets/21-event-statistics": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/22-counter-strip": [
+    1620,
+    132
+  ],
+  "de:visualize/widgets/23-counter": [
+    396,
+    204
+  ],
+  "de:visualize/widgets/24-health-score": [
+    396,
+    348
+  ],
+  "de:visualize/widgets/25-messages": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/26-connectivity-statistics": [
+    396,
+    348
+  ],
+  "de:visualize/widgets/27-thing-map": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/28-thing-list-map": [
+    804,
+    636
+  ],
+  "de:visualize/widgets/29-data-and-access-statistics": [
+    804,
+    420
+  ],
+  "de:visualize/widgets/30-text": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/31-image": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/32-file-list": [
+    532,
+    348
+  ],
+  "de:visualize/widgets/33-iframe": [
+    1076,
+    492
+  ],
+  "de:visualize/widgets/34-container": [
+    804,
+    348
+  ],
+  "de:visualize/widgets/35-section-header": [
+    1620,
+    132
+  ],
+  "de:visualize/widgets/36-quick-links": [
+    532,
+    348
+  ],
+  "de:visualize/widgets/37-recently-viewed": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/38-journeys": [
+    532,
+    420
+  ],
+  "de:visualize/widgets/39-setup-journey": [
+    804,
+    492
+  ],
+  "de:visualize/widgets/40-what-s-new": [
+    396,
+    348
+  ],
+  "de:visualize/widgets/41-map": [
+    804,
+    492
+  ],
+  "de:visualize/widgets/43-checklist": [
+    532,
+    276
+  ],
+  "de:visualize/widgets/44-linked-records": [
+    804,
+    276
+  ],
+  "de:watch/alert-channels/01-create-channel": [
+    1920,
+    1200
+  ],
+  "de:watch/errors/01-errors": [
+    1920,
+    1200
+  ],
+  "de:watch/explore-telemetry/01-explorer-chart": [
+    1920,
+    1200
+  ],
+  "de:watch/geofence/01-geofence-editor": [
+    1920,
+    1200
+  ],
+  "de:watch/incident-policy/01-policy-editor": [
+    1920,
+    1200
+  ],
+  "de:watch/mail-templates/01-templates-list": [
+    1920,
+    1200
+  ],
+  "de:watch/opc-ua-alarms/01-alarm-sheet": [
+    1920,
+    1200
+  ],
+  "de:watch/thing-health/01-thing-overview": [
+    1920,
+    1200
+  ],
+  "de:watch/work-an-incident/01-incident-detail": [
+    1920,
+    1200
+  ],
+  "gateways/add-a-gateway/01-onboarding-code": [
+    1920,
+    1200
+  ],
+  "gateways/fleet-health/01-traffic": [
+    1920,
+    1200
+  ],
+  "gateways/fleet-health/02-buffer": [
+    1920,
+    1200
+  ],
+  "gateways/fleet-health/03-alarms": [
+    1920,
+    1200
+  ],
+  "gateways/install/01-gateway-online": [
+    1920,
+    1200
+  ],
+  "gateways/periscope/web-ui/01-overview": [
+    1920,
+    1200
+  ],
+  "gateways/periscope/web-ui/02-proposals": [
+    1920,
+    1200
+  ],
+  "gateways/remote-configuration/01-configuration": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/01-thing-type-schema": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/02-simulate": [
+    768,
+    736
+  ],
+  "get-started/quickstart/03-dashboard": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/04-rule": [
+    1920,
+    1200
+  ],
+  "get-started/quickstart/05-event": [
+    1920,
+    1200
+  ],
+  "get-started/real-hardware/01-credentials": [
+    1920,
+    1200
+  ],
+  "knowledge/ai-model/01-models": [
+    1920,
+    1200
+  ],
+  "knowledge/ask/01-answer": [
+    1920,
+    1200
+  ],
+  "knowledge/connect-ai-assistants/01-connected-apps": [
+    1920,
+    1200
+  ],
+  "knowledge/data-health/01-link-review": [
+    1920,
+    1200
+  ],
+  "knowledge/map-sites/01-tree": [
+    1920,
+    1200
+  ],
+  "knowledge/outside-source/01-connector": [
+    1920,
+    1200
+  ],
+  "model/clean-up-data/01-editor": [
+    1920,
+    1200
+  ],
+  "model/create-thing-type/01-schema-measures": [
+    1920,
+    1200
+  ],
+  "model/packs/01-packs": [
+    1920,
+    1200
+  ],
+  "model/register-thing/01-create-thing": [
+    652,
+    1200
+  ],
+  "model/register-thing/01-messages-sheet": [
+    1920,
+    1200
+  ],
+  "model/register-thing/02-action-history": [
+    1920,
+    1200
+  ],
+  "model/reuse-interface/01-attach-interface": [
+    576,
+    317
+  ],
+  "visualize/canvas/actions/01-action-tab": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/bind-live-values/01-bind-value": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/draw-a-floor-plan/01-editor-overview": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/embed-a-canvas/01-canvas-widget": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/how-canvas-works/01-viewer": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/index/01-canvas-list": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/states-and-colors/01-states-tab": [
+    1920,
+    1200
+  ],
+  "visualize/canvas/wall-display/01-wall-display": [
+    1920,
+    1200
+  ],
+  "visualize/dashboards/01-time-bar": [
+    1920,
+    1200
+  ],
+  "visualize/home/01-show-on-home": [
+    1920,
+    1200
+  ],
+  "visualize/map/01-map-explore": [
+    1920,
+    1200
+  ],
+  "visualize/map/02-map-routes": [
+    1920,
+    1200
+  ],
+  "visualize/share/01-embeddable-url": [
+    576,
+    290
+  ],
+  "visualize/smart-dashboard/01-dashboard-form": [
+    1920,
+    1200
+  ],
+  "visualize/thing-dashboard/01-new-dashboard-dialog": [
+    640,
+    370
+  ],
+  "visualize/thing-dashboard/02-widget-setup": [
+    1920,
+    1200
+  ],
+  "visualize/thing-dashboard/03-edit-mode": [
+    1920,
+    1200
+  ],
+  "visualize/widgets/01-snapshot": [
+    532,
+    636
+  ],
+  "visualize/widgets/02-gauge": [
+    396,
+    348
+  ],
+  "visualize/widgets/03-fill-level": [
+    260,
+    420
+  ],
+  "visualize/widgets/04-compare": [
+    396,
+    204
+  ],
+  "visualize/widgets/05-stat": [
+    396,
+    276
+  ],
+  "visualize/widgets/06-boolean": [
+    532,
+    204
+  ],
+  "visualize/widgets/07-property": [
+    532,
+    204
+  ],
+  "visualize/widgets/08-property-list": [
+    532,
+    420
+  ],
+  "visualize/widgets/09-aggregated-state": [
+    396,
+    204
+  ],
+  "visualize/widgets/10-chart": [
+    804,
+    420
+  ],
+  "visualize/widgets/11-timeline": [
+    804,
+    348
+  ],
+  "visualize/widgets/12-heatmap": [
+    804,
+    420
+  ],
+  "visualize/widgets/13-doughnut": [
+    532,
+    420
+  ],
+  "visualize/widgets/14-pivot-table": [
+    804,
+    204
+  ],
+  "visualize/widgets/15-custom": [
+    804,
+    420
+  ],
+  "visualize/widgets/16-status": [
+    396,
+    204
+  ],
+  "visualize/widgets/17-action": [
+    396,
+    204
+  ],
+  "visualize/widgets/18-canvas": [
+    804,
+    636
+  ],
+  "visualize/widgets/19-events": [
+    804,
+    348
+  ],
+  "visualize/widgets/20-incidents": [
+    804,
+    348
+  ],
+  "visualize/widgets/21-event-statistics": [
+    804,
+    420
+  ],
+  "visualize/widgets/22-counter-strip": [
+    1620,
+    132
+  ],
+  "visualize/widgets/23-counter": [
+    396,
+    204
+  ],
+  "visualize/widgets/24-health-score": [
+    396,
+    348
+  ],
+  "visualize/widgets/25-messages": [
+    804,
+    420
+  ],
+  "visualize/widgets/26-connectivity-statistics": [
+    396,
+    348
+  ],
+  "visualize/widgets/27-thing-map": [
+    804,
+    420
+  ],
+  "visualize/widgets/28-thing-list-map": [
+    804,
+    636
+  ],
+  "visualize/widgets/29-data-and-access-statistics": [
+    804,
+    420
+  ],
+  "visualize/widgets/30-text": [
+    532,
+    420
+  ],
+  "visualize/widgets/31-image": [
+    532,
+    420
+  ],
+  "visualize/widgets/32-file-list": [
+    532,
+    348
+  ],
+  "visualize/widgets/33-iframe": [
+    1076,
+    492
+  ],
+  "visualize/widgets/34-container": [
+    804,
+    348
+  ],
+  "visualize/widgets/35-section-header": [
+    1620,
+    132
+  ],
+  "visualize/widgets/36-quick-links": [
+    532,
+    348
+  ],
+  "visualize/widgets/37-recently-viewed": [
+    532,
+    420
+  ],
+  "visualize/widgets/38-journeys": [
+    532,
+    420
+  ],
+  "visualize/widgets/39-setup-journey": [
+    804,
+    492
+  ],
+  "visualize/widgets/40-what-s-new": [
+    396,
+    348
+  ],
+  "visualize/widgets/41-map": [
+    804,
+    492
+  ],
+  "visualize/widgets/43-checklist": [
+    532,
+    276
+  ],
+  "visualize/widgets/44-linked-records": [
+    804,
+    276
+  ],
+  "watch/alert-channels/01-create-channel": [
+    1920,
+    1200
+  ],
+  "watch/errors/01-errors": [
+    1920,
+    1200
+  ],
+  "watch/explore-telemetry/01-explorer-chart": [
+    1920,
+    1200
+  ],
+  "watch/geofence/01-geofence-editor": [
+    1920,
+    1200
+  ],
+  "watch/incident-policy/01-policy-editor": [
+    1920,
+    1200
+  ],
+  "watch/mail-templates/01-templates-list": [
+    1920,
+    1200
+  ],
+  "watch/opc-ua-alarms/01-alarm-sheet": [
+    1920,
+    1200
+  ],
+  "watch/thing-health/01-thing-overview": [
+    1920,
+    1200
+  ],
+  "watch/work-an-incident/01-incident-detail": [
+    1920,
+    1200
+  ]
+}

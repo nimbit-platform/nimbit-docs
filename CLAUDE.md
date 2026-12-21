@@ -42,6 +42,12 @@ IoT Breeze shows these docs in its help panel. Two things serve it, and both are
 - `pnpm check:app --repo <nimbit> --ref origin/development` checks `app.routes`, `app.primary` and `app.tour` against the app's screens and tours. A scheduled session runs it with the rest of `docs-spec/docs-sync.md` on weekday evenings.
 - `?embed=1` (`src/lib/embed.ts`, `src/theme/Root.tsx`, `html[data-embed]` in `custom.css`) hides the site chrome and posts `{ type: "nimbit-docs:page", permalink, title, locale }` to the app on every page.
 
+### Screenshots
+
+Pages show IoT Breeze screens with `<Screenshot page id route state alt />` (`src/components/Screenshot`); until a picture exists it shows a placeholder. `pnpm screenshots` (`scripts/screenshots/capture.mjs`) captures them from the docs tenant `https://docs-demo.demo.nimbit.ai` (seeded with nimbit's `demo-seed` catalog `kieswerk`; every person in it is made up, so no real name, address or id appears in a published picture), with the sign-in passed only as environment variables (`IOTBREEZE_URL`, `IOTBREEZE_EMAIL`, `IOTBREEZE_PASSWORD`), never in a file. Route parameters and the steps that bring a screen into its `state` live in `scripts/screenshots/shots.json`; `pnpm screenshots:list` shows what is still missing and writes `docs-spec/SCREENSHOTS.md`.
+
+Every screenshot uses one size: a viewport of 1920×1200 CSS px (a 15.4" Full HD laptop) captured at scale 2, so files are 3840×2400 and stay sharp when a reader clicks to enlarge, light and dark, English then German, viewport only. A shot about one dialog, panel or widget is cropped to that element (`clips` in `shots.json`) at the same viewport. A shot shows only what its `state` describes: no guided tour, toast, hover tooltip or open menu it does not ask for. The script closes tours and hides toasts; look at every picture before committing it. `SCREENSHOT_FORBIDDEN_TEXT` (comma-separated real names and domains) makes a shot fail if its screen shows one. A cropped picture shows at its real size in the page; every picture enlarges on click. Files go to `static/img/screens/<page>/<id>.<lang>.<theme>.png` and are listed in `src/data/screenshots.json`. The full standard is Part 6 of `docs-spec/UPDATE-PLAN-2026-12.md`.
+
 ### Source Code (`src/`)
 
 - `src/pages/` — Custom pages: `index.tsx` (homepage with card navigation to User Manual, Developer Docs, API Docs), `ai.tsx` (AI section landing)

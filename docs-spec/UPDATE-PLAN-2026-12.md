@@ -151,16 +151,17 @@ All full-size screenshots use one size so the site looks consistent:
 
 | Setting | Value |
 |---|---|
-| Viewport (CSS px) | **1440 × 900** |
-| Device scale factor | **2** → PNG files are **2880 × 1800** |
+| Viewport (CSS px) | **1920 × 1200** (a 15.4" Full HD laptop at 16:10) |
+| Device scale factor | **2** → PNG files are **3840 × 2400**, so text stays sharp on high-density screens and when a reader clicks the picture to enlarge it |
 | Themes | light **and** dark (site switches with its theme) |
 | Languages | `en` first, then `de` (`--lang de`); German page falls back to English until captured |
 | Capture area | the viewport only (no full-page scroll); sidebar expanded; no browser chrome |
-| Parts of a screen | dialogs/widgets use `clips` (element capture) at the same scale 2, never a different viewport |
+| Parts of a screen | a shot about one dialog, panel or widget uses `clips` (element capture) at the same viewport and scale, so it shows only that part |
+| Clean screen | no guided tour, toast, hover tooltip or open menu unless the shot's `state` asks for it; `capture.mjs` closes tours and hides toasts |
 | Hidden | Next.js dev overlays, carets, animations (already in `capture.mjs` `HIDE_CSS`) |
 | File | `static/img/screens/<page>/<id>.<lang>.<theme>.png`, listed in `src/data/screenshots.json` |
-| Data | demo tenant with realistic, non-customer data; same record names the pages use (thing type *Room sensor*, thing *Meeting room 1*, rule *Room too warm*, …) |
-| Periscope web UI | separate base URL (`http://<box>:8400/ui/…`), same 1440 × 900 @2 |
+| Data | the docs tenant `https://docs-demo.demo.nimbit.ai` (display name *Lindenfeld*), created for the screenshots and seeded with the `kieswerk` demo-seed catalog (`libs/tools/demo-seed` in nimbit). Every person in it is made up: sign in as its admin *Anna Becker* (anna.becker@example.com; the password is passed on by hand, never written down). Never shoot a tenant with real users: names, addresses and ids of real people must not appear in a published picture. The tutorial records (*Room sensor*, *Meeting room 1*, *Room too warm*) are added to it by hand. |
+| Periscope web UI | separate base URL (`http://<box>:8400/ui/…`), same 1920 × 1200 |
 
 This is what `scripts/screenshots/capture.mjs` and `<Screenshot>` already implement; keep it.
 
