@@ -35,6 +35,8 @@ Open the thing (**Devices › Things**), go to **Connections** and select **Conn
 
 ### 2. Send one message
 
+Use QoS 0 or 1. Keep the encoded JSON at or below 1,048,551 bytes. The 1 MiB limit includes 25 bytes of broker headers. A larger publish or a QoS 2 publish closes the connection.
+
 <Tabs groupId="mqtt-client">
 <TabItem value="mosquitto" label="mosquitto_pub" default>
 
@@ -116,7 +118,7 @@ Without `time`, the time of arrival is used.
 
 Open the thing in IoT Breeze. **Overview** shows **Last signal** and **Live values** within a few seconds. **No signal yet** means nothing arrived.
 
-To see refusals, subscribe to the **Errors** topic before you publish:
+To monitor errors while your device stays connected, append `:watch` to its client ID. This is the only extra ID allowed. Subscribe to **Errors** before you publish.
 
 ```bash
 mosquitto_sub -V mqttv311 -h <mqtt-host> -p <port> -i "<client-id>:watch" \
@@ -126,7 +128,7 @@ mosquitto_sub -V mqttv311 -h <mqtt-host> -p <port> -i "<client-id>:watch" \
 
 ## If it doesn't work
 
-- **The connection is refused**: the client ID is wrong or empty, or the credential is wrong or expired. The client ID must be `<tenantId>:<deviceId>` or start with it plus `:`.
+- **The connection is refused**: the client ID is wrong or empty, or the credential is wrong or expired. Use `<tenantId>:<deviceId>` or `<tenantId>:<deviceId>:watch`. A QoS 2 last will also prevents connection.
 - **The connection works but nothing shows up**: the topic must be the **Telemetry** value exactly. A device cannot publish to any other topic.
 - **A message on the error topic**: the `error` field gives the reason. An unknown `thingType`, or a thing type that does not match the thing, are the usual causes.
 - **The message vanishes silently**: invalid JSON, a missing `thingType`, no `data` and no `geo`, or a `tenant` or `id` that does not match the topic. Check the payload against [Message format](./message-format.mdx).

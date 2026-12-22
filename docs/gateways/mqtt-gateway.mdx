@@ -17,7 +17,7 @@ Connect a device that speaks MQTT, such as an eWON Flexy, with one credential fo
 ## Before you start
 
 - You need the **Gateway** permission (the built-in **Admin** role has it).
-- The device can connect with MQTT 3.1.1, a username and password, and a client ID from the gateway's fixed set. It can register an MQTT last will. The broker accepts QoS 0 and 1, not 2.
+- The device can connect with MQTT 3.1.1, a username and password, and a client ID from the gateway's fixed set. It can register an MQTT last will. Use QoS 0 or 1. A QoS 2 publish closes the connection and a QoS 2 last will prevents connection.
 - Each device behind the gateway is a thing of your organization, or you can [register](../model/register-thing.mdx) it now. Its thing type has the measures you will send.
 
 ## Add the gateway
@@ -148,7 +148,7 @@ When the device loses some of its own devices, it can mark their things disconne
 
 | Rule | What happens |
 | --- | --- |
-| Over 1 MiB | The whole publish is dropped. Counted once as `too_large`. |
+| Over 1 MiB including 25 bytes of broker headers | The broker closes the connection before the batch can be counted. Split batches larger than 1,048,551 encoded bytes before publishing. |
 | More than 500 elements | The whole publish is dropped. Counted once as `too_many`. 500 is the default; your operator can set another number. |
 | Not a JSON array or object | The whole publish is dropped. Counted once as `invalid`. |
 | Empty array | Ignored. |

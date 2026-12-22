@@ -56,7 +56,7 @@ Every gateway has one thing of its own, with the alternate ID `gateway-<id>`. It
 | Things in one disconnect report | 1000 |
 | Onboarding code validity | 1 hour to 7 days |
 | Allowed thing types per gateway | 200 |
-| MQTT batch | 1 MiB, and 500 elements by default |
+| MQTT batch | 1 MiB including 25 bytes of broker headers (1,048,551 bytes for the body), and 500 elements by default |
 | Events per page | up to 200 |
 
 ## MQTT connection
@@ -113,7 +113,7 @@ The platform writes these to the gateway thing about every minute (interface `Ga
 | `unknown_thing` | The thing or its thing type doesn't exist |
 | `invalid` | Anything else refused for good: undecodable, malformed, no `thingType`, no data or location, a batch that is not an array or object, the wrong thing type for the thing |
 | `id_missing` | A batch element has no `id` |
-| `too_large` | A batch is over 1 MiB, dropped whole, counted once |
+| `too_large` | The decoder receives a batch over 1 MiB. The MQTT broker closes oversized publishes before they reach this counter. |
 | `too_many` | A batch has more elements than the limit (500 by default), dropped whole, counted once |
 
 A lookup the platform couldn't answer is retried, not discarded. A batch element is checked on its own: a bad one is dropped and the rest are stored.
