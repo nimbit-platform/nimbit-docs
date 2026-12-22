@@ -5,7 +5,7 @@ sidebar_position: 2
 type: how-to
 app:
   routes: ["/monitor/thing-details/:id", "/devices/things/:id"]
-translated_from: be26cb0
+translated_from: 41d5677
 ---
 
 Finden Sie heraus, warum Daten eines Geräts nicht an seinem Thing ankommen. Wie eine Nachricht reist, steht unter [Wie Geräte sich verbinden](../connect/how-devices-connect.mdx).
@@ -31,8 +31,8 @@ Finden Sie heraus, warum Daten eines Geräts nicht an seinem Thing ankommen. Wie
 
 | Protokoll | Symptom | Lösung |
 | --- | --- | --- |
-| MQTT | Die Verbindung wird abgelehnt | Die Client-ID muss `<tenantId>:<deviceId>` sein, optional gefolgt von `:<suffix>`, und nie leer. Der Benutzername ist der aus den **Verbindungsinformationen**. Das Passwort ist das Basic-Passwort oder das JWT-Token. |
-| MQTT | Das Gerät verbindet sich ständig neu | Zwei Clients mit derselben Client-ID ersetzen sich gegenseitig. Fügen Sie bei einem einen Suffix hinzu. |
+| MQTT | Die Verbindung wird abgelehnt | Verwenden Sie genau `<tenantId>:<deviceId>` oder `<tenantId>:<deviceId>:watch`. Der Benutzername ist der aus den **Verbindungsinformationen**. Das Passwort ist das Basic-Passwort oder das JWT-Token. |
+| MQTT | Das Gerät verbindet sich ständig neu | Eine neue Verbindung mit derselben Client-ID trennt die vorherige. Verwenden Sie für den Hauptclient die ursprüngliche Client-ID und hängen Sie beim zweiten Client `:watch` an. Andere Suffixe sind nicht zulässig. |
 | HTTP | `401` | Die Zugangsdaten sind falsch, fehlen oder sind abgelaufen. Prüfen Sie **Läuft ab am** eines Tokens. |
 
 Wenn jemand den **Geräteschlüssel** rotiert hat, werden alle älteren Zugangsdaten abgelehnt. Eine offene MQTT-Verbindung übersteht eine Rotation, bis sie sich neu verbindet. Legen Sie neue Zugangsdaten an: [Gerätezugangsdaten anlegen und rotieren](../connect/credentials.mdx).
