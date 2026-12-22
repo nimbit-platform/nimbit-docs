@@ -5,7 +5,7 @@ sidebar_position: 5
 type: reference
 app:
   routes: ["/devices/things/:id"]
-translated_from: be26cb0
+translated_from: 328f9a6
 ---
 
 Die JSON-Nachricht, die MQTT und die HTTP-JSON-Endpoints akzeptieren. Für InfluxDB Line Protocol siehe [InfluxDB Line Protocol schreiben](./line-protocol.mdx).
@@ -78,5 +78,5 @@ Eine Nachricht für einen anderen Tenant oder ein anderes Gerät als das der Zug
 | Grenze | Wert |
 | --- | --- |
 | Request-Body über HTTP | 10 MiB. Größere antworten mit `413`. |
-| MQTT-Payload | 4 MiB. |
+| MQTT-Payload | 1 MiB einschließlich 25 Byte für die Header des Brokers. Verwenden Sie QoS 0 oder 1. Bei mehr als 1.048.551 Byte Nutzdaten oder beim Senden mit QoS 2 trennt der Broker die Verbindung. |
 | Batch | Nur HTTP: ein JSON-Array von Nachrichten in einem Request. |

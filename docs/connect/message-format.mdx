@@ -77,5 +77,5 @@ A message for another tenant or another device than the credential's is refused.
 | Limit | Value |
 | --- | --- |
 | Request body over HTTP | 10 MiB. Larger answers `413`. |
-| MQTT payload | 4 MiB. |
+| MQTT payload | 1 MiB including 25 bytes of broker headers. Use QoS 0 or 1. A body over 1,048,551 bytes or a QoS 2 publish closes the connection. |
 | Batch | HTTP only: a JSON array of messages in one request. |

@@ -5,7 +5,7 @@ description: Zugangsdaten für das Quickstart-Thing anlegen und mit mosquitto_pu
 type: tutorial
 app:
   routes: ["/devices/things/:id"]
-translated_from: 180f9d1
+translated_from: 41d5677
 ---
 
 import Screenshot from "@site/src/components/Screenshot";
@@ -83,11 +83,11 @@ Das Dashboard `Meeting room 1` zeichnet beide Punkte. Haben Sie im Quickstart di
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
-Abonnieren Sie das Topic **Fehler** in einem zweiten Terminal. Jede endgültig abgelehnte Nachricht erscheint dort mit dem Grund. Verwenden Sie ein anderes Client-ID-Suffix als der Publisher:
+Abonnieren Sie in einem zweiten Terminal das Topic **Fehler**, bevor Sie die nächste Nachricht senden. Hängen Sie `:watch` an die Client-ID des Geräts an, damit die Verbindung des sendenden Clients bestehen bleibt. Für Geräte ist nur dieses Suffix zulässig.
 
 ```bash
 mosquitto_sub -h <mqtt-host> -p 1883 \
-  -i "<tenantId>:<deviceId>:errors" \
+  -i "<tenantId>:<deviceId>:watch" \
   -u "<username>" -P "<password>" \
   -t "iot/tenant/<tenantId>/device/<deviceId>/error"
 ```

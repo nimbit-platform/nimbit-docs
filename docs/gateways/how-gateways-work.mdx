@@ -61,7 +61,7 @@ A Periscope agent can also run as a service account (an email and password enrol
 - At most 1000 Periscope gateways per organization.
 - A thing belongs to at most one gateway.
 - An MQTT device can send for a thing only after the thing exists and is assigned to the gateway. Unknown things are not created from its messages: they are discarded and counted as `unknown_thing`.
-- An MQTT gateway batch holds at most 1 MiB and 500 elements by default. A larger publish is dropped whole. See [Send data for many devices through one MQTT gateway](./mqtt-gateway.mdx#batch-limits-and-checks).
+- The MQTT broker closes the connection if the encoded batch exceeds 1,048,551 bytes. The 1 MiB limit includes 25 bytes of broker headers. For batches within that size, the default limit is 500 elements. A batch with more elements is dropped in full. See [Send data for many devices through one MQTT gateway](./mqtt-gateway.mdx#batch-limits-and-checks).
 - Gateways need API keys. If your operator has turned them off, the page says **Gateways are not enabled**.
 
 ## Related

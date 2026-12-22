@@ -95,7 +95,7 @@ qos = 1
 | `broker` | From the platform | `mqtt://host:1883`, `mqtts://host:8883`, or `wss://host/path` for MQTT over WebSocket, which needs `[ocb] ca`. |
 | `transport` | `mqtt` | `mqtt_ws`: MQTT over WebSocket on port 443, through `HTTPS_PROXY`, for sites that open no 8883. |
 | `username`, `password`, `tenant` | From the platform | A fixed credential instead. Set all four with `broker` to run without the platform. |
-| `client_suffix` | `periscope-<agent.name>` | The client ID is `<tenant>:<suffix>`. |
+| `client_suffix` | `periscope-<agent.name>` | The tenant client ID is `<tenant>:<suffix>`. Use 1–128 characters from `[A-Za-z0-9_.-]` except the reserved name `gateway`. Gateway outputs accept only `out`, `out2` or `out3`. An invalid suffix prevents startup. |
 | `qos` | `1` | `0` or `1`. The broker takes no 2. |
 | `topic` | See the table below | Publish topic. `{tenant}`, `{thing}`, `{thing_type}` and, on a gateway only, `{gateway}`. |
 | `evolve_schema` | unset | Sent as `evolveSchema` in every body. |

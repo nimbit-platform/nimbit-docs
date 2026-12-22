@@ -16,8 +16,8 @@ Everything a device or a gateway needs to know to connect to the IoT Breeze MQTT
 | Address | **Gateway url** in **Connection info**, for example `mqtt://<host>:1883`. |
 | Port and TLS | The platform default is port `1883` without TLS. Your deployment can set another port or TLS: `mqtts://` in **Gateway url** means TLS. |
 | MQTT version | 3.1.1. |
-| QoS | 0 and 1. The broker does not take QoS 2. |
-| Max payload | 4 MiB. |
+| QoS | Use 0 or 1. A QoS 2 publish closes the connection. The broker refuses connections with a QoS 2 last will and grants QoS 2 subscriptions at QoS 1. |
+| Max payload | 1 MiB including 25 bytes of broker headers. A body over 1,048,551 bytes closes the connection. |
 
 To find your values, open the thing (**Devices › Things**), go to **Connections** and select **Connection info**. The drawer is titled **Device connection**.
 
@@ -34,12 +34,12 @@ A JWT session ends when the token expires. A basic session has no expiry. Rotati
 
 | Rule | Detail |
 | --- | --- |
-| Required form | `<tenantId>:<deviceId>`, as **Client id** shows it. |
-| With a suffix | `<tenantId>:<deviceId>:<suffix>` is also accepted. |
+| Main client | `<tenantId>:<deviceId>`, as **Client id** shows it. |
+| Second client | `<tenantId>:<deviceId>:watch`, for example to monitor errors. |
 | Empty | Refused. Always send a client ID. |
 | Anything else | Refused with `MQTT client id not allowed`. |
 
-Two connections with the same client ID replace each other. Use a suffix when one device runs several clients.
+A device can run at most two clients at once. Both have the same permissions. If you previously used custom suffixes, switch to the two IDs above. Reusing an ID disconnects the previous client with that ID.
 
 ## Topics
 
