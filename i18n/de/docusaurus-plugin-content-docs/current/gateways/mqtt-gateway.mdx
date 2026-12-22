@@ -6,7 +6,7 @@ type: how-to
 sidebar_position: 4
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
-translated_from: 180f9d1
+translated_from: 328f9a6
 ---
 
 import Tabs from "@theme/Tabs";
@@ -18,7 +18,7 @@ Verbinden Sie ein Gerät, das MQTT spricht, etwa einen eWON Flexy, mit einem Sat
 ## Voraussetzungen {#before-you-start}
 
 - Sie brauchen die Berechtigung **Gateway** (die eingebaute Rolle **Administrator** hat sie).
-- Das Gerät kann sich mit MQTT 3.1.1, Benutzername und Passwort und einer Client-ID aus der festen Menge des Gateways verbinden. Es kann einen MQTT-Last-Will registrieren. Der Broker akzeptiert QoS 0 und 1, nicht 2.
+- Das Gerät kann sich mit MQTT 3.1.1, Benutzername und Passwort und einer Client-ID aus der festen Menge des Gateways verbinden. Es kann einen MQTT-Last-Will registrieren. Verwenden Sie QoS 0 oder 1. Beim Senden mit QoS 2 trennt der Broker die Verbindung. Ein Last Will mit QoS 2 verhindert den Verbindungsaufbau.
 - Jedes Gerät hinter dem Gateway ist ein Thing Ihrer Organisation, oder Sie können es jetzt [registrieren](../model/register-thing.mdx). Sein Thing-Typ hat die Messwerte, die Sie senden werden.
 
 ## Das Gateway hinzufügen {#add-the-gateway}
@@ -149,7 +149,7 @@ Verliert das Gerät einige seiner eigenen Geräte, kann es deren Things sofort a
 
 | Regel | Was passiert |
 | --- | --- |
-| Über 1 MiB | Die ganze Veröffentlichung wird verworfen. Einmal gezählt als `too_large`. |
+| Über 1 MiB einschließlich 25 Byte für die Header des Brokers | Der Broker trennt die Verbindung, bevor der Batch gezählt werden kann. Teilen Sie Batches mit mehr als 1.048.551 kodierten Byte vor dem Senden auf. |
 | Mehr als 500 Elemente | Die ganze Veröffentlichung wird verworfen. Einmal gezählt als `too_many`. 500 ist die Vorgabe; Ihr Betreiber kann eine andere Zahl festlegen. |
 | Kein JSON-Array und kein Objekt | Die ganze Veröffentlichung wird verworfen. Einmal gezählt als `invalid`. |
 | Leeres Array | Wird ignoriert. |

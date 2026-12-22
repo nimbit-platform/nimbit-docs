@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 13
 app:
   routes: ["/devices/gateways"]
-translated_from: ea70630
+translated_from: 328f9a6
 ---
 
 Ausgänge liefern Werte an ihr Ziel. Verwenden Sie einen Plattform-Ausgang: Zwei würden jeden Wert doppelt speichern. Mit einer funktionierenden Tabelle `[ocb]` brauchen die Plattform-Ausgänge keine Zugangsdaten-Schlüssel.
@@ -96,7 +96,7 @@ qos = 1
 | `broker` | Von der Plattform | `mqtt://host:1883`, `mqtts://host:8883` oder `wss://host/path` für MQTT über WebSocket, das `[ocb] ca` braucht. |
 | `transport` | `mqtt` | `mqtt_ws`: MQTT über WebSocket auf Port 443, über `HTTPS_PROXY`, für Standorte, die 8883 nicht öffnen. |
 | `username`, `password`, `tenant` | Von der Plattform | Stattdessen feste Zugangsdaten. Setzen Sie alle vier mit `broker`, um ohne die Plattform zu arbeiten. |
-| `client_suffix` | `periscope-<agent.name>` | Die Client-ID ist `<tenant>:<suffix>`. |
+| `client_suffix` | `periscope-<agent.name>` | Die Client-ID des Mandanten lautet `<tenant>:<suffix>`. Verwenden Sie 1–128 Zeichen aus `[A-Za-z0-9_.-]`. Der Name `gateway` ist reserviert. Gateway-Ausgänge akzeptieren nur `out`, `out2` oder `out3`. Ein ungültiges Suffix verhindert den Start. |
 | `qos` | `1` | `0` oder `1`. Der Broker kennt kein 2. |
 | `topic` | Siehe die Tabelle unten | Topic zum Veröffentlichen. `{tenant}`, `{thing}`, `{thing_type}` und, nur bei einem Gateway, `{gateway}`. |
 | `evolve_schema` | nicht gesetzt | Wird in jedem Body als `evolveSchema` gesendet. |

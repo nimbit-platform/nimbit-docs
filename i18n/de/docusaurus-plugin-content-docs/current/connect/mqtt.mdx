@@ -5,7 +5,7 @@ sidebar_position: 3
 type: how-to
 app:
   routes: ["/devices/things/:id"]
-translated_from: be26cb0
+translated_from: 328f9a6
 ---
 
 import Tabs from "@theme/Tabs";
@@ -35,6 +35,8 @@ Veröffentlichen Sie eine JSON-Nachricht für ein Thing beim MQTT-Broker und seh
 | `<telemetry-topic>` | **Telemetrie**, `tenant/<tenantId>/device/<deviceId>/telemetry`. |
 
 ### 2. Eine Nachricht senden {#2-send-one-message}
+
+Verwenden Sie QoS 0 oder 1. Die kodierte JSON-Nachricht darf höchstens 1.048.551 Byte groß sein. Von 1 MiB entfallen 25 Byte auf die Header des Brokers. Bei größeren Nachrichten oder beim Senden mit QoS 2 trennt der Broker die Verbindung.
 
 <Tabs groupId="mqtt-client">
 <TabItem value="mosquitto" label="mosquitto_pub" default>
@@ -117,7 +119,7 @@ Ohne `time` gilt der Zeitpunkt des Eintreffens.
 
 Öffnen Sie das Thing in IoT Breeze. Die **Übersicht** zeigt nach wenigen Sekunden **Letztes Signal** und **Live-Werte**. **Noch kein Signal** bedeutet, dass nichts angekommen ist.
 
-Um Ablehnungen zu sehen, abonnieren Sie das Topic **Fehler**, bevor Sie veröffentlichen:
+Um Fehler zu beobachten, während das Gerät verbunden bleibt, hängen Sie `:watch` an die Client-ID an. Nur diese zusätzliche ID ist erlaubt. Abonnieren Sie das Topic **Fehler**, bevor Sie die Nachricht senden.
 
 ```bash
 mosquitto_sub -V mqttv311 -h <mqtt-host> -p <port> -i "<client-id>:watch" \
@@ -127,7 +129,7 @@ mosquitto_sub -V mqttv311 -h <mqtt-host> -p <port> -i "<client-id>:watch" \
 
 ## Wenn es nicht funktioniert {#if-it-doesnt-work}
 
-- **Die Verbindung wird abgelehnt**: Die Client-ID ist falsch oder leer, oder die Zugangsdaten sind falsch oder abgelaufen. Die Client-ID muss `<tenantId>:<deviceId>` sein oder damit plus `:` beginnen.
+- **Die Verbindung wird abgelehnt**: Die Client-ID ist falsch oder leer, oder die Zugangsdaten sind falsch oder abgelaufen. Verwenden Sie `<tenantId>:<deviceId>` oder `<tenantId>:<deviceId>:watch`. Auch ein Last Will mit QoS 2 verhindert den Verbindungsaufbau.
 - **Die Verbindung steht, aber nichts erscheint**: Das Topic muss genau dem Wert **Telemetrie** entsprechen. Ein Gerät kann in kein anderes Topic veröffentlichen.
 - **Eine Nachricht im error-Topic**: Das Feld `error` nennt den Grund. Meist ist es ein unbekannter `thingType` oder ein Thing-Typ, der nicht zum Thing passt.
 - **Die Nachricht verschwindet ohne Hinweis**: ungültiges JSON, fehlender `thingType`, weder `data` noch `geo` oder ein `tenant` oder eine `id`, die nicht zum Topic passt. Prüfen Sie die Payload gegen das [Nachrichtenformat](./message-format.mdx).

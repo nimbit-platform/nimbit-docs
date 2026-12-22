@@ -5,7 +5,7 @@ type: reference
 sidebar_position: 9
 app:
   routes: ["/devices/gateways", "/devices/gateways/:id"]
-translated_from: 180f9d1
+translated_from: 328f9a6
 ---
 
 Nachschlagetabellen für Gateways. Das Modell erklärt [Wie Gateways funktionieren](./how-gateways-work.mdx).
@@ -57,7 +57,7 @@ Jedes Gateway hat ein eigenes Thing mit der Alternate-ID `gateway-<id>`. Es wird
 | Things in einer Trennungsmeldung | 1000 |
 | Gültigkeit des Onboarding-Codes | 1 Stunde bis 7 Tage |
 | Erlaubte Thing-Typen pro Gateway | 200 |
-| MQTT-Batch | 1 MiB und standardmäßig 500 Elemente |
+| MQTT-Batch | 1 MiB einschließlich 25 Byte für die Header des Brokers (1.048.551 Byte Nutzdaten) und standardmäßig 500 Elemente |
 | Ereignisse pro Seite | bis zu 200 |
 
 ## MQTT-Verbindung {#mqtt-connection}
@@ -114,7 +114,7 @@ Die Plattform schreibt diese Werte etwa jede Minute in das Gateway-Thing (Interf
 | `unknown_thing` | Das Thing oder sein Thing-Typ existiert nicht |
 | `invalid` | Alles andere, was endgültig abgelehnt wird: nicht dekodierbar, fehlerhaft, kein `thingType`, keine Daten und kein Standort, ein Batch, der weder Array noch Objekt ist, falscher Thing-Typ für das Thing |
 | `id_missing` | Ein Batch-Element hat keine `id` |
-| `too_large` | Ein Batch ist größer als 1 MiB, wird ganz verworfen und einmal gezählt |
+| `too_large` | Der Decoder erhält einen Batch über 1 MiB. Bei zu großen MQTT-Nachrichten trennt der Broker die Verbindung, bevor dieser Zähler greift. |
 | `too_many` | Ein Batch hat mehr Elemente als das Limit (standardmäßig 500), wird ganz verworfen und einmal gezählt |
 
 Eine Abfrage, die die Plattform nicht beantworten konnte, wird wiederholt und nicht verworfen. Ein Batch-Element wird einzeln geprüft: Ein fehlerhaftes wird verworfen, die übrigen werden gespeichert.
