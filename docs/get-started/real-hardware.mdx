@@ -82,11 +82,11 @@ The `Meeting room 1` dashboard draws both points. If you built the rule in the q
 
 ## If it doesn't work
 
-Subscribe to the **Errors** topic in a second terminal. Every message refused for good appears there with the reason. Use a different client ID suffix from the publisher:
+In a second terminal, subscribe to **Errors** before publishing again. Append `:watch` to the device's client ID so the subscriber can connect without disconnecting the publisher. This is the only suffix a device can use.
 
 ```bash
 mosquitto_sub -h <mqtt-host> -p 1883 \
-  -i "<tenantId>:<deviceId>:errors" \
+  -i "<tenantId>:<deviceId>:watch" \
   -u "<username>" -P "<password>" \
   -t "iot/tenant/<tenantId>/device/<deviceId>/error"
 ```
